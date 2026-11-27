@@ -1,0 +1,4924 @@
+[
+  {
+    "id": "frontalis",
+    "nameEn": "Frontalis muscle",
+    "nameZh": "額肌",
+    "standardId": "TA2:2056",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Frontalis muscle.l"
+      ],
+      "R": [
+        "m:Frontalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "occipitalis",
+    "nameEn": "Occipitalis muscle",
+    "nameZh": "枕肌",
+    "standardId": "TA2:2057",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Occipitalis muscle.l"
+      ],
+      "R": [
+        "m:Occipitalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "temporoparietalis",
+    "nameEn": "Temporoparietalis muscle",
+    "nameZh": "顳頂肌",
+    "standardId": "TA2:2058",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Temporoparietalis muscle.l"
+      ],
+      "R": [
+        "m:Temporoparietalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "procerus",
+    "nameEn": "Procerus muscle",
+    "nameZh": null,
+    "standardId": "TA2:2061",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Procerus muscle.l"
+      ],
+      "R": [
+        "m:Procerus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "nasalis",
+    "nameEn": "Nasalis muscle",
+    "nameZh": "鼻肌",
+    "standardId": "TA2:2062",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Nasalis muscle.l"
+      ],
+      "R": [
+        "m:Nasalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "levator-labii-superioris",
+    "nameEn": "Levator labii superioris",
+    "nameZh": "提上唇肌",
+    "standardId": "TA2:2081",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Levator labii superioris.l"
+      ],
+      "R": [
+        "m:Levator labii superioris.r"
+      ]
+    }
+  },
+  {
+    "id": "levator-nasolabialis",
+    "nameEn": "Levator nasolabialis",
+    "nameZh": "提上唇鼻翼肌",
+    "standardId": "TA2:2082",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Levator nasolabialis.l"
+      ],
+      "R": [
+        "m:Levator nasolabialis.r"
+      ]
+    }
+  },
+  {
+    "id": "zygomaticus-major",
+    "nameEn": "Zygomaticus major muscle",
+    "nameZh": "顴大肌",
+    "standardId": "TA2:2079",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Zygomaticus major muscle.l"
+      ],
+      "R": [
+        "m:Zygomaticus major muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "zygomaticus-minor",
+    "nameEn": "Zygomaticus minor muscle",
+    "nameZh": "顴小肌",
+    "standardId": "TA2:2080",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Zygomaticus minor muscle.l"
+      ],
+      "R": [
+        "m:Zygomaticus minor muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "risorius",
+    "nameEn": "Risorius muscle",
+    "nameZh": "笑肌",
+    "standardId": "TA2:2078",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Risorius muscle.l"
+      ],
+      "R": [
+        "m:Risorius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "orbicularis-oris",
+    "nameEn": "Orbicularis oris muscle",
+    "nameZh": "口輪匝肌",
+    "standardId": "TA2:2073",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Orbicularis oris muscle.l"
+      ],
+      "R": [
+        "m:Orbicularis oris muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "depressor-anguli-oris",
+    "nameEn": "Depressor anguli oris",
+    "nameZh": "降口角肌",
+    "standardId": "TA2:2076",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Depressor anguli oris.l"
+      ],
+      "R": [
+        "m:Depressor anguli oris.r"
+      ]
+    }
+  },
+  {
+    "id": "platysma",
+    "nameEn": "Platysma",
+    "nameZh": "頸闊肌",
+    "standardId": "TA2:2147",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Platysma.l"
+      ],
+      "R": [
+        "m:Platysma.r"
+      ]
+    }
+  },
+  {
+    "id": "corrugator-supercilii",
+    "nameEn": "Corrugator supercilii",
+    "nameZh": "皺眉肌",
+    "standardId": "TA2:2071",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Corrugator supercilii.l"
+      ],
+      "R": [
+        "m:Corrugator supercilii.r"
+      ]
+    }
+  },
+  {
+    "id": "depressor-septi-nasi",
+    "nameEn": "Depressor septi nasi",
+    "nameZh": "降鼻中隔肌",
+    "standardId": "TA2:2065",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Depressor septi nasi.l"
+      ],
+      "R": [
+        "m:Depressor septi nasi.r"
+      ]
+    }
+  },
+  {
+    "id": "levator-anguli-oris",
+    "nameEn": "Levator anguli oris",
+    "nameZh": "提口角肌",
+    "standardId": "TA2:2084",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Levator anguli oris.l"
+      ],
+      "R": [
+        "m:Levator anguli oris.r"
+      ]
+    }
+  },
+  {
+    "id": "depressor-labii-inferioris",
+    "nameEn": "Depressor labii inferioris",
+    "nameZh": "降下唇肌",
+    "standardId": "TA2:2083",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Depressor labii inferioris.l"
+      ],
+      "R": [
+        "m:Depressor labii inferioris.r"
+      ]
+    }
+  },
+  {
+    "id": "mentalis",
+    "nameEn": "Mentalis muscle",
+    "nameZh": "頦肌",
+    "standardId": "TA2:2087",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Mentalis muscle.l"
+      ],
+      "R": [
+        "m:Mentalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "bucinator",
+    "nameEn": "Bucinator",
+    "nameZh": "頰肌",
+    "standardId": "TA2:2086",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Bucinator.l"
+      ],
+      "R": [
+        "m:Bucinator.r"
+      ]
+    }
+  },
+  {
+    "id": "epicranial-aponeurosis",
+    "nameEn": "Epicranial aponeurosis",
+    "nameZh": "帽狀腱膜",
+    "standardId": "TA2:2059",
+    "kind": "connective",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Epicranial aponeurosis.l"
+      ],
+      "R": [
+        "m:Epicranial aponeurosis.r"
+      ]
+    },
+    "actions": "覆蓋頭頂的腱膜，連接前方的額肌與後方的枕肌。本身不會主動收縮。"
+  },
+  {
+    "id": "orbicularis-oculi",
+    "nameEn": "Orbicularis oculi muscle",
+    "nameZh": "眼輪匝肌",
+    "standardId": "TA2:2066",
+    "kind": "muscle",
+    "group": "facial-expression",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Orbital part of orbicularis oculi.l",
+        "m:Palpebral part of orbicularis oculi.l"
+      ],
+      "R": [
+        "m:Orbital part of orbicularis oculi.r",
+        "m:Palpebral part of orbicularis oculi.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Orbital part of orbicularis oculi",
+        "nameZh": "眼輪匝肌眶部",
+        "meshes": {
+          "L": [
+            "m:Orbital part of orbicularis oculi.l"
+          ],
+          "R": [
+            "m:Orbital part of orbicularis oculi.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Palpebral part of orbicularis oculi",
+        "nameZh": "眼輪匝肌瞼部",
+        "meshes": {
+          "L": [
+            "m:Palpebral part of orbicularis oculi.l"
+          ],
+          "R": [
+            "m:Palpebral part of orbicularis oculi.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "temporalis",
+    "nameEn": "Temporalis muscle",
+    "nameZh": "顳肌",
+    "standardId": "TA2:2108",
+    "kind": "muscle",
+    "group": "jaw",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Temporalis muscle.l"
+      ],
+      "R": [
+        "m:Temporalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "masseter",
+    "nameEn": "Masseter",
+    "nameZh": "咬肌",
+    "standardId": "TA2:2105",
+    "kind": "muscle",
+    "group": "jaw",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superficial part of masseter.l",
+        "m:Deep part of masseter.l"
+      ],
+      "R": [
+        "m:Superficial part of masseter.r",
+        "m:Deep part of masseter.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Superficial part of masseter",
+        "nameZh": "咬肌淺部",
+        "meshes": {
+          "L": [
+            "m:Superficial part of masseter.l"
+          ],
+          "R": [
+            "m:Superficial part of masseter.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Deep part of masseter",
+        "nameZh": "咬肌深部",
+        "meshes": {
+          "L": [
+            "m:Deep part of masseter.l"
+          ],
+          "R": [
+            "m:Deep part of masseter.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "medial-pterygoid",
+    "nameEn": "Medial pterygoid muscle",
+    "nameZh": "翼內肌",
+    "standardId": "TA2:2113",
+    "kind": "muscle",
+    "group": "jaw",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Medial pterygoid muscle.l"
+      ],
+      "R": [
+        "m:Medial pterygoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "lateral-pterygoid",
+    "nameEn": "Lateral pterygoid muscle",
+    "nameZh": "翼外肌",
+    "standardId": "TA2:2109",
+    "kind": "muscle",
+    "group": "jaw",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Superior head of lateral pterygoid muscle.l",
+        "m:Inferior head of lateral pterygoid muscle.l"
+      ],
+      "R": [
+        "m:Superior head of lateral pterygoid muscle.r",
+        "m:Inferior head of lateral pterygoid muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Superior head of lateral pterygoid muscle",
+        "nameZh": "翼外肌上頭",
+        "meshes": {
+          "L": [
+            "m:Superior head of lateral pterygoid muscle.l"
+          ],
+          "R": [
+            "m:Superior head of lateral pterygoid muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Inferior head of lateral pterygoid muscle",
+        "nameZh": "翼外肌下頭",
+        "meshes": {
+          "L": [
+            "m:Inferior head of lateral pterygoid muscle.l"
+          ],
+          "R": [
+            "m:Inferior head of lateral pterygoid muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "levator-palpebrae-superioris",
+    "nameEn": "Levator palpebrae superioris",
+    "nameZh": "提上瞼肌",
+    "standardId": "TA2:2052",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Levator palpebrae superioris.l"
+      ],
+      "R": [
+        "m:Levator palpebrae superioris.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-oblique",
+    "nameEn": "Inferior oblique muscle",
+    "nameZh": "下斜肌",
+    "standardId": "TA2:2051",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Inferior oblique muscle.l"
+      ],
+      "R": [
+        "m:Inferior oblique muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-rectus",
+    "nameEn": "Superior rectus muscle",
+    "nameZh": "上直肌",
+    "standardId": "TA2:2042",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Superior rectus muscle.l"
+      ],
+      "R": [
+        "m:Superior rectus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-rectus",
+    "nameEn": "Inferior rectus muscle",
+    "nameZh": "下直肌",
+    "standardId": "TA2:2043",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Inferior rectus muscle.l"
+      ],
+      "R": [
+        "m:Inferior rectus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "medial-rectus",
+    "nameEn": "Medial rectus muscle",
+    "nameZh": "內直肌",
+    "standardId": "TA2:2044",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Medial rectus muscle.l"
+      ],
+      "R": [
+        "m:Medial rectus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "lateral-rectus",
+    "nameEn": "Lateral rectus muscle",
+    "nameZh": "外直肌",
+    "standardId": "TA2:2045",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Lateral rectus muscle.l"
+      ],
+      "R": [
+        "m:Lateral rectus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-oblique",
+    "nameEn": "Superior oblique muscle",
+    "nameZh": "上斜肌",
+    "standardId": "TA2:2048",
+    "kind": "muscle",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Superior oblique muscle.l"
+      ],
+      "R": [
+        "m:Superior oblique muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-tarsus",
+    "nameEn": "Inferior tarsus",
+    "nameZh": "下瞼板",
+    "standardId": "TA2:6829",
+    "kind": "connective",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Inferior tarsus.l"
+      ],
+      "R": [
+        "m:Inferior tarsus.r"
+      ]
+    },
+    "actions": "下眼瞼內的緻密結締組織板，支撐眼瞼形狀。本身不會主動收縮。"
+  },
+  {
+    "id": "trochlea-of-superior-oblique",
+    "nameEn": "Trochlea of superior oblique muscle",
+    "nameZh": "上斜肌滑車",
+    "standardId": "TA2:2049",
+    "kind": "connective",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Trochlea of superior oblique muscle.l"
+      ],
+      "R": [
+        "m:Trochlea of superior oblique muscle.r"
+      ]
+    },
+    "actions": "眼眶內上方的纖維軟骨環，上斜肌的肌腱穿過它轉向，像滑輪一樣。本身不會主動收縮。"
+  },
+  {
+    "id": "superior-tarsus",
+    "nameEn": "Superior tarsus",
+    "nameZh": "上瞼板",
+    "standardId": "TA2:6827",
+    "kind": "connective",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Superior tarsus.l"
+      ],
+      "R": [
+        "m:Superior tarsus.r"
+      ]
+    },
+    "actions": "上眼瞼內的緻密結締組織板，支撐眼瞼形狀，提上瞼肌附著於此。本身不會主動收縮。"
+  },
+  {
+    "id": "common-tendinous-ring",
+    "nameEn": "Common tendinous ring",
+    "nameZh": "總腱環",
+    "standardId": "TA2:2047",
+    "kind": "connective",
+    "group": "eye",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Common tendinous ring.l"
+      ],
+      "R": [
+        "m:Common tendinous ring.r"
+      ]
+    },
+    "actions": "眼眶最深處的纖維環，四條直肌從這裡起始，視神經從環中穿過。本身不會主動收縮。"
+  },
+  {
+    "id": "sternocleidomastoid",
+    "nameEn": "Sternocleidomastoid muscle",
+    "nameZh": "胸鎖乳突肌",
+    "standardId": "TA2:2156",
+    "kind": "muscle",
+    "group": "sternocleidomastoid",
+    "region": "head-neck",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Sternocleidomastoid muscle.l"
+      ],
+      "R": [
+        "m:Sternocleidomastoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "scalenus-anterior",
+    "nameEn": "Scalenus anterior muscle",
+    "nameZh": "前斜角肌",
+    "standardId": "TA2:2152",
+    "kind": "muscle",
+    "group": "scalenes",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Scalenus anterior muscle.l"
+      ],
+      "R": [
+        "m:Scalenus anterior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "scalenus-medius",
+    "nameEn": "Scalenus medius muscle",
+    "nameZh": "中斜角肌",
+    "standardId": "TA2:2153",
+    "kind": "muscle",
+    "group": "scalenes",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Scalenus medius muscle.l"
+      ],
+      "R": [
+        "m:Scalenus medius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "scalenus-posterior",
+    "nameEn": "Scalenus posterior muscle",
+    "nameZh": "後斜角肌",
+    "standardId": "TA2:2154",
+    "kind": "muscle",
+    "group": "scalenes",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Scalenus posterior muscle.l"
+      ],
+      "R": [
+        "m:Scalenus posterior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "sternohyoid",
+    "nameEn": "Sternohyoid muscle",
+    "nameZh": "胸骨舌骨肌",
+    "standardId": "TA2:2168",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Sternohyoid muscle.l"
+      ],
+      "R": [
+        "m:Sternohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "omohyoid",
+    "nameEn": "Omohyoid muscle",
+    "nameZh": "肩胛舌骨肌",
+    "standardId": "TA2:2169",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Omohyoid muscle.l"
+      ],
+      "R": [
+        "m:Omohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "stylohyoid",
+    "nameEn": "Stylohyoid muscle",
+    "nameZh": "莖突舌骨肌",
+    "standardId": "TA2:2164",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Stylohyoid muscle.l"
+      ],
+      "R": [
+        "m:Stylohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "digastric",
+    "nameEn": "Digastric muscle",
+    "nameZh": "二腹肌",
+    "standardId": "TA2:2160",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Anterior belly of digastric muscle.l",
+        "m:Posterior belly of digastric muscle.l",
+        "m:Intermediate tendon of digastric muscle.l"
+      ],
+      "R": [
+        "m:Anterior belly of digastric muscle.r",
+        "m:Posterior belly of digastric muscle.r",
+        "m:Intermediate tendon of digastric muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Anterior belly of digastric muscle",
+        "nameZh": "二腹肌前腹",
+        "meshes": {
+          "L": [
+            "m:Anterior belly of digastric muscle.l"
+          ],
+          "R": [
+            "m:Anterior belly of digastric muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Posterior belly of digastric muscle",
+        "nameZh": "二腹肌後腹",
+        "meshes": {
+          "L": [
+            "m:Posterior belly of digastric muscle.l"
+          ],
+          "R": [
+            "m:Posterior belly of digastric muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Intermediate tendon of digastric muscle",
+        "nameZh": "二腹肌中間腱",
+        "meshes": {
+          "L": [
+            "m:Intermediate tendon of digastric muscle.l"
+          ],
+          "R": [
+            "m:Intermediate tendon of digastric muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "sternothyroid",
+    "nameEn": "Sternothyroid muscle",
+    "nameZh": "胸骨甲狀肌",
+    "standardId": "TA2:2173",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Sternothyroid muscle.l"
+      ],
+      "R": [
+        "m:Sternothyroid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "thyrohyoid",
+    "nameEn": "Thyrohyoid muscle",
+    "nameZh": "甲狀舌骨肌",
+    "standardId": "TA2:2174",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Thyrohyoid muscle.l"
+      ],
+      "R": [
+        "m:Thyrohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "mylohyoid",
+    "nameEn": "Mylohyoid muscle",
+    "nameZh": null,
+    "standardId": "TA2:2165",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Mylohyoid muscle.l"
+      ],
+      "R": [
+        "m:Mylohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "geniohyoid",
+    "nameEn": "Geniohyoid muscle",
+    "nameZh": "頦舌骨肌",
+    "standardId": "TA2:2166",
+    "kind": "muscle",
+    "group": "hyoid",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Geniohyoid muscle.l"
+      ],
+      "R": [
+        "m:Geniohyoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "hyoglossus",
+    "nameEn": "Hyoglossus muscle",
+    "nameZh": "舌骨舌肌",
+    "standardId": "TA2:2118",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Hyoglossus muscle.l"
+      ],
+      "R": [
+        "m:Hyoglossus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "genioglossus",
+    "nameEn": "Genioglossus muscle",
+    "nameZh": "頦舌肌",
+    "standardId": "TA2:2117",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Genioglossus muscle.l"
+      ],
+      "R": [
+        "m:Genioglossus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-pharyngeal-constrictor",
+    "nameEn": "Superior pharyngeal constrictor",
+    "nameZh": "咽上縮肌",
+    "standardId": "TA2:2179",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Superior pharyngeal constrictor.l"
+      ],
+      "R": [
+        "m:Superior pharyngeal constrictor.r"
+      ]
+    }
+  },
+  {
+    "id": "middle-pharyngeal-constrictor",
+    "nameEn": "Middle pharyngeal constrictor",
+    "nameZh": "咽中縮肌",
+    "standardId": "TA2:2184",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Middle pharyngeal constrictor.l"
+      ],
+      "R": [
+        "m:Middle pharyngeal constrictor.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-pharyngeal-constrictor",
+    "nameEn": "Inferior pharyngeal constrictor",
+    "nameZh": "咽下縮肌",
+    "standardId": "TA2:2187",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Inferior pharyngeal constrictor.l"
+      ],
+      "R": [
+        "m:Inferior pharyngeal constrictor.r"
+      ]
+    }
+  },
+  {
+    "id": "stylopharyngeus",
+    "nameEn": "Stylopharyngeus muscle",
+    "nameZh": "莖突咽肌",
+    "standardId": "TA2:2190",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Stylopharyngeus muscle.l"
+      ],
+      "R": [
+        "m:Stylopharyngeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "palatopharyngeus",
+    "nameEn": "Palatopharyngeus muscle",
+    "nameZh": null,
+    "standardId": "TA2:2132",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Palatopharyngeus muscle.l"
+      ],
+      "R": [
+        "m:Palatopharyngeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "cricothyroid",
+    "nameEn": "Cricothyroid muscle",
+    "nameZh": "環甲肌",
+    "standardId": "TA2:2193",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Straight part of cricothyroid muscle.l",
+        "m:Oblique part of cricothyroid muscle.l"
+      ],
+      "R": [
+        "m:Straight part of cricothyroid muscle.r",
+        "m:Oblique part of cricothyroid muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Straight part of cricothyroid muscle",
+        "nameZh": "環甲肌直部",
+        "meshes": {
+          "L": [
+            "m:Straight part of cricothyroid muscle.l"
+          ],
+          "R": [
+            "m:Straight part of cricothyroid muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Oblique part of cricothyroid muscle",
+        "nameZh": "環甲肌斜部",
+        "meshes": {
+          "L": [
+            "m:Oblique part of cricothyroid muscle.l"
+          ],
+          "R": [
+            "m:Oblique part of cricothyroid muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "posterior-crico-arytenoid",
+    "nameEn": "Posterior crico-arytenoid muscle",
+    "nameZh": "環杓後肌",
+    "standardId": "TA2:2196",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Posterior crico-arytenoid muscle.l"
+      ],
+      "R": [
+        "m:Posterior crico-arytenoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "lateral-crico-arytenoid",
+    "nameEn": "Lateral crico-arytenoid muscle",
+    "nameZh": "環杓側肌",
+    "standardId": "TA2:2198",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Lateral crico-arytenoid muscle.l"
+      ],
+      "R": [
+        "m:Lateral crico-arytenoid muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "transverse-arytenoid",
+    "nameEn": "Transverse arytenoid muscle",
+    "nameZh": "杓橫肌",
+    "standardId": "TA2:2205",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "M": [
+        "m:Transverse arytenoid muscle"
+      ]
+    }
+  },
+  {
+    "id": "oblique-arytenoid",
+    "nameEn": "Oblique arytenoid muscle",
+    "nameZh": "杓斜肌",
+    "standardId": "TA2:2203",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Ary-epiglottic part of oblique arytenoid muscle.l"
+      ],
+      "R": [
+        "m:Ary-epiglottic part of oblique arytenoid muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Ary-epiglottic part of oblique arytenoid muscle",
+        "nameZh": null,
+        "meshes": {
+          "L": [
+            "m:Ary-epiglottic part of oblique arytenoid muscle.l"
+          ],
+          "R": [
+            "m:Ary-epiglottic part of oblique arytenoid muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "thyro-arytenoid",
+    "nameEn": "Thyro-arytenoid muscle",
+    "nameZh": "甲杓肌",
+    "standardId": "TA2:2199",
+    "kind": "muscle",
+    "group": "throat",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:External part of thyro-arytenoid muscle.l",
+        "m:Thyro-epiglottic part of thyro-arytenoid muscle.l"
+      ],
+      "R": [
+        "m:External part of thyro-arytenoid muscle.r",
+        "m:Thyro-epiglottic part of thyro-arytenoid muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "External part of thyro-arytenoid muscle",
+        "nameZh": null,
+        "meshes": {
+          "L": [
+            "m:External part of thyro-arytenoid muscle.l"
+          ],
+          "R": [
+            "m:External part of thyro-arytenoid muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Thyro-epiglottic part of thyro-arytenoid muscle",
+        "nameZh": null,
+        "meshes": {
+          "L": [
+            "m:Thyro-epiglottic part of thyro-arytenoid muscle.l"
+          ],
+          "R": [
+            "m:Thyro-epiglottic part of thyro-arytenoid muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "longus-colli",
+    "nameEn": "Longus colli muscle",
+    "nameZh": "頸長肌",
+    "standardId": "TA2:2148",
+    "kind": "muscle",
+    "group": "deep-neck-flexors",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Longus colli muscle.l"
+      ],
+      "R": [
+        "m:Longus colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "longus-capitis",
+    "nameEn": "Longus capitis muscle",
+    "nameZh": "頭長肌",
+    "standardId": "TA2:2149",
+    "kind": "muscle",
+    "group": "deep-neck-flexors",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Longus capitis muscle.l"
+      ],
+      "R": [
+        "m:Longus capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rectus-anterior-capitis",
+    "nameEn": "Rectus anterior capitis muscle",
+    "nameZh": "頭前直肌",
+    "standardId": "TA2:2150",
+    "kind": "muscle",
+    "group": "deep-neck-flexors",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Rectus anterior capitis muscle.l"
+      ],
+      "R": [
+        "m:Rectus anterior capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rectus-lateralis-capitis",
+    "nameEn": "Rectus lateralis capitis muscle",
+    "nameZh": "頭外側直肌",
+    "standardId": "TA2:2151",
+    "kind": "muscle",
+    "group": "deep-neck-flexors",
+    "region": "head-neck",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Rectus lateralis capitis muscle.l"
+      ],
+      "R": [
+        "m:Rectus lateralis capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "trapezius",
+    "nameEn": "Trapezius muscle",
+    "nameZh": "斜方肌",
+    "standardId": "TA2:2226",
+    "kind": "muscle",
+    "group": "scapular-stabilisers",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Descending part of trapezius muscle.l",
+        "m:Transverse part of trapezius muscle.l",
+        "m:Ascending part of trapezius muscle.l"
+      ],
+      "R": [
+        "m:Descending part of trapezius muscle.r",
+        "m:Transverse part of trapezius muscle.r",
+        "m:Ascending part of trapezius muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Descending part of trapezius muscle",
+        "nameZh": "斜方肌降部（上斜方肌）",
+        "meshes": {
+          "L": [
+            "m:Descending part of trapezius muscle.l"
+          ],
+          "R": [
+            "m:Descending part of trapezius muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Transverse part of trapezius muscle",
+        "nameZh": "斜方肌橫部（中斜方肌）",
+        "meshes": {
+          "L": [
+            "m:Transverse part of trapezius muscle.l"
+          ],
+          "R": [
+            "m:Transverse part of trapezius muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Ascending part of trapezius muscle",
+        "nameZh": "斜方肌升部（下斜方肌）",
+        "meshes": {
+          "L": [
+            "m:Ascending part of trapezius muscle.l"
+          ],
+          "R": [
+            "m:Ascending part of trapezius muscle.r"
+          ]
+        }
+      }
+    ],
+    "actions": "上部（降部）上提肩胛骨並協助頭頸後仰、側彎；中部（橫部）把肩胛骨往脊椎方向拉；下部（升部）把肩胛骨往下拉。上、下部一起讓肩胛骨向上旋轉，手臂才能舉過頭。攀岩時穩定肩胛骨、手在頭上方出力都需要它。",
+    "release": {
+      "stretch": "上部：坐著，一手抓住椅子邊緣固定肩膀，頭往對側側彎並稍微低頭，另一手放在頭側輕輕加壓。中、下部：雙手在胸前交握往前推，背部拱起。各維持 20–30 秒，做 2–3 次。",
+      "pressure": "上部：用另一手的拇指和其他四指捏住肩頸之間的肌肉，或靠牆用按摩球壓；中、下部：靠牆或躺地，用按摩球壓在肩胛骨與脊椎之間和肩胛骨下方。每個痠點 30–90 秒。",
+      "caution": "不要壓在脊椎骨上，也不要壓鎖骨上方的凹窩（有神經和血管）；頭頸伸展動作放慢，手臂出現麻感就停止。"
+    }
+  },
+  {
+    "id": "rhomboid-major",
+    "nameEn": "Rhomboid major muscle",
+    "nameZh": "大菱形肌",
+    "standardId": "TA2:2232",
+    "kind": "muscle",
+    "group": "scapular-stabilisers",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Rhomboid major muscle.l"
+      ],
+      "R": [
+        "m:Rhomboid major muscle.r"
+      ]
+    },
+    "actions": "把肩胛骨往脊椎方向拉（內收）並向下旋轉，和前鋸肌一起把肩胛骨固定在胸壁上。",
+    "release": {
+      "stretch": "雙手在胸前交握往前推，背部拱起，讓兩邊肩胛骨往外分開；或一手橫過胸前往對側拉。肩胛骨內側有拉感即可，維持 20–30 秒，做 2–3 次。",
+      "pressure": "靠牆或躺在地上，把按摩球放在肩胛骨內側邊緣與脊椎之間（肩胛骨中下段的高度），小範圍移動找痠點，每點 30–90 秒。",
+      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就換位置或停止。"
+    }
+  },
+  {
+    "id": "rhomboid-minor",
+    "nameEn": "Rhomboid minor muscle",
+    "nameZh": "小菱形肌",
+    "standardId": "TA2:2233",
+    "kind": "muscle",
+    "group": "scapular-stabilisers",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Rhomboid minor muscle.l"
+      ],
+      "R": [
+        "m:Rhomboid minor muscle.r"
+      ]
+    },
+    "actions": "和大菱形肌一起把肩胛骨往脊椎方向拉並固定肩胛骨；位置較高，在肩胛骨內側邊緣的上端。",
+    "release": {
+      "stretch": "雙手在胸前交握往前推，背部拱起，讓兩邊肩胛骨往外分開；可以稍微低頭，拉到上背較高的位置。維持 20–30 秒，做 2–3 次。",
+      "pressure": "靠牆或躺在地上，把按摩球放在肩胛骨內上角與脊椎之間（大約頸部和背部交界下方），小範圍移動，每點 30–90 秒。",
+      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就換位置或停止。"
+    }
+  },
+  {
+    "id": "levator-scapulae",
+    "nameEn": "Levator scapulae",
+    "nameZh": "提肩胛肌",
+    "standardId": "TA2:2234",
+    "kind": "muscle",
+    "group": "scapular-stabilisers",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Levator scapulae.l"
+      ],
+      "R": [
+        "m:Levator scapulae.r"
+      ]
+    }
+  },
+  {
+    "id": "serratus-anterior",
+    "nameEn": "Serratus anterior muscle",
+    "nameZh": "前鋸肌",
+    "standardId": "TA2:2307",
+    "kind": "muscle",
+    "group": "scapular-stabilisers",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Serratus anterior muscle.l"
+      ],
+      "R": [
+        "m:Serratus anterior muscle.r"
+      ]
+    },
+    "actions": "把肩胛骨往前拉並貼緊胸壁，也協助肩胛骨向上旋轉，讓手臂能舉過頭。攀岩時推、撐、伸手抓遠點都會用到。",
+    "release": {
+      "stretch": "雙手在背後互握，肩胛骨往中間夾、胸口打開；或一手高舉過頭往對側側彎。側胸有拉感即可，維持 20–30 秒，做 2–3 次。",
+      "pressure": "它在側胸、腋下前下方，貼著肋骨。用手指或按摩球輕到中度壓，沿肋骨方向小範圍移動，每個痠點 30–60 秒。",
+      "caution": "不要在肋骨上用力壓或快速來回滾；腋窩不要深壓。壓的時候呼吸會刺痛就停止。"
+    }
+  },
+  {
+    "id": "latissimus-dorsi",
+    "nameEn": "Latissimus dorsi muscle",
+    "nameZh": "背闊肌",
+    "standardId": "TA2:2231",
+    "kind": "muscle",
+    "group": "lats-teres-major",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Latissimus dorsi muscle.l"
+      ],
+      "R": [
+        "m:Latissimus dorsi muscle.r"
+      ]
+    },
+    "actions": "把上臂往下、往後拉並向內旋轉（像引體向上、把繩子往下拉），也協助軀幹後仰與側彎。攀岩時把身體往上拉的主要肌肉。",
+    "release": {
+      "stretch": "雙手抓住門框或欄杆，手臂伸直，臀部往後坐、讓身體往下沉；或一手高舉過頭，身體往對側側彎。感覺腋下到側背有拉感即可，維持 20–30 秒，做 2–3 次。",
+      "pressure": "側躺，把滾筒放在腋下後方的側背，小幅度上下滾動；或背靠牆，用按摩球壓在腋下後方、肩胛骨外側下方的肌肉上，每個痠點 30–90 秒。",
+      "caution": "不要把球或滾筒直接頂在腋窩正中央（有神經和血管）；手臂出現麻感就停止。"
+    }
+  },
+  {
+    "id": "pectoralis-major",
+    "nameEn": "Pectoralis major muscle",
+    "nameZh": "胸大肌",
+    "standardId": "TA2:2301",
+    "kind": "muscle",
+    "group": "chest",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Clavicular head of pectoralis major muscle.l",
+        "m:Sternocostal head of pectoralis major muscle.l",
+        "m:(Abdominal part of pectoralis major muscle).l"
+      ],
+      "R": [
+        "m:Clavicular head of pectoralis major muscle.r",
+        "m:Sternocostal head of pectoralis major muscle.r",
+        "m:(Abdominal part of pectoralis major muscle).r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Clavicular head of pectoralis major muscle",
+        "nameZh": "胸大肌鎖骨頭",
+        "meshes": {
+          "L": [
+            "m:Clavicular head of pectoralis major muscle.l"
+          ],
+          "R": [
+            "m:Clavicular head of pectoralis major muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Sternocostal head of pectoralis major muscle",
+        "nameZh": "胸大肌胸肋頭",
+        "meshes": {
+          "L": [
+            "m:Sternocostal head of pectoralis major muscle.l"
+          ],
+          "R": [
+            "m:Sternocostal head of pectoralis major muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "(Abdominal part of pectoralis major muscle)",
+        "nameZh": "胸大肌腹部",
+        "meshes": {
+          "L": [
+            "m:(Abdominal part of pectoralis major muscle).l"
+          ],
+          "R": [
+            "m:(Abdominal part of pectoralis major muscle).r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "pectoralis-minor",
+    "nameEn": "Pectoralis minor muscle",
+    "nameZh": "胸小肌",
+    "standardId": "TA2:2305",
+    "kind": "muscle",
+    "group": "chest",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Pectoralis minor muscle.l"
+      ],
+      "R": [
+        "m:Pectoralis minor muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "subclavius",
+    "nameEn": "Subclavius muscle",
+    "nameZh": "鎖骨下肌",
+    "standardId": "TA2:2306",
+    "kind": "muscle",
+    "group": "chest",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Subclavius muscle.l"
+      ],
+      "R": [
+        "m:Subclavius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "external-abdominal-oblique",
+    "nameEn": "External abdominal oblique muscle",
+    "nameZh": "腹外斜肌",
+    "standardId": "TA2:2364",
+    "kind": "muscle",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:External abdominal oblique muscle.l"
+      ],
+      "R": [
+        "m:External abdominal oblique muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rectus-abdominis",
+    "nameEn": "Rectus abdominis muscle",
+    "nameZh": "腹直肌",
+    "standardId": "TA2:2357",
+    "kind": "muscle",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Rectus abdominis muscle.l"
+      ],
+      "R": [
+        "m:Rectus abdominis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "pyramidalis",
+    "nameEn": "Pyramidalis muscle",
+    "nameZh": "錐狀肌",
+    "standardId": "TA2:2363",
+    "kind": "muscle",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Pyramidalis muscle.l"
+      ],
+      "R": [
+        "m:Pyramidalis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "internal-abdominal-oblique",
+    "nameEn": "Internal abdominal oblique muscle",
+    "nameZh": "腹內斜肌",
+    "standardId": "TA2:2373",
+    "kind": "muscle",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Internal abdominal oblique muscle.l"
+      ],
+      "R": [
+        "m:Internal abdominal oblique muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "transversus-abdominis",
+    "nameEn": "Transversus abdominis muscle",
+    "nameZh": "腹橫肌",
+    "standardId": "TA2:2375",
+    "kind": "muscle",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Transversus abdominis muscle.l"
+      ],
+      "R": [
+        "m:Transversus abdominis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "linea-alba",
+    "nameEn": "Linea alba",
+    "nameZh": "白線",
+    "standardId": "TA2:2377",
+    "kind": "connective",
+    "group": "abdominals",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "M": [
+        "m:Linea alba"
+      ]
+    },
+    "actions": "腹部正中央由兩側腹肌腱膜交織成的結締組織帶，是腹肌的附著處。本身不會主動收縮。"
+  },
+  {
+    "id": "quadratus-lumborum",
+    "nameEn": "Quadratus lumborum muscle",
+    "nameZh": "腰方肌",
+    "standardId": "TA2:2382",
+    "kind": "muscle",
+    "group": "quadratus-lumborum",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Quadratus lumborum muscle.l"
+      ],
+      "R": [
+        "m:Quadratus lumborum muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "serratus-posterior-inferior",
+    "nameEn": "Serratus posterior inferior muscle",
+    "nameZh": "下後鋸肌",
+    "standardId": "TA2:2235",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Serratus posterior inferior muscle.l"
+      ],
+      "R": [
+        "m:Serratus posterior inferior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "serratus-posterior-superior",
+    "nameEn": "Serratus posterior superior muscle",
+    "nameZh": "上後鋸肌",
+    "standardId": "TA2:2236",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Serratus posterior superior muscle.l"
+      ],
+      "R": [
+        "m:Serratus posterior superior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "external-intercostal-muscles",
+    "nameEn": "External intercostal muscles",
+    "nameZh": "肋間外肌",
+    "standardId": "TA2:2311",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:External intercostal muscles.l"
+      ],
+      "R": [
+        "m:External intercostal muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "internal-intercostal-muscles",
+    "nameEn": "Internal intercostal muscles",
+    "nameZh": "肋間內肌",
+    "standardId": "TA2:2312",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Internal intercostal muscles.l"
+      ],
+      "R": [
+        "m:Internal intercostal muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "innermost-intercostal-muscles",
+    "nameEn": "Innermost intercostal muscles",
+    "nameZh": "肋間最內肌",
+    "standardId": "TA2:2313",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Innermost intercostal muscles.l"
+      ],
+      "R": [
+        "m:Innermost intercostal muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "transversus-thoracis",
+    "nameEn": "Transversus thoracis muscle",
+    "nameZh": "胸橫肌",
+    "standardId": "TA2:2315",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Transversus thoracis muscle.l"
+      ],
+      "R": [
+        "m:Transversus thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "diaphragm",
+    "nameEn": "Diaphragm",
+    "nameZh": "橫膈",
+    "standardId": "TA2:2327",
+    "kind": "muscle",
+    "group": "respiratory",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "M": [
+        "m:Diaphragm"
+      ]
+    }
+  },
+  {
+    "id": "splenius-capitis",
+    "nameEn": "Splenius capitis muscle",
+    "nameZh": "頭夾肌",
+    "standardId": "TA2:2273",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Splenius capitis muscle.l"
+      ],
+      "R": [
+        "m:Splenius capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "splenius-colli",
+    "nameEn": "Splenius colli muscle",
+    "nameZh": "頸夾肌",
+    "standardId": "TA2:2274",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Splenius colli muscle.l"
+      ],
+      "R": [
+        "m:Splenius colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rectus-posterior-major-capitis",
+    "nameEn": "Rectus posterior major capitis muscle",
+    "nameZh": "頭後大直肌",
+    "standardId": "TA2:2249",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Rectus posterior major capitis muscle.l"
+      ],
+      "R": [
+        "m:Rectus posterior major capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rectus-posterior-minor-capitis",
+    "nameEn": "Rectus posterior minor capitis muscle",
+    "nameZh": "頭後小直肌",
+    "standardId": "TA2:2250",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Rectus posterior minor capitis muscle.l"
+      ],
+      "R": [
+        "m:Rectus posterior minor capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "obliquus-superior-capitis",
+    "nameEn": "Obliquus superior capitis muscle",
+    "nameZh": "頭上斜肌",
+    "standardId": "TA2:2251",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Obliquus superior capitis muscle.l"
+      ],
+      "R": [
+        "m:Obliquus superior capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "obliquus-inferior-capitis",
+    "nameEn": "Obliquus inferior capitis muscle",
+    "nameZh": "頭下斜肌",
+    "standardId": "TA2:2252",
+    "kind": "muscle",
+    "group": "posterior-neck",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Obliquus inferior capitis muscle.l"
+      ],
+      "R": [
+        "m:Obliquus inferior capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "iliocostalis-lumborum",
+    "nameEn": "Iliocostalis lumborum muscle",
+    "nameZh": "腰髂肋肌",
+    "standardId": "TA2:2258",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Iliocostalis lumborum muscle.l"
+      ],
+      "R": [
+        "m:Iliocostalis lumborum muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "iliocostalis-thoracis",
+    "nameEn": "Iliocostalis thoracis muscle",
+    "nameZh": "胸髂肋肌",
+    "standardId": "TA2:2260",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Iliocostalis thoracis muscle.l"
+      ],
+      "R": [
+        "m:Iliocostalis thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "iliocostalis-colli",
+    "nameEn": "Iliocostalis colli muscle",
+    "nameZh": "頸髂肋肌",
+    "standardId": "TA2:2261",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Iliocostalis colli muscle.l"
+      ],
+      "R": [
+        "m:Iliocostalis colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "longissimus-thoracis",
+    "nameEn": "Longissimus thoracis muscle",
+    "nameZh": "胸最長肌",
+    "standardId": "TA2:2263",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Longissimus thoracis muscle.l"
+      ],
+      "R": [
+        "m:Longissimus thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "longissimus-colli",
+    "nameEn": "Longissimus colli muscle",
+    "nameZh": "頸最長肌",
+    "standardId": "TA2:2265",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Longissimus colli muscle.l"
+      ],
+      "R": [
+        "m:Longissimus colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "longissimus-capitis",
+    "nameEn": "Longissimus capitis muscle",
+    "nameZh": "頭最長肌",
+    "standardId": "TA2:2266",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Longissimus capitis muscle.l"
+      ],
+      "R": [
+        "m:Longissimus capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "spinalis-thoracis",
+    "nameEn": "Spinalis thoracis muscle",
+    "nameZh": "胸棘肌",
+    "standardId": "TA2:2268",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Spinalis thoracis muscle.l"
+      ],
+      "R": [
+        "m:Spinalis thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "spinalis-colli",
+    "nameEn": "Spinalis colli muscle",
+    "nameZh": "頸棘肌",
+    "standardId": "TA2:2269",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Spinalis colli muscle.l"
+      ],
+      "R": [
+        "m:Spinalis colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "spinalis-capitis",
+    "nameEn": "Spinalis capitis muscle",
+    "nameZh": "頭棘肌",
+    "standardId": "TA2:2270",
+    "kind": "muscle",
+    "group": "erector-spinae",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Spinalis capitis muscle.l"
+      ],
+      "R": [
+        "m:Spinalis capitis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "semispinalis-thoracis",
+    "nameEn": "Semispinalis thoracis muscle",
+    "nameZh": "胸半棘肌",
+    "standardId": "TA2:2281",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Semispinalis thoracis muscle.l"
+      ],
+      "R": [
+        "m:Semispinalis thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "semispinalis-colli",
+    "nameEn": "Semispinalis colli muscle",
+    "nameZh": "頸半棘肌",
+    "standardId": "TA2:2282",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Semispinalis colli muscle.l"
+      ],
+      "R": [
+        "m:Semispinalis colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "multifidus-lumborum",
+    "nameEn": "Multifidus lumborum muscle",
+    "nameZh": "腰多裂肌",
+    "standardId": "TA2:2277",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Multifidus lumborum muscle.l"
+      ],
+      "R": [
+        "m:Multifidus lumborum muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "multifidus-thoracis",
+    "nameEn": "Multifidus thoracis muscle",
+    "nameZh": "胸多裂肌",
+    "standardId": "TA2:2278",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Multifidus thoracis muscle.l"
+      ],
+      "R": [
+        "m:Multifidus thoracis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "multifidus-colli",
+    "nameEn": "Multifidus colli muscle",
+    "nameZh": "頸多裂肌",
+    "standardId": "TA2:2279",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Multifidus colli muscle.l"
+      ],
+      "R": [
+        "m:Multifidus colli muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "rotatores",
+    "nameEn": "Rotatores",
+    "nameZh": "迴旋肌",
+    "standardId": "TA2:2284",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Rotatores.l"
+      ],
+      "R": [
+        "m:Rotatores.r"
+      ]
+    }
+  },
+  {
+    "id": "interspinales-lumborum-muscles",
+    "nameEn": "Interspinales lumborum muscles",
+    "nameZh": "腰棘間肌",
+    "standardId": "TA2:2291",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Interspinales lumborum muscles.l"
+      ],
+      "R": [
+        "m:Interspinales lumborum muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "interspinales-thoracis-muscles",
+    "nameEn": "Interspinales thoracis muscles",
+    "nameZh": "胸棘間肌",
+    "standardId": "TA2:2292",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Interspinales thoracis muscles.l"
+      ],
+      "R": [
+        "m:Interspinales thoracis muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "interspinales-colli-muscles",
+    "nameEn": "Interspinales colli muscles",
+    "nameZh": "頸棘間肌",
+    "standardId": "TA2:2293",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Interspinales colli muscles.l"
+      ],
+      "R": [
+        "m:Interspinales colli muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "levatores-breves-costarum",
+    "nameEn": "Levatores breves costarum",
+    "nameZh": null,
+    "standardId": "TA2:2310",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Levatores breves costarum.l"
+      ],
+      "R": [
+        "m:Levatores breves costarum.r"
+      ]
+    }
+  },
+  {
+    "id": "levatores-longi-costarum",
+    "nameEn": "Levatores longi costarum",
+    "nameZh": null,
+    "standardId": "TA2:2309",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Levatores longi costarum.l"
+      ],
+      "R": [
+        "m:Levatores longi costarum.r"
+      ]
+    }
+  },
+  {
+    "id": "lateral-intertransversarii-lumborum-muscles",
+    "nameEn": "Lateral intertransversarii lumborum muscles",
+    "nameZh": null,
+    "standardId": "TA2:2239",
+    "kind": "muscle",
+    "group": "deep-back",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Dorsal parts of lateral intertransversarii lumborum muscles.l",
+        "m:Ventral parts of lateral intertransversarii lumborum muscles.l"
+      ],
+      "R": [
+        "m:Dorsal parts of lateral intertransversarii lumborum muscles.r",
+        "m:Ventral parts of lateral intertransversarii lumborum muscles.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Dorsal parts of lateral intertransversarii lumborum muscles",
+        "nameZh": null,
+        "meshes": {
+          "L": [
+            "m:Dorsal parts of lateral intertransversarii lumborum muscles.l"
+          ],
+          "R": [
+            "m:Dorsal parts of lateral intertransversarii lumborum muscles.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Ventral parts of lateral intertransversarii lumborum muscles",
+        "nameZh": null,
+        "meshes": {
+          "L": [
+            "m:Ventral parts of lateral intertransversarii lumborum muscles.l"
+          ],
+          "R": [
+            "m:Ventral parts of lateral intertransversarii lumborum muscles.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "external-anal-sphincter",
+    "nameEn": "External anal sphincter",
+    "nameZh": "肛門外括約肌",
+    "standardId": "TA2:2426",
+    "kind": "muscle",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:External anal sphincter.l"
+      ],
+      "R": [
+        "m:External anal sphincter.r"
+      ]
+    }
+  },
+  {
+    "id": "iliococcygeus",
+    "nameEn": "Iliococcygeus muscle",
+    "nameZh": "髂尾肌",
+    "standardId": "TA2:2404",
+    "kind": "muscle",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Iliococcygeus muscle.l"
+      ],
+      "R": [
+        "m:Iliococcygeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "pubococcygeus",
+    "nameEn": "Pubococcygeus muscle",
+    "nameZh": "恥尾肌",
+    "standardId": "TA2:2405",
+    "kind": "muscle",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Pubococcygeus muscle.l"
+      ],
+      "R": [
+        "m:Pubococcygeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "pubo-analis",
+    "nameEn": "Pubo-analis muscle",
+    "nameZh": null,
+    "standardId": "TA2:2406",
+    "kind": "muscle",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Pubo-analis muscle.l"
+      ],
+      "R": [
+        "m:Pubo-analis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "coccygeus",
+    "nameEn": "Coccygeus muscle",
+    "nameZh": "尾骨肌",
+    "standardId": "TA2:2412",
+    "kind": "muscle",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Coccygeus muscle.l"
+      ],
+      "R": [
+        "m:Coccygeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "tendinous-arch-of-levator-ani",
+    "nameEn": "Tendinous arch of levator ani",
+    "nameZh": "提肛肌腱弓",
+    "standardId": "TA2:2434",
+    "kind": "connective",
+    "group": "pelvic-floor",
+    "region": "trunk",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Tendinous arch of levator ani.l"
+      ],
+      "R": [
+        "m:Tendinous arch of levator ani.r"
+      ]
+    },
+    "actions": "骨盆側壁閉孔內肌筋膜增厚形成的腱弓，是提肛肌的起始處。本身不會主動收縮。"
+  },
+  {
+    "id": "inguinal-ligament",
+    "nameEn": "Inguinal ligament",
+    "nameZh": "腹股溝韌帶",
+    "standardId": "TA2:2365",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "trunk",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Inguinal ligament.l"
+      ],
+      "R": [
+        "m:Inguinal ligament.r"
+      ]
+    },
+    "actions": "從髂骨前上棘延伸到恥骨的韌帶，是腹外斜肌腱膜的下緣，大腿根部的血管與神經從它下方通過。本身不會主動收縮。"
+  },
+  {
+    "id": "deltoid",
+    "nameEn": "Deltoid muscle",
+    "nameZh": "三角肌",
+    "standardId": "TA2:2452",
+    "kind": "muscle",
+    "group": "deltoid",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Clavicular part of deltoid muscle.l",
+        "m:Acromial part of deltoid muscle.l",
+        "m:Scapular spinal part of deltoid muscle.l"
+      ],
+      "R": [
+        "m:Clavicular part of deltoid muscle.r",
+        "m:Acromial part of deltoid muscle.r",
+        "m:Scapular spinal part of deltoid muscle.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Clavicular part of deltoid muscle",
+        "nameZh": "三角肌鎖骨部（前三角肌）",
+        "meshes": {
+          "L": [
+            "m:Clavicular part of deltoid muscle.l"
+          ],
+          "R": [
+            "m:Clavicular part of deltoid muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Acromial part of deltoid muscle",
+        "nameZh": "三角肌肩峰部（中三角肌）",
+        "meshes": {
+          "L": [
+            "m:Acromial part of deltoid muscle.l"
+          ],
+          "R": [
+            "m:Acromial part of deltoid muscle.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Scapular spinal part of deltoid muscle",
+        "nameZh": "三角肌肩胛棘部（後三角肌）",
+        "meshes": {
+          "L": [
+            "m:Scapular spinal part of deltoid muscle.l"
+          ],
+          "R": [
+            "m:Scapular spinal part of deltoid muscle.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "supraspinatus",
+    "nameEn": "Supraspinatus muscle",
+    "nameZh": "棘上肌",
+    "standardId": "TA2:2457",
+    "kind": "muscle",
+    "group": "rotator-cuff",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Supraspinatus muscle.l"
+      ],
+      "R": [
+        "m:Supraspinatus muscle.r"
+      ]
+    },
+    "actions": "在手臂往側邊抬起的起始階段與三角肌一起出力，並把肱骨頭穩定在肩關節窩內。",
+    "release": {
+      "stretch": "手臂繞到背後，手背貼著下背，用另一手輕拉這隻手的手肘往身體中間；或把手臂橫過胸前，用另一手輕壓手肘。動作放輕，維持 20–30 秒。",
+      "pressure": "它在肩胛骨上方的凹槽裡、斜方肌的下面。用另一手的手指，或靠牆用按摩球，在肩胛骨上緣上方的凹窩輕到中度壓，每個痠點 30–60 秒。",
+      "caution": "肩膀前外側（肩峰下方，肌腱經過的地方）會痛時不要直接按壓；抬手時有卡住、明顯無力或晚上痛醒，應找專業人員評估。"
+    }
+  },
+  {
+    "id": "infraspinatus",
+    "nameEn": "Infraspinatus muscle",
+    "nameZh": "棘下肌",
+    "standardId": "TA2:2458",
+    "kind": "muscle",
+    "group": "rotator-cuff",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Infraspinatus muscle.l"
+      ],
+      "R": [
+        "m:Infraspinatus muscle.r"
+      ]
+    },
+    "actions": "讓上臂向外旋轉，並在手臂各種位置把肱骨頭穩定在肩關節內。攀岩時手在頭上方出力、掛手、交叉手，都要靠它穩住肩膀。",
+    "release": {
+      "stretch": "手臂橫過胸前，用另一手把手肘往對側肩膀輕拉，肩膀後側有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "pressure": "背靠牆，把按摩球放在肩胛骨背面中央偏下的平坦區域，身體慢慢移動找痠點，每點 30–90 秒；也可以躺在地上壓球，壓力比較好控制。",
+      "caution": "球不要壓在肩胛骨的骨頭稜線或脊椎上；伸展時肩膀前側出現刺痛就停止。"
+    }
+  },
+  {
+    "id": "teres-minor",
+    "nameEn": "Teres minor muscle",
+    "nameZh": "小圓肌",
+    "standardId": "TA2:2459",
+    "kind": "muscle",
+    "group": "rotator-cuff",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Teres minor muscle.l"
+      ],
+      "R": [
+        "m:Teres minor muscle.r"
+      ]
+    },
+    "actions": "讓上臂向外旋轉，協助穩定肩關節。",
+    "release": {
+      "stretch": "手臂橫過胸前，用另一手把手肘往對側肩膀輕拉，肩膀後側有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "pressure": "它在腋下後方、肩胛骨外側邊緣的上段（棘下肌正下方）。靠牆用按摩球或用手指小範圍壓，每個痠點 30–60 秒。",
+      "caution": "這裡靠近腋窩，不要往腋下正中央深壓；手臂出現麻感就停止。"
+    }
+  },
+  {
+    "id": "subscapularis",
+    "nameEn": "Subscapularis muscle",
+    "nameZh": "肩胛下肌",
+    "standardId": "TA2:2460",
+    "kind": "muscle",
+    "group": "rotator-cuff",
+    "region": "upper-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Subscapularis muscle.l"
+      ],
+      "R": [
+        "m:Subscapularis muscle.r"
+      ]
+    },
+    "actions": "讓上臂向內旋轉，並在手臂抬高時把肱骨頭穩在關節窩內。",
+    "release": {
+      "stretch": "手肘彎 90 度、上臂貼著身體，前臂靠在門框上，身體慢慢往前、往外轉開，讓上臂向外轉，肩膀前側有拉感即可；維持 20–30 秒。可把手臂抬到肩膀高度再做一次。",
+      "pressure": "它貼在肩胛骨前面、夾在肩胛骨和肋骨之間，自己只能從腋下後壁的邊緣摸到一小部分：手臂放鬆，用另一手的手指從腋下後方（背闊肌前面）朝肩胛骨前面的方向輕壓，每點 20–30 秒。",
+      "caution": "腋窩有臂神經叢和腋動脈，只能輕壓，不要用按摩球或工具硬頂；出現麻、刺或往手臂放射的感覺就立刻停止。這塊自己不好按，以伸展為主即可。"
+    }
+  },
+  {
+    "id": "teres-major",
+    "nameEn": "Teres major muscle",
+    "nameZh": "大圓肌",
+    "standardId": "TA2:2462",
+    "kind": "muscle",
+    "group": "lats-teres-major",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Teres major muscle.l"
+      ],
+      "R": [
+        "m:Teres major muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "biceps-brachii",
+    "nameEn": "Biceps brachii muscle",
+    "nameZh": "肱二頭肌",
+    "standardId": "TA2:2464",
+    "kind": "muscle",
+    "group": "arm-flexors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Long head of biceps brachii.l",
+        "m:Short head of biceps brachii.l"
+      ],
+      "R": [
+        "m:Long head of biceps brachii.r",
+        "m:Short head of biceps brachii.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Long head of biceps brachii",
+        "nameZh": "肱二頭肌長頭",
+        "meshes": {
+          "L": [
+            "m:Long head of biceps brachii.l"
+          ],
+          "R": [
+            "m:Long head of biceps brachii.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Short head of biceps brachii",
+        "nameZh": "肱二頭肌短頭",
+        "meshes": {
+          "L": [
+            "m:Short head of biceps brachii.l"
+          ],
+          "R": [
+            "m:Short head of biceps brachii.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "brachialis",
+    "nameEn": "Brachialis muscle",
+    "nameZh": "肱肌",
+    "standardId": "TA2:2469",
+    "kind": "muscle",
+    "group": "arm-flexors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Brachialis muscle.l"
+      ],
+      "R": [
+        "m:Brachialis muscle.r"
+      ]
+    },
+    "actions": "彎曲手肘的主要肌肉，不論掌心朝上還是朝下都會出力。攀岩把身體拉上去、鎖手時大量使用。",
+    "release": {
+      "stretch": "手肘完全伸直，手掌朝下按在桌面或牆上，身體慢慢往後移，讓手肘伸到底，上臂前側靠近手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "pressure": "它在上臂下半段、肱二頭肌的下面，從肱二頭肌的外側邊緣最容易摸到。用拇指從上臂外側往深處慢慢壓，或把上臂外側放在按摩球上滾，每個痠點 30–60 秒。",
+      "caution": "上臂內側的凹溝有神經和動脈經過，不要在內側深壓；肘窩不要用力壓。出現麻、刺感就停止。"
+    }
+  },
+  {
+    "id": "coracobrachialis",
+    "nameEn": "Coracobrachialis muscle",
+    "nameZh": "喙肱肌",
+    "standardId": "TA2:2468",
+    "kind": "muscle",
+    "group": "arm-flexors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Coracobrachialis muscle.l"
+      ],
+      "R": [
+        "m:Coracobrachialis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "triceps-brachii",
+    "nameEn": "Triceps brachii muscle",
+    "nameZh": "肱三頭肌",
+    "standardId": "TA2:2471",
+    "kind": "muscle",
+    "group": "triceps",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Long head of triceps brachii.l",
+        "m:Lateral head of triceps brachii.l",
+        "m:Medial head of triceps brachii.l"
+      ],
+      "R": [
+        "m:Long head of triceps brachii.r",
+        "m:Lateral head of triceps brachii.r",
+        "m:Medial head of triceps brachii.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Long head of triceps brachii",
+        "nameZh": "肱三頭肌長頭",
+        "meshes": {
+          "L": [
+            "m:Long head of triceps brachii.l"
+          ],
+          "R": [
+            "m:Long head of triceps brachii.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Lateral head of triceps brachii",
+        "nameZh": "肱三頭肌外側頭",
+        "meshes": {
+          "L": [
+            "m:Lateral head of triceps brachii.l"
+          ],
+          "R": [
+            "m:Lateral head of triceps brachii.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Medial head of triceps brachii",
+        "nameZh": "肱三頭肌內側頭",
+        "meshes": {
+          "L": [
+            "m:Medial head of triceps brachii.l"
+          ],
+          "R": [
+            "m:Medial head of triceps brachii.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "anconeus",
+    "nameEn": "Anconeus muscle",
+    "nameZh": "肘肌",
+    "standardId": "TA2:2510",
+    "kind": "muscle",
+    "group": "triceps",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Anconeus muscle.l"
+      ],
+      "R": [
+        "m:Anconeus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "pronator-teres",
+    "nameEn": "Pronator teres",
+    "nameZh": "旋前圓肌",
+    "standardId": "TA2:2478",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superficial head of pronator teres.l",
+        "m:Deep head of pronator teres.l"
+      ],
+      "R": [
+        "m:Superficial head of pronator teres.r",
+        "m:Deep head of pronator teres.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Superficial head of pronator teres",
+        "nameZh": "旋前圓肌淺頭（肱頭）",
+        "meshes": {
+          "L": [
+            "m:Superficial head of pronator teres.l"
+          ],
+          "R": [
+            "m:Superficial head of pronator teres.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Deep head of pronator teres",
+        "nameZh": "旋前圓肌深頭（尺頭）",
+        "meshes": {
+          "L": [
+            "m:Deep head of pronator teres.l"
+          ],
+          "R": [
+            "m:Deep head of pronator teres.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "flexor-carpi-radialis",
+    "nameEn": "Flexor carpi radialis",
+    "nameZh": "橈側屈腕肌",
+    "standardId": "TA2:2481",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Flexor carpi radialis.l"
+      ],
+      "R": [
+        "m:Flexor carpi radialis.r"
+      ]
+    }
+  },
+  {
+    "id": "palmaris-longus",
+    "nameEn": "Palmaris longus muscle",
+    "nameZh": "掌長肌",
+    "standardId": "TA2:2482",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Palmaris longus muscle.l"
+      ],
+      "R": [
+        "m:Palmaris longus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-carpi-ulnaris",
+    "nameEn": "Flexor carpi ulnaris",
+    "nameZh": "尺側屈腕肌",
+    "standardId": "TA2:2483",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Humeral head of flexor carpi ulnaris.l",
+        "m:Ulnar head of flexor carpi ulnaris.l"
+      ],
+      "R": [
+        "m:Humeral head of flexor carpi ulnaris.r",
+        "m:Ulnar head of flexor carpi ulnaris.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Humeral head of flexor carpi ulnaris",
+        "nameZh": "尺側屈腕肌肱頭",
+        "meshes": {
+          "L": [
+            "m:Humeral head of flexor carpi ulnaris.l"
+          ],
+          "R": [
+            "m:Humeral head of flexor carpi ulnaris.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Ulnar head of flexor carpi ulnaris",
+        "nameZh": "尺側屈腕肌尺頭",
+        "meshes": {
+          "L": [
+            "m:Ulnar head of flexor carpi ulnaris.l"
+          ],
+          "R": [
+            "m:Ulnar head of flexor carpi ulnaris.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "flexor-digitorum-superficialis",
+    "nameEn": "Flexor digitorum superficialis",
+    "nameZh": "屈指淺肌",
+    "standardId": "TA2:2486",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Humero-ulnar head of flexor digitorum superficialis.l",
+        "m:Radial head of flexor digitorum superficialis.l"
+      ],
+      "R": [
+        "m:Humero-ulnar head of flexor digitorum superficialis.r",
+        "m:Radial head of flexor digitorum superficialis.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Humero-ulnar head of flexor digitorum superficialis",
+        "nameZh": "屈指淺肌肱尺頭",
+        "meshes": {
+          "L": [
+            "m:Humero-ulnar head of flexor digitorum superficialis.l"
+          ],
+          "R": [
+            "m:Humero-ulnar head of flexor digitorum superficialis.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Radial head of flexor digitorum superficialis",
+        "nameZh": "屈指淺肌橈頭",
+        "meshes": {
+          "L": [
+            "m:Radial head of flexor digitorum superficialis.l"
+          ],
+          "R": [
+            "m:Radial head of flexor digitorum superficialis.r"
+          ]
+        }
+      }
+    ],
+    "actions": "彎曲食指到小指的中間指節（近端指間關節），也協助屈腕。攀岩抓點時和屈指深肌一起出力，中間指節彎得較深的抓法（例如全抓）也會大量用到它。",
+    "release": {
+      "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指和手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "pressure": "它位在前臂內側中段，淺層屈肌的下面。用拇指或按摩球在前臂內側中間一帶慢慢壓，找到痠點停 30–60 秒；或把前臂放在桌上，用球從手腕往手肘方向來回滾 1–2 分鐘。",
+      "caution": "手肘內側（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側骨頭突起處或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+    }
+  },
+  {
+    "id": "flexor-digitorum-profundus",
+    "nameEn": "Flexor digitorum profundus",
+    "nameZh": "屈指深肌",
+    "standardId": "TA2:2491",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Flexor digitorum profundus.l"
+      ],
+      "R": [
+        "m:Flexor digitorum profundus.r"
+      ]
+    },
+    "actions": "彎曲食指到小指的指尖關節（遠端指間關節），也協助彎曲其他指節與手腕。攀岩抓點時，負責把指尖扣住，是手指出力最主要的肌肉之一。",
+    "release": {
+      "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指連同手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。可再把手指逐一拉直，重點放在指尖也要伸直。",
+      "pressure": "它在前臂內側較深的位置，貼著尺骨（小指側的骨頭）。用另一手拇指或按摩球，在前臂內側、靠小指那一側的上半段慢慢往深處壓，找到痠點停 30–60 秒；也可以把前臂放在桌上用球從手腕往手肘方向慢慢滾 1–2 分鐘。",
+      "caution": "手肘內側（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側骨頭突起處或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+    }
+  },
+  {
+    "id": "flexor-pollicis-longus",
+    "nameEn": "Flexor pollicis longus",
+    "nameZh": "屈拇長肌",
+    "standardId": "TA2:2492",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Flexor pollicis longus.l"
+      ],
+      "R": [
+        "m:Flexor pollicis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "pronator-quadratus",
+    "nameEn": "Pronator quadratus",
+    "nameZh": "旋前方肌",
+    "standardId": "TA2:2493",
+    "kind": "muscle",
+    "group": "forearm-flexors",
+    "region": "upper-limb",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Pronator quadratus.l"
+      ],
+      "R": [
+        "m:Pronator quadratus.r"
+      ]
+    }
+  },
+  {
+    "id": "brachioradialis",
+    "nameEn": "Brachioradialis muscle",
+    "nameZh": "肱橈肌",
+    "standardId": "TA2:2496",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Brachioradialis muscle.l"
+      ],
+      "R": [
+        "m:Brachioradialis muscle.r"
+      ]
+    },
+    "actions": "彎曲手肘，在掌心朝下或拇指朝上時特別有力；也協助前臂從掌心朝上或朝下轉回中間位置。攀岩時掌心朝下拉點、側拉都會用到。",
+    "release": {
+      "stretch": "手臂向前伸直、掌心朝下，手腕往下彎並輕輕握拳，再讓前臂往內轉（拇指朝下），前臂外側靠手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "pressure": "前臂外側、手肘下方那塊最隆起的肌肉就是它。用拇指、按摩球或滾筒，沿前臂外側從手肘往手腕方向慢慢壓或滾，每個痠點 30–60 秒。",
+      "caution": "手肘外側骨頭突起處（肌腱附著的地方）會痛時，不要直接壓在痛點上；手肘外側下方有神經分支經過，出現麻或刺痛就停止。"
+    }
+  },
+  {
+    "id": "extensor-carpi-radialis-longus",
+    "nameEn": "Extensor carpi radialis longus",
+    "nameZh": "橈側伸腕長肌",
+    "standardId": "TA2:2497",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor carpi radialis longus.l"
+      ],
+      "R": [
+        "m:Extensor carpi radialis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-carpi-radialis-brevis",
+    "nameEn": "Extensor carpi radialis brevis",
+    "nameZh": "橈側伸腕短肌",
+    "standardId": "TA2:2499",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor carpi radialis brevis.l"
+      ],
+      "R": [
+        "m:Extensor carpi radialis brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-digitorum",
+    "nameEn": "Extensor digitorum",
+    "nameZh": "伸指肌",
+    "standardId": "TA2:2500",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor digitorum.l"
+      ],
+      "R": [
+        "m:Extensor digitorum.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-digiti-minimi",
+    "nameEn": "Extensor digiti minimi",
+    "nameZh": "伸小指肌",
+    "standardId": "TA2:2506",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor digiti minimi.l"
+      ],
+      "R": [
+        "m:Extensor digiti minimi.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-carpi-ulnaris",
+    "nameEn": "Extensor carpi ulnaris",
+    "nameZh": "尺側伸腕肌",
+    "standardId": "TA2:2507",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Humeral head of extensor carpi ulnaris.l",
+        "m:Ulnar head of extensor carpi ulnaris.l"
+      ],
+      "R": [
+        "m:Humeral head of extensor carpi ulnaris.r",
+        "m:Ulnar head of extensor carpi ulnaris.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Humeral head of extensor carpi ulnaris",
+        "nameZh": "尺側伸腕肌肱頭",
+        "meshes": {
+          "L": [
+            "m:Humeral head of extensor carpi ulnaris.l"
+          ],
+          "R": [
+            "m:Humeral head of extensor carpi ulnaris.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Ulnar head of extensor carpi ulnaris",
+        "nameZh": "尺側伸腕肌尺頭",
+        "meshes": {
+          "L": [
+            "m:Ulnar head of extensor carpi ulnaris.l"
+          ],
+          "R": [
+            "m:Ulnar head of extensor carpi ulnaris.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "supinator",
+    "nameEn": "Supinator",
+    "nameZh": "旋後肌",
+    "standardId": "TA2:2512",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Supinator.l"
+      ],
+      "R": [
+        "m:Supinator.r"
+      ]
+    }
+  },
+  {
+    "id": "abductor-pollicis-longus",
+    "nameEn": "Abductor pollicis longus",
+    "nameZh": "外展拇長肌",
+    "standardId": "TA2:2517",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Abductor pollicis longus.l"
+      ],
+      "R": [
+        "m:Abductor pollicis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-pollicis-brevis",
+    "nameEn": "Extensor pollicis brevis",
+    "nameZh": "伸拇短肌",
+    "standardId": "TA2:2518",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor pollicis brevis.l"
+      ],
+      "R": [
+        "m:Extensor pollicis brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-pollicis-longus",
+    "nameEn": "Extensor pollicis longus",
+    "nameZh": "伸拇長肌",
+    "standardId": "TA2:2516",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor pollicis longus.l"
+      ],
+      "R": [
+        "m:Extensor pollicis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-indicis",
+    "nameEn": "Extensor indicis",
+    "nameZh": "伸食指肌",
+    "standardId": "TA2:2515",
+    "kind": "muscle",
+    "group": "forearm-extensors",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor indicis.l"
+      ],
+      "R": [
+        "m:Extensor indicis.r"
+      ]
+    }
+  },
+  {
+    "id": "abductor-pollicis-brevis",
+    "nameEn": "Abductor pollicis brevis",
+    "nameZh": "外展拇短肌",
+    "standardId": "TA2:2521",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Abductor pollicis brevis.l"
+      ],
+      "R": [
+        "m:Abductor pollicis brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "opponens-pollicis",
+    "nameEn": "Opponens pollicis muscle",
+    "nameZh": null,
+    "standardId": "TA2:2525",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Opponens pollicis muscle.l"
+      ],
+      "R": [
+        "m:Opponens pollicis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "abductor-digiti-minimi-of-hand",
+    "nameEn": "Abductor digiti minimi of hand",
+    "nameZh": "外展小指肌",
+    "standardId": "TA2:2529",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Abductor digiti minimi of hand.l"
+      ],
+      "R": [
+        "m:Abductor digiti minimi of hand.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-digiti-minimi-of-hand",
+    "nameEn": "Flexor digiti minimi of hand",
+    "nameZh": "屈小指短肌",
+    "standardId": "TA2:2530",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Flexor digiti minimi of hand.l"
+      ],
+      "R": [
+        "m:Flexor digiti minimi of hand.r"
+      ]
+    }
+  },
+  {
+    "id": "opponens-digiti-minimi-muscle-of-hand",
+    "nameEn": "Opponens digiti minimi muscle of hand",
+    "nameZh": null,
+    "standardId": "TA2:2531",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Opponens digiti minimi muscle of hand.l"
+      ],
+      "R": [
+        "m:Opponens digiti minimi muscle of hand.r"
+      ]
+    }
+  },
+  {
+    "id": "dorsal-interossei-muscles-of-hand",
+    "nameEn": "Dorsal interossei muscles of hand",
+    "nameZh": "背側骨間肌",
+    "standardId": "TA2:2533",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Dorsal interossei muscles of hand.l"
+      ],
+      "R": [
+        "m:Dorsal interossei muscles of hand.r"
+      ]
+    }
+  },
+  {
+    "id": "lumbrical-muscles-of-hand",
+    "nameEn": "Lumbrical muscles of hand",
+    "nameZh": "蚓狀肌",
+    "standardId": "TA2:2532",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Lumbrical muscles of hand.l"
+      ],
+      "R": [
+        "m:Lumbrical muscles of hand.r"
+      ]
+    }
+  },
+  {
+    "id": "palmar-interossei-muscles",
+    "nameEn": "Palmar interossei muscles",
+    "nameZh": "掌側骨間肌",
+    "standardId": "TA2:2534",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Palmar interossei muscles.l"
+      ],
+      "R": [
+        "m:Palmar interossei muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-pollicis-brevis",
+    "nameEn": "Flexor pollicis brevis",
+    "nameZh": "屈拇短肌",
+    "standardId": "TA2:2522",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superficial head of flexor pollicis brevis.l",
+        "m:Deep head of flexor pollicis brevis.l"
+      ],
+      "R": [
+        "m:Superficial head of flexor pollicis brevis.r",
+        "m:Deep head of flexor pollicis brevis.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Superficial head of flexor pollicis brevis",
+        "nameZh": "屈拇短肌淺頭",
+        "meshes": {
+          "L": [
+            "m:Superficial head of flexor pollicis brevis.l"
+          ],
+          "R": [
+            "m:Superficial head of flexor pollicis brevis.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Deep head of flexor pollicis brevis",
+        "nameZh": "屈拇短肌深頭",
+        "meshes": {
+          "L": [
+            "m:Deep head of flexor pollicis brevis.l"
+          ],
+          "R": [
+            "m:Deep head of flexor pollicis brevis.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "adductor-pollicis",
+    "nameEn": "Adductor pollicis",
+    "nameZh": "內收拇肌",
+    "standardId": "TA2:2526",
+    "kind": "muscle",
+    "group": "hand-intrinsics",
+    "region": "upper-limb",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Oblique head of adductor pollicis.l",
+        "m:Transverse head of adductor pollicis.l"
+      ],
+      "R": [
+        "m:Oblique head of adductor pollicis.r",
+        "m:Transverse head of adductor pollicis.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Oblique head of adductor pollicis",
+        "nameZh": "內收拇肌斜頭",
+        "meshes": {
+          "L": [
+            "m:Oblique head of adductor pollicis.l"
+          ],
+          "R": [
+            "m:Oblique head of adductor pollicis.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Transverse head of adductor pollicis",
+        "nameZh": "內收拇肌橫頭",
+        "meshes": {
+          "L": [
+            "m:Transverse head of adductor pollicis.l"
+          ],
+          "R": [
+            "m:Transverse head of adductor pollicis.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "flexor-retinaculum-of-wrist",
+    "nameEn": "Flexor retinaculum of wrist",
+    "nameZh": "屈肌支持帶",
+    "standardId": "TA2:2550",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Flexor retinaculum of wrist.l"
+      ],
+      "R": [
+        "m:Flexor retinaculum of wrist.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-retinaculum-of-wrist",
+    "nameEn": "Extensor retinaculum of wrist",
+    "nameZh": "伸肌支持帶",
+    "standardId": "TA2:2546",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor retinaculum of wrist.l"
+      ],
+      "R": [
+        "m:Extensor retinaculum of wrist.r"
+      ]
+    }
+  },
+  {
+    "id": "superficial-transverse-metacarpal-ligament",
+    "nameEn": "Superficial transverse metacarpal ligament",
+    "nameZh": null,
+    "standardId": "TA2:2548",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "upper-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superficial transverse metacarpal ligament.l"
+      ],
+      "R": [
+        "m:Superficial transverse metacarpal ligament.r"
+      ]
+    }
+  },
+  {
+    "id": "gluteus-maximus",
+    "nameEn": "Gluteus maximus muscle",
+    "nameZh": "臀大肌",
+    "standardId": "TA2:2598",
+    "kind": "muscle",
+    "group": "glutes",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Gluteus maximus muscle.l"
+      ],
+      "R": [
+        "m:Gluteus maximus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "gluteus-medius",
+    "nameEn": "Gluteus medius muscle",
+    "nameZh": "臀中肌",
+    "standardId": "TA2:2599",
+    "kind": "muscle",
+    "group": "glutes",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Gluteus medius muscle.l"
+      ],
+      "R": [
+        "m:Gluteus medius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "gluteus-minimus",
+    "nameEn": "Gluteus minimus muscle",
+    "nameZh": "臀小肌",
+    "standardId": "TA2:2600",
+    "kind": "muscle",
+    "group": "glutes",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Gluteus minimus muscle.l"
+      ],
+      "R": [
+        "m:Gluteus minimus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "piriformis",
+    "nameEn": "Piriformis muscle",
+    "nameZh": "梨狀肌",
+    "standardId": "TA2:2604",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Piriformis muscle.l"
+      ],
+      "R": [
+        "m:Piriformis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-gemellus",
+    "nameEn": "Superior gemellus muscle",
+    "nameZh": "上孖肌",
+    "standardId": "TA2:2606",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Superior gemellus muscle.l"
+      ],
+      "R": [
+        "m:Superior gemellus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-gemellus",
+    "nameEn": "Inferior gemellus muscle",
+    "nameZh": "下孖肌",
+    "standardId": "TA2:2607",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Inferior gemellus muscle.l"
+      ],
+      "R": [
+        "m:Inferior gemellus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "obturator-internus",
+    "nameEn": "Obturator internus",
+    "nameZh": "閉孔內肌",
+    "standardId": "TA2:2605",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Obturator internus.l"
+      ],
+      "R": [
+        "m:Obturator internus.r"
+      ]
+    }
+  },
+  {
+    "id": "quadratus-femoris",
+    "nameEn": "Quadratus femoris muscle",
+    "nameZh": "股方肌",
+    "standardId": "TA2:2608",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Quadratus femoris muscle.l"
+      ],
+      "R": [
+        "m:Quadratus femoris muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "obturator-externus",
+    "nameEn": "Obturator externus",
+    "nameZh": "閉孔外肌",
+    "standardId": "TA2:2636",
+    "kind": "muscle",
+    "group": "deep-hip-rotators",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Obturator externus.l"
+      ],
+      "R": [
+        "m:Obturator externus.r"
+      ]
+    }
+  },
+  {
+    "id": "psoas-major",
+    "nameEn": "Psoas major",
+    "nameZh": "腰大肌",
+    "standardId": "TA2:2595",
+    "kind": "muscle",
+    "group": "hip-flexors",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Psoas major.l"
+      ],
+      "R": [
+        "m:Psoas major.r"
+      ]
+    }
+  },
+  {
+    "id": "iliacus",
+    "nameEn": "Iliacus muscle",
+    "nameZh": "髂肌",
+    "standardId": "TA2:2594",
+    "kind": "muscle",
+    "group": "hip-flexors",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Iliacus muscle.l"
+      ],
+      "R": [
+        "m:Iliacus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "tensor-fasciae-latae",
+    "nameEn": "Tensor fasciae latae",
+    "nameZh": "闊筋膜張肌",
+    "standardId": "TA2:2602",
+    "kind": "muscle",
+    "group": "tfl-it-band",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Tensor fasciae latae.l"
+      ],
+      "R": [
+        "m:Tensor fasciae latae.r"
+      ]
+    }
+  },
+  {
+    "id": "iliotibial-tract",
+    "nameEn": "Iliotibial tract",
+    "nameZh": "髂脛束",
+    "standardId": "TA2:2690",
+    "kind": "connective",
+    "group": "tfl-it-band",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Iliotibial tract.l"
+      ],
+      "R": [
+        "m:Iliotibial tract.r"
+      ]
+    },
+    "actions": "大腿外側的一條強韌筋膜帶，由闊筋膜張肌與臀大肌拉緊，協助穩定髖與膝外側。本身不會主動收縮。",
+    "release": {
+      "stretch": "站姿，把要伸展的腿交叉到另一腿後面，身體往對側側彎、髖部往外推，大腿外側到髖部有拉感即可；20–30 秒。",
+      "pressure": "它是筋膜，用滾筒直接壓通常很痛，效果也有限；可以改放鬆它上端的闊筋膜張肌與臀肌，或在大腿外側用中等力道慢慢滾 1–2 分鐘。",
+      "caution": "膝蓋外側骨頭突起處疼痛時，不要直接壓在痛點上。"
+    }
+  },
+  {
+    "id": "rectus-femoris",
+    "nameEn": "Rectus femoris muscle",
+    "nameZh": "股直肌",
+    "standardId": "TA2:2614",
+    "kind": "muscle",
+    "group": "quadriceps-sartorius",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Rectus femoris muscle.l"
+      ],
+      "R": [
+        "m:Rectus femoris muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "vastus-lateralis",
+    "nameEn": "Vastus lateralis muscle",
+    "nameZh": "股外側肌",
+    "standardId": "TA2:2618",
+    "kind": "muscle",
+    "group": "quadriceps-sartorius",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Vastus lateralis muscle.l"
+      ],
+      "R": [
+        "m:Vastus lateralis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "vastus-medialis",
+    "nameEn": "Vastus medialis muscle",
+    "nameZh": "股內側肌",
+    "standardId": "TA2:2620",
+    "kind": "muscle",
+    "group": "quadriceps-sartorius",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Vastus medialis muscle.l"
+      ],
+      "R": [
+        "m:Vastus medialis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "vastus-intermedius",
+    "nameEn": "Vastus intermedius muscle",
+    "nameZh": "股中間肌",
+    "standardId": "TA2:2619",
+    "kind": "muscle",
+    "group": "quadriceps-sartorius",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Vastus intermedius muscle.l"
+      ],
+      "R": [
+        "m:Vastus intermedius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "sartorius",
+    "nameEn": "Sartorius muscle",
+    "nameZh": "縫匠肌",
+    "standardId": "TA2:2610",
+    "kind": "muscle",
+    "group": "quadriceps-sartorius",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Sartorius muscle.l"
+      ],
+      "R": [
+        "m:Sartorius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "pectineus",
+    "nameEn": "Pectineus muscle",
+    "nameZh": "恥骨肌",
+    "standardId": "TA2:2627",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Pectineus muscle.l"
+      ],
+      "R": [
+        "m:Pectineus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "adductor-longus",
+    "nameEn": "Adductor longus",
+    "nameZh": "內收長肌",
+    "standardId": "TA2:2628",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Adductor longus.l"
+      ],
+      "R": [
+        "m:Adductor longus.r"
+      ]
+    }
+  },
+  {
+    "id": "gracilis",
+    "nameEn": "Gracilis muscle",
+    "nameZh": "股薄肌",
+    "standardId": "TA2:2635",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Gracilis muscle.l"
+      ],
+      "R": [
+        "m:Gracilis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "adductor-brevis",
+    "nameEn": "Adductor brevis",
+    "nameZh": "內收短肌",
+    "standardId": "TA2:2629",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Adductor brevis.l"
+      ],
+      "R": [
+        "m:Adductor brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "adductor-magnus",
+    "nameEn": "Adductor magnus",
+    "nameZh": "內收大肌",
+    "standardId": "TA2:2630",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Adductor magnus.l"
+      ],
+      "R": [
+        "m:Adductor magnus.r"
+      ]
+    }
+  },
+  {
+    "id": "adductor-minimus",
+    "nameEn": "(Adductor minimus)",
+    "nameZh": null,
+    "standardId": "TA2:2632",
+    "kind": "muscle",
+    "group": "adductors",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:(Adductor minimus).l"
+      ],
+      "R": [
+        "m:(Adductor minimus).r"
+      ]
+    }
+  },
+  {
+    "id": "biceps-femoris",
+    "nameEn": "Biceps femoris muscle",
+    "nameZh": "股二頭肌",
+    "standardId": "TA2:2638",
+    "kind": "muscle",
+    "group": "hamstrings",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Long head of biceps femoris.l",
+        "m:Short head of biceps femoris.l"
+      ],
+      "R": [
+        "m:Long head of biceps femoris.r",
+        "m:Short head of biceps femoris.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Long head of biceps femoris",
+        "nameZh": "股二頭肌長頭",
+        "meshes": {
+          "L": [
+            "m:Long head of biceps femoris.l"
+          ],
+          "R": [
+            "m:Long head of biceps femoris.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Short head of biceps femoris",
+        "nameZh": "股二頭肌短頭",
+        "meshes": {
+          "L": [
+            "m:Short head of biceps femoris.l"
+          ],
+          "R": [
+            "m:Short head of biceps femoris.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "semitendinosus",
+    "nameEn": "Semitendinosus muscle",
+    "nameZh": "半腱肌",
+    "standardId": "TA2:2641",
+    "kind": "muscle",
+    "group": "hamstrings",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Semitendinosus muscle.l"
+      ],
+      "R": [
+        "m:Semitendinosus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "semimembranosus",
+    "nameEn": "Semimembranosus muscle",
+    "nameZh": "半膜肌",
+    "standardId": "TA2:2642",
+    "kind": "muscle",
+    "group": "hamstrings",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Semimembranosus muscle.l"
+      ],
+      "R": [
+        "m:Semimembranosus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "gastrocnemius",
+    "nameEn": "Gastrocnemius muscle",
+    "nameZh": "腓腸肌",
+    "standardId": "TA2:2657",
+    "kind": "muscle",
+    "group": "calf",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Lateral head of gastrocnemius.l",
+        "m:Medial head of gastrocnemius.l"
+      ],
+      "R": [
+        "m:Lateral head of gastrocnemius.r",
+        "m:Medial head of gastrocnemius.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Lateral head of gastrocnemius",
+        "nameZh": "腓腸肌外側頭",
+        "meshes": {
+          "L": [
+            "m:Lateral head of gastrocnemius.l"
+          ],
+          "R": [
+            "m:Lateral head of gastrocnemius.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Medial head of gastrocnemius",
+        "nameZh": "腓腸肌內側頭",
+        "meshes": {
+          "L": [
+            "m:Medial head of gastrocnemius.l"
+          ],
+          "R": [
+            "m:Medial head of gastrocnemius.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "soleus",
+    "nameEn": "Soleus muscle",
+    "nameZh": "比目魚肌",
+    "standardId": "TA2:2660",
+    "kind": "muscle",
+    "group": "calf",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Soleus muscle.l"
+      ],
+      "R": [
+        "m:Soleus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "plantaris",
+    "nameEn": "Plantaris muscle",
+    "nameZh": "蹠肌",
+    "standardId": "TA2:2663",
+    "kind": "muscle",
+    "group": "calf",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Plantaris muscle.l"
+      ],
+      "R": [
+        "m:Plantaris muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "calcaneal-tendon",
+    "nameEn": "Calcaneal tendon",
+    "nameZh": "跟腱",
+    "standardId": "TA2:2662",
+    "kind": "connective",
+    "group": "calf",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Calcaneal tendon.l"
+      ],
+      "R": [
+        "m:Calcaneal tendon.r"
+      ]
+    },
+    "actions": "把腓腸肌與比目魚肌的拉力傳到跟骨，讓腳踝往下踩（蹠屈）。本身是肌腱，不會主動收縮。",
+    "release": {
+      "stretch": "伸展小腿：面對牆弓箭步，後腳腳跟踩地、膝蓋打直拉腓腸肌，再把後膝微彎拉比目魚肌；各 20–30 秒。",
+      "pressure": "不要直接按壓或滾動跟腱本身；放鬆它上方的小腿肌腹即可。",
+      "caution": "跟腱本身疼痛、腫脹，或腳跟上方有壓痛時，不要按壓也不要用力伸展，應找專業人員評估。"
+    }
+  },
+  {
+    "id": "popliteus",
+    "nameEn": "Popliteus muscle",
+    "nameZh": "膕肌",
+    "standardId": "TA2:2665",
+    "kind": "muscle",
+    "group": "deep-calf",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Popliteus muscle.l"
+      ],
+      "R": [
+        "m:Popliteus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-digitorum-longus",
+    "nameEn": "Flexor digitorum longus",
+    "nameZh": "屈趾長肌",
+    "standardId": "TA2:2667",
+    "kind": "muscle",
+    "group": "deep-calf",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Flexor digitorum longus.l"
+      ],
+      "R": [
+        "m:Flexor digitorum longus.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-hallucis-longus",
+    "nameEn": "Flexor hallucis longus",
+    "nameZh": "屈拇趾長肌",
+    "standardId": "TA2:2668",
+    "kind": "muscle",
+    "group": "deep-calf",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Flexor hallucis longus.l"
+      ],
+      "R": [
+        "m:Flexor hallucis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "tibialis-posterior",
+    "nameEn": "Tibialis posterior muscle",
+    "nameZh": "脛後肌",
+    "standardId": "TA2:2666",
+    "kind": "muscle",
+    "group": "deep-calf",
+    "region": "lower-limb",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Tibialis posterior muscle.l"
+      ],
+      "R": [
+        "m:Tibialis posterior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "tibialis-anterior",
+    "nameEn": "Tibialis anterior muscle",
+    "nameZh": "脛前肌",
+    "standardId": "TA2:2644",
+    "kind": "muscle",
+    "group": "shin",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Tibialis anterior muscle.l"
+      ],
+      "R": [
+        "m:Tibialis anterior muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-digitorum-longus",
+    "nameEn": "Extensor digitorum longus",
+    "nameZh": "伸趾長肌",
+    "standardId": "TA2:2645",
+    "kind": "muscle",
+    "group": "shin",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Extensor digitorum longus.l",
+        "m:Tendon of extensor digitorum longus.l"
+      ],
+      "R": [
+        "m:Extensor digitorum longus.r",
+        "m:Tendon of extensor digitorum longus.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Extensor digitorum longus",
+        "nameZh": "伸趾長肌肌腹",
+        "meshes": {
+          "L": [
+            "m:Extensor digitorum longus.l"
+          ],
+          "R": [
+            "m:Extensor digitorum longus.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Tendon of extensor digitorum longus",
+        "nameZh": "伸趾長肌腱",
+        "meshes": {
+          "L": [
+            "m:Tendon of extensor digitorum longus.l"
+          ],
+          "R": [
+            "m:Tendon of extensor digitorum longus.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "fibularis-tertius",
+    "nameEn": "Fibularis tertius muscle",
+    "nameZh": "第三腓骨肌",
+    "standardId": "TA2:2649",
+    "kind": "muscle",
+    "group": "shin",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Fibularis tertius muscle.l"
+      ],
+      "R": [
+        "m:Fibularis tertius muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-hallucis-longus",
+    "nameEn": "Extensor hallucis longus",
+    "nameZh": "伸拇趾長肌",
+    "standardId": "TA2:2650",
+    "kind": "muscle",
+    "group": "shin",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor hallucis longus.l"
+      ],
+      "R": [
+        "m:Extensor hallucis longus.r"
+      ]
+    }
+  },
+  {
+    "id": "fibularis-longus",
+    "nameEn": "Fibularis longus muscle",
+    "nameZh": "腓骨長肌",
+    "standardId": "TA2:2652",
+    "kind": "muscle",
+    "group": "fibulars",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Fibularis longus muscle.l"
+      ],
+      "R": [
+        "m:Fibularis longus muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "fibularis-brevis",
+    "nameEn": "Fibularis brevis muscle",
+    "nameZh": "腓骨短肌",
+    "standardId": "TA2:2653",
+    "kind": "muscle",
+    "group": "fibulars",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Fibularis brevis muscle.l"
+      ],
+      "R": [
+        "m:Fibularis brevis muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "abductor-hallucis",
+    "nameEn": "Abductor hallucis",
+    "nameZh": "外展拇趾肌",
+    "standardId": "TA2:2672",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Abductor hallucis.l"
+      ],
+      "R": [
+        "m:Abductor hallucis.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-digitorum-brevis",
+    "nameEn": "Flexor digitorum brevis",
+    "nameZh": "屈趾短肌",
+    "standardId": "TA2:2683",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Flexor digitorum brevis.l"
+      ],
+      "R": [
+        "m:Flexor digitorum brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "abductor-digiti-minimi-of-foot",
+    "nameEn": "Abductor digiti minimi of foot",
+    "nameZh": "外展小趾肌",
+    "standardId": "TA2:2679",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Abductor digiti minimi of foot.l"
+      ],
+      "R": [
+        "m:Abductor digiti minimi of foot.r"
+      ]
+    }
+  },
+  {
+    "id": "quadratus-plantae",
+    "nameEn": "Quadratus plantae muscle",
+    "nameZh": "蹠方肌",
+    "standardId": "TA2:2684",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Quadratus plantae muscle.l"
+      ],
+      "R": [
+        "m:Quadratus plantae muscle.r"
+      ]
+    }
+  },
+  {
+    "id": "lumbrical-muscles-of-foot",
+    "nameEn": "Lumbrical muscles of foot",
+    "nameZh": "蚓狀肌",
+    "standardId": "TA2:2685",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Lumbrical muscles of foot.l"
+      ],
+      "R": [
+        "m:Lumbrical muscles of foot.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-digiti-minimi-of-foot",
+    "nameEn": "Flexor digiti minimi of foot",
+    "nameZh": "屈小趾短肌",
+    "standardId": "TA2:2682",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Flexor digiti minimi of foot.l"
+      ],
+      "R": [
+        "m:Flexor digiti minimi of foot.r"
+      ]
+    }
+  },
+  {
+    "id": "opponens-digiti-minimi-muscle-of-foot",
+    "nameEn": "(Opponens digiti minimi muscle of foot)",
+    "nameZh": null,
+    "standardId": "TA2:2681",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:(Opponens digiti minimi muscle of foot).l"
+      ],
+      "R": [
+        "m:(Opponens digiti minimi muscle of foot).r"
+      ]
+    }
+  },
+  {
+    "id": "plantar-interossei-muscles",
+    "nameEn": "Plantar interossei muscles",
+    "nameZh": "蹠側骨間肌",
+    "standardId": "TA2:2687",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 5,
+    "meshes": {
+      "L": [
+        "m:Plantar interossei muscles.l"
+      ],
+      "R": [
+        "m:Plantar interossei muscles.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-digitorum-brevis",
+    "nameEn": "Extensor digitorum brevis",
+    "nameZh": "伸趾短肌",
+    "standardId": "TA2:2671",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor digitorum brevis.l"
+      ],
+      "R": [
+        "m:Extensor digitorum brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "extensor-hallucis-brevis",
+    "nameEn": "Extensor hallucis brevis",
+    "nameZh": "伸拇趾短肌",
+    "standardId": "TA2:2670",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 2,
+    "meshes": {
+      "L": [
+        "m:Extensor hallucis brevis.l"
+      ],
+      "R": [
+        "m:Extensor hallucis brevis.r"
+      ]
+    }
+  },
+  {
+    "id": "dorsal-interossei-muscles-of-foot",
+    "nameEn": "Dorsal interossei muscles of foot",
+    "nameZh": "背側骨間肌",
+    "standardId": "TA2:2686",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Dorsal interossei muscles of foot.l"
+      ],
+      "R": [
+        "m:Dorsal interossei muscles of foot.r"
+      ]
+    }
+  },
+  {
+    "id": "flexor-hallucis-brevis",
+    "nameEn": "Flexor hallucis brevis",
+    "nameZh": "屈拇趾短肌",
+    "standardId": "TA2:2673",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 3,
+    "meshes": {
+      "L": [
+        "m:Medial head of flexor hallucis brevis.l",
+        "m:Lateral head of flexor hallucis brevis.l"
+      ],
+      "R": [
+        "m:Medial head of flexor hallucis brevis.r",
+        "m:Lateral head of flexor hallucis brevis.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Medial head of flexor hallucis brevis",
+        "nameZh": "屈拇趾短肌內側頭",
+        "meshes": {
+          "L": [
+            "m:Medial head of flexor hallucis brevis.l"
+          ],
+          "R": [
+            "m:Medial head of flexor hallucis brevis.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Lateral head of flexor hallucis brevis",
+        "nameZh": "屈拇趾短肌外側頭",
+        "meshes": {
+          "L": [
+            "m:Lateral head of flexor hallucis brevis.l"
+          ],
+          "R": [
+            "m:Lateral head of flexor hallucis brevis.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "adductor-hallucis",
+    "nameEn": "Adductor hallucis",
+    "nameZh": "內收拇趾肌",
+    "standardId": "TA2:2676",
+    "kind": "muscle",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 4,
+    "meshes": {
+      "L": [
+        "m:Oblique head of adductor hallucis.l",
+        "m:Transverse head of adductor hallucis.l"
+      ],
+      "R": [
+        "m:Oblique head of adductor hallucis.r",
+        "m:Transverse head of adductor hallucis.r"
+      ]
+    },
+    "parts": [
+      {
+        "nameEn": "Oblique head of adductor hallucis",
+        "nameZh": "內收拇趾肌斜頭",
+        "meshes": {
+          "L": [
+            "m:Oblique head of adductor hallucis.l"
+          ],
+          "R": [
+            "m:Oblique head of adductor hallucis.r"
+          ]
+        }
+      },
+      {
+        "nameEn": "Transverse head of adductor hallucis",
+        "nameZh": "內收拇趾肌橫頭",
+        "meshes": {
+          "L": [
+            "m:Transverse head of adductor hallucis.l"
+          ],
+          "R": [
+            "m:Transverse head of adductor hallucis.r"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "plantar-aponeurosis",
+    "nameEn": "Plantar aponeurosis",
+    "nameZh": null,
+    "standardId": "TA2:2718",
+    "kind": "connective",
+    "group": "foot-intrinsics",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Plantar aponeurosis.l"
+      ],
+      "R": [
+        "m:Plantar aponeurosis.r"
+      ]
+    },
+    "actions": "腳底一層強韌的腱膜，從跟骨延伸到腳趾根部，撐住足弓。本身不會主動收縮。"
+  },
+  {
+    "id": "flexor-retinaculum-of-ankle",
+    "nameEn": "Flexor retinaculum of ankle",
+    "nameZh": "屈肌支持帶",
+    "standardId": "TA2:2714",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Flexor retinaculum of ankle.l"
+      ],
+      "R": [
+        "m:Flexor retinaculum of ankle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-extensor-retinaculum-of-ankle",
+    "nameEn": "Superior extensor retinaculum of ankle",
+    "nameZh": null,
+    "standardId": "TA2:2712",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superior extensor retinaculum of ankle.l"
+      ],
+      "R": [
+        "m:Superior extensor retinaculum of ankle.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-extensor-retinaculum-of-ankle",
+    "nameEn": "Inferior extensor retinaculum of ankle",
+    "nameZh": null,
+    "standardId": "TA2:2713",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Inferior extensor retinaculum of ankle.l"
+      ],
+      "R": [
+        "m:Inferior extensor retinaculum of ankle.r"
+      ]
+    }
+  },
+  {
+    "id": "superior-fibular-retinaculum",
+    "nameEn": "Superior fibular retinaculum",
+    "nameZh": null,
+    "standardId": "TA2:2715",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superior fibular retinaculum.l"
+      ],
+      "R": [
+        "m:Superior fibular retinaculum.r"
+      ]
+    }
+  },
+  {
+    "id": "inferior-fibular-retinaculum",
+    "nameEn": "Inferior fibular retinaculum",
+    "nameZh": null,
+    "standardId": "TA2:2716",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Inferior fibular retinaculum.l"
+      ],
+      "R": [
+        "m:Inferior fibular retinaculum.r"
+      ]
+    }
+  },
+  {
+    "id": "lateral-patellar-retinaculum",
+    "nameEn": "Lateral patellar retinaculum",
+    "nameZh": null,
+    "standardId": "TA2:2624",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Lateral patellar retinaculum.l"
+      ],
+      "R": [
+        "m:Lateral patellar retinaculum.r"
+      ]
+    }
+  },
+  {
+    "id": "medial-patellar-retinaculum",
+    "nameEn": "Medial patellar retinaculum",
+    "nameZh": null,
+    "standardId": "TA2:2623",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Medial patellar retinaculum.l"
+      ],
+      "R": [
+        "m:Medial patellar retinaculum.r"
+      ]
+    }
+  },
+  {
+    "id": "superficial-transverse-metatarsal-ligament",
+    "nameEn": "Superficial transverse metatarsal ligament",
+    "nameZh": null,
+    "standardId": "TA2:2721",
+    "kind": "connective",
+    "group": "retinacula-ligaments",
+    "region": "lower-limb",
+    "layer": 1,
+    "meshes": {
+      "L": [
+        "m:Superficial transverse metatarsal ligament.l"
+      ],
+      "R": [
+        "m:Superficial transverse metatarsal ligament.r"
+      ]
+    }
+  }
+]

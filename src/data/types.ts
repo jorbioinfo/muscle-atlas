@@ -1,0 +1,54 @@
+export type Side = 'L' | 'R' | 'M'; // M = 正中、不分側
+export type Region = 'head-neck' | 'trunk' | 'upper-limb' | 'lower-limb';
+
+export interface Release {
+  stretch: string;
+  pressure: string;
+  caution?: string;
+}
+
+/** A named head / part / belly of one muscle (or a connective structure merged into it). */
+export interface MusclePart {
+  nameEn: string;
+  nameZh: string | null;
+  meshes: Partial<Record<Side, string[]>>;
+}
+
+export interface Muscle {
+  id: string; // e.g. 'flexor-digitorum-profundus' (no side)
+  nameEn: string; // TA2 English name, verbatim
+  nameZh: string | null; // null when no reliable Taiwan term
+  standardId?: string; // 'TA2:<TA2ID>'
+  kind: 'muscle' | 'connective';
+  group: string; // Group.id, exactly one
+  region: Region;
+  layer: number; // 1 = most superficial; consecutive integers per region
+  meshes: Partial<Record<Side, string[]>>; // glb node names incl. 'm:' prefix
+  parts?: MusclePart[];
+  actions?: string; // individual; falls back to the group's
+  release?: Release; // individual; falls back to the group's
+}
+
+export interface Group {
+  id: string;
+  nameZh: string;
+  actions: string;
+  release: Release | null;
+}
+
+export interface MeshHit {
+  muscle: Muscle;
+  side: Side;
+  part?: { nameEn: string; nameZh: string | null };
+}
+
+export interface Catalog {
+  muscles: Muscle[];
+  groups: Group[];
+  byId(id: string): Muscle | undefined;
+  byMesh(nodeName: string): MeshHit | undefined;
+  /** (layer-1)/(max layer in region - 1); 1 when the region has a single layer. */
+  depthOf(m: Muscle): number;
+  /** Individual content first, otherwise the group's. */
+  infoFor(m: Muscle): { actions: string; release: Release | null };
+}
