@@ -22,7 +22,7 @@ describe('buildModel', () => {
     expect(model.meshesOf('outer', 'L')).toHaveLength(2);
     expect(model.meshesOf('outer', 'R')).toEqual([]);
     expect(model.occluders).toHaveLength(1);
-    expect(model.allMuscleMeshes()).toHaveLength(4);
+    expect(model.entries.flatMap((e) => e.meshes)).toHaveLength(4);
   });
 
   it('assigns belly / tendon clones per entry and pale look to connective entries', () => {

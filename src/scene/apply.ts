@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Catalog } from '../data/types.ts';
+import { clamp01 } from '../logic/clamp.ts';
 import { isPickable, layerOpacity } from '../logic/layers.ts';
 import { fxOf } from './look.ts';
 import { BONE_COLOR, type BodyModel, type MuscleEntry } from './model.ts';
@@ -87,7 +88,7 @@ const HEAT_STOPS = [new THREE.Color(0xf5c542), new THREE.Color(0xf08a2c), new TH
 
 /** Pure: heat colour for an intensity in 0–1 (clamped), written into `out`. */
 export function heatColor(t: number, out: THREE.Color): THREE.Color {
-  const x = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0)) * (HEAT_STOPS.length - 1);
+  const x = clamp01(t) * (HEAT_STOPS.length - 1);
   const i = Math.min(HEAT_STOPS.length - 2, Math.floor(x));
   return out.lerpColors(HEAT_STOPS[i]!, HEAT_STOPS[i + 1]!, x - i);
 }

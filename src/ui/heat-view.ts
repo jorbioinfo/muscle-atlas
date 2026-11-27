@@ -1,3 +1,4 @@
+import { makeKey } from '../data/keys.ts';
 import type { Catalog } from '../data/types.ts';
 import { parseHighlightFile, type HighlightFile, type ResolvedHighlight } from '../logic/highlight.ts';
 import { displayName, groupName } from './card-view.ts';
@@ -27,18 +28,18 @@ export function isValidHighlightName(name: string): boolean {
 export function heatRows(resolved: ResolvedHighlight, catalog: Catalog): HeatRow[] {
   const rows: HeatRow[] = [];
   catalog.muscles.forEach((m) => {
-    const at = (side: 'L' | 'R' | 'M') => resolved.intensities.get(`${m.id}:${side}`);
+    const at = (side: 'L' | 'R' | 'M') => resolved.intensities.get(makeKey(m.id, side));
     const base = { muscleId: m.id, title: displayName(m), group: groupName(m, catalog) };
     const l = at('L');
     const r = at('R');
     const mid = at('M');
-    if (mid !== undefined) rows.push({ ...base, keys: [`${m.id}:M`], side: null, intensity: mid });
+    if (mid !== undefined) rows.push({ ...base, keys: [makeKey(m.id, 'M')], side: null, intensity: mid });
     if (l !== undefined && r !== undefined && l === r) {
-      rows.push({ ...base, keys: [`${m.id}:L`, `${m.id}:R`], side: null, intensity: l });
+      rows.push({ ...base, keys: [makeKey(m.id, 'L'), makeKey(m.id, 'R')], side: null, intensity: l });
       return;
     }
-    if (l !== undefined) rows.push({ ...base, keys: [`${m.id}:L`], side: '左', intensity: l });
-    if (r !== undefined) rows.push({ ...base, keys: [`${m.id}:R`], side: '右', intensity: r });
+    if (l !== undefined) rows.push({ ...base, keys: [makeKey(m.id, 'L')], side: '左', intensity: l });
+    if (r !== undefined) rows.push({ ...base, keys: [makeKey(m.id, 'R')], side: '右', intensity: r });
   });
   // Array.prototype.sort is stable: equal intensities keep catalog (and left-before-right) order.
   return rows.sort((a, b) => b.intensity - a.intensity);

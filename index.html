@@ -4,8 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>肌肉圖譜</title>
+    <!-- Only for the line below: the page's own styles arrive with its script. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #15171a; }
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 20px;
+        color: #8d8982; font: 13px/1.7 -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif; text-align: center; }
+    </style>
   </head>
   <body>
+    <p id="boot" class="boot">正在載入肌肉圖譜…若一直停在這裡，請用 npm run dev 啟動後開啟 http://localhost:5173（直接打開 HTML 檔無法執行）。</p>
+    <noscript><p class="boot">這個頁面需要開啟 JavaScript 才能顯示 3D 肌肉圖譜。</p></noscript>
     <canvas id="scene"></canvas>
     <div id="search" hidden></div>
     <aside id="card" aria-label="肌肉資訊" hidden></aside>

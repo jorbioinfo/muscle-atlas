@@ -1,3 +1,4 @@
+import { isSide, parseKey } from '../data/keys.ts';
 import type { Catalog, Muscle, Side } from '../data/types.ts';
 import { cardView } from './card-view.ts';
 
@@ -127,13 +128,13 @@ export function createCard(
       const sig = keys.join('|');
       if (sig === shown) return;
       shown = sig;
-      const id = keys[0]?.split(':')[0];
+      const id = keys[0] === undefined ? undefined : parseKey(keys[0]).id;
       const m = id ? catalog.byId(id) : undefined;
       if (!m) {
         root.classList.remove('is-open'); // fades out with its last content; CSS hides it after
         return;
       }
-      render(m, keys.map((k) => k.split(':')[1] as Side));
+      render(m, keys.map((k) => parseKey(k).side).filter(isSide));
       root.classList.add('is-open');
     },
     setSolo(next) {

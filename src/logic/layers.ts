@@ -1,7 +1,6 @@
-export const FADE_WIDTH = 0.25;
+import { clamp01 } from './clamp.ts';
 
-/** One clamp for the module: NaN and ±Infinity count as 0. */
-export const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
+export const FADE_WIDTH = 0.25;
 
 /**
  * depth 與 slider 皆為 0–1；slider=0 全部顯示。depth 1（各區最深層與 floor 肌肉）永不淡出。

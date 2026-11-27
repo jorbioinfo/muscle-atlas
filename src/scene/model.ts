@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { makeKey } from '../data/keys.ts';
 import type { Catalog, Muscle, Side } from '../data/types.ts';
 import { installFx } from './look.ts';
 
@@ -22,7 +23,6 @@ export interface MuscleEntry {
 export interface BodyModel {
   root: THREE.Object3D;
   meshesOf(muscleId: string, side: Side): THREE.Mesh[];
-  allMuscleMeshes(): THREE.Mesh[];
   entries: MuscleEntry[];
   /** Always-visible, never-pickable meshes: bones, plus any muscle node missing from the catalog. */
   occluders: THREE.Mesh[];
@@ -35,8 +35,6 @@ export interface BodyModel {
 export const MUSCLE_COLOR = new THREE.Color(0x92382f);
 export const TENDON_COLOR = new THREE.Color(0xe4dccd);
 export const BONE_COLOR = new THREE.Color(0x8f8a80);
-
-export const entryKey = (muscleId: string, side: Side) => `${muscleId}:${side}`;
 
 /**
  * Which look a mesh gets. Muscles keep the glb's slot (belly or tendon primitive); connective
@@ -154,7 +152,7 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
       continue;
     }
 
-    const key = entryKey(hit.muscle.id, hit.side);
+    const key = makeKey(hit.muscle.id, hit.side);
     let entry = byKey.get(key);
     if (!entry) {
       entry = {
@@ -173,7 +171,6 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
     for (const mesh of meshes) {
       const role = materialRole(hit.muscle.kind, loadedName(mesh.material));
       mesh.material = role === 'tendon' ? entry.tendon : entry.belly;
-      mesh.userData.entryKey = key;
       const proxy = new THREE.Mesh(mesh.geometry, base.depth);
       proxy.renderOrder = 1; // after every opaque mesh, before the transparent pass
       proxy.visible = false;
@@ -190,15 +187,13 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
   if (unmapped.length) console.warn(`[atlas] ${unmapped.length} muscle nodes not in catalog`, unmapped);
 
   const entries = [...byKey.values()];
-  const all = entries.flatMap((e) => e.meshes);
 
   return {
     root,
     entries,
     occluders,
     bone: base.bone,
-    meshesOf: (muscleId, side) => byKey.get(entryKey(muscleId, side))?.meshes ?? [],
-    allMuscleMeshes: () => all,
+    meshesOf: (muscleId, side) => byKey.get(makeKey(muscleId, side))?.meshes ?? [],
     dispose() {
       root.removeFromParent();
       geometries.forEach((g) => g.dispose());

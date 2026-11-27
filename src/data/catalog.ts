@@ -1,6 +1,5 @@
-import type { Catalog, Group, MeshHit, Muscle, Region, Release, Side } from './types.ts';
-
-const SIDES: Side[] = ['L', 'R', 'M'];
+import { SIDES } from './keys.ts';
+import type { Catalog, Group, MeshHit, Muscle, Region, Release } from './types.ts';
 
 /** Pure: builds lookup indexes over already-loaded data. Throws on inconsistent input. */
 export function buildCatalog(muscles: Muscle[], groups: Group[]): Catalog {

@@ -8,6 +8,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { buildCatalog } from '../src/data/catalog.ts';
+import { SIDES } from '../src/data/keys.ts';
 import type { Group, Muscle, Region, Side } from '../src/data/types.ts';
 
 const GLB = 'public/models/body.glb';
@@ -15,7 +16,6 @@ const TA2 = 'assets-src/download/TA2.csv';
 const REGIONS: Region[] = [
   'head', 'neck', 'chest-abdomen', 'back', 'shoulder', 'upper-arm', 'forearm', 'hand', 'hip', 'thigh', 'leg', 'foot',
 ];
-const SIDES: Side[] = ['L', 'R', 'M'];
 const CLIMBING = [
   'flexor-digitorum-profundus', 'flexor-digitorum-superficialis', 'brachialis', 'brachioradialis',
   'latissimus-dorsi', 'supraspinatus', 'infraspinatus', 'teres-minor', 'subscapularis',

@@ -1,4 +1,6 @@
-import type { Catalog, Side } from '../data/types.ts';
+import { isSide, makeKey, parseKey, SIDES } from '../data/keys.ts';
+import type { Catalog } from '../data/types.ts';
+import { clamp01 } from './clamp.ts';
 
 // 檔案格式（日後影片分析的輸出格式）
 export interface HighlightFile {
@@ -66,8 +68,6 @@ export function parseHighlightFile(text: string): HighlightFile {
   return validateHighlight(parseHighlightText(text));
 }
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-const SIDES: readonly string[] = ['L', 'R', 'M'];
 
 export function resolveHighlight(file: HighlightFile, catalog: Catalog): ResolvedHighlight {
   const unknown: string[] = [];
@@ -83,22 +83,19 @@ export function resolveHighlight(file: HighlightFile, catalog: Catalog): Resolve
       else unknown.push(key);
       continue;
     }
-    const idx = key.lastIndexOf(':');
-    const id = idx === -1 ? key : key.slice(0, idx);
-    const side = idx === -1 ? null : key.slice(idx + 1);
+    const { id, side } = parseKey(key);
     const muscle = catalog.byId(id);
-    if (!muscle || (side !== null && !SIDES.includes(side)) ||
-        (side !== null && !muscle.meshes[side as Side])) {
+    if (!muscle || (side !== null && (!isSide(side) || !muscle.meshes[side]))) {
       unknown.push(key);
     } else if (side === null) muscleVals.set(id, value);
-    else sidedVals.set(`${id}:${side}`, value);
+    else sidedVals.set(makeKey(id, side), value);
   }
 
   const intensities = new Map<string, number>();
   for (const m of catalog.muscles) {
     for (const side of SIDES) {
-      if (!m.meshes[side as Side]) continue;
-      const k = `${m.id}:${side}`;
+      if (!m.meshes[side]) continue;
+      const k = makeKey(m.id, side);
       const v = sidedVals.get(k) ?? muscleVals.get(m.id) ?? groupVals.get(m.group);
       if (v !== undefined) intensities.set(k, v);
     }

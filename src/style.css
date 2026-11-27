@@ -1,10 +1,17 @@
 :root {
   --bg: #15171a;
   --fg: #e9e5df;
+  --fg-soft: rgba(233, 229, 223, 0.86);
   --muted: #8d8982;
   --accent: #c9604f;
+  --caution: #e3a982;
   --panel: rgba(28, 30, 34, 0.72);
   --line: rgba(255, 255, 255, 0.09);
+  --hover: rgba(255, 255, 255, 0.06);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gutter: 20px;
+  /* keeps panels clear of the slider: its bottom offset + height + a gap */
+  --slider-clear: 96px;
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Heiti TC', sans-serif;
   /* light text on dark panels: grayscale smoothing keeps strokes crisp instead of heavy */
@@ -128,16 +135,6 @@ body {
 
 /* --- shared surfaces --------------------------------------------------------------------- */
 [hidden] { display: none !important; }
-
-:root {
-  --fg-soft: rgba(233, 229, 223, 0.86);
-  --hover: rgba(255, 255, 255, 0.06);
-  --caution: #e3a982;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --gutter: 20px;
-  /* keeps panels clear of the slider: its bottom offset + height + a gap */
-  --slider-clear: 96px;
-}
 
 .surface {
   background: var(--panel);

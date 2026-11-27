@@ -43,6 +43,9 @@ let picker: Picker | null = null;
 let disposed = false;
 const cleanups: (() => void)[] = [];
 
+// The static line index.html shows until this script runs (it stays if the script never loads).
+document.getElementById('boot')?.remove();
+
 // --- loading / error overlay (built here so a hot reload can rebuild it) ---------------------
 const overlay = document.createElement('div');
 overlay.className = 'loading';
