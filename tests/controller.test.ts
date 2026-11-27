@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createController, createLatest } from '../src/controller.ts';
+import { catalogLookups, createController, createLatest } from '../src/controller.ts';
+import { buildCatalog } from '../src/data/catalog.ts';
+import type { Muscle } from '../src/data/types.ts';
 import { visualFor, type VisualState } from '../src/scene/apply.ts';
 
-const DEPTH: Record<string, number> = { lat: 0, fdp: 0.5, brachialis: 0.25 };
+/** Slider positions that just uncover each muscle (`revealOf`). */
+const REVEAL: Record<string, number> = { lat: 0, fdp: 0.5, brachialis: 0.25 };
 
 /** A controller over a plain store, recording the side effects it asks for. */
 function setup(initial: Partial<VisualState> = {}) {
@@ -11,8 +14,8 @@ function setup(initial: Partial<VisualState> = {}) {
   const ctrl = createController({
     getState: () => state,
     setState: (p) => (state = { ...state, ...p }),
-    depthOf: (id) => DEPTH[id],
-    keysOf: (id) => (id in DEPTH ? [`${id}:L`, `${id}:R`] : []),
+    revealOf: (id) => REVEAL[id],
+    keysOf: (id) => (id in REVEAL ? [`${id}:L`, `${id}:R`] : []),
     glideSlider: (to) => {
       log.push(`glide ${to}`);
       state = { ...state, slider: to };
@@ -140,6 +143,52 @@ describe('controller: highlight', () => {
     expect(ctrl.clearHeat()).toBe(true);
     expect(s()).toMatchObject({ selected: [], heat: null, slider: 0.05, hovered: null });
     expect(log).toContain('clearFocus');
+  });
+});
+
+describe('catalogLookups', () => {
+  const m = (id: string, layer: number, extra: Partial<Muscle> = {}): Muscle => ({
+    id, nameEn: id, nameZh: null, kind: 'muscle', group: 'g', region: 'forearm', layer,
+    meshes: { L: [`m:${id}.l`], R: [`m:${id}.r`] }, ...extra,
+  });
+  const catalog = buildCatalog(
+    [m('outer', 1), m('deep', 3, { floor: true }), m('deepest', 4), { ...m('mid', 1), region: 'back', meshes: { M: ['m:mid'] } }],
+    [{ id: 'g', nameZh: 'g', actions: '', release: null }],
+  );
+  const look = catalogLookups(catalog);
+
+  it('reveals a floor muscle at its layer, not at the end of the slider', () => {
+    // A floor muscle never fades (depthOf 1); a search pick must still stop where it is just
+    // uncovered, or picking it would peel the whole body.
+    expect(catalog.depthOf(catalog.byId('deep')!)).toBe(1);
+    expect(look.revealOf('deep')).toBeCloseTo(2 / 3);
+    expect(look.revealOf('outer')).toBe(0);
+    expect(look.revealOf('nope')).toBeUndefined();
+  });
+
+  it('lists every side key a muscle has', () => {
+    expect(look.keysOf('deep')).toEqual(['deep:L', 'deep:R']);
+    expect(look.keysOf('mid')).toEqual(['mid:M']);
+    expect(look.keysOf('nope')).toEqual([]);
+  });
+
+  it('a search pick of a floor muscle glides to its reveal position', () => {
+    let state: VisualState = { slider: 0, hovered: null, selected: [], solo: false, heat: null };
+    const glides: number[] = [];
+    const ctrl = createController({
+      getState: () => state,
+      setState: (p) => (state = { ...state, ...p }),
+      ...look,
+      glideSlider: (to) => {
+        glides.push(to);
+        state = { ...state, slider: to };
+      },
+      focus: () => {},
+      clearFocus: () => {},
+    });
+    ctrl.selectMuscle('deep');
+    expect(glides).toHaveLength(1);
+    expect(glides[0]).toBeCloseTo(2 / 3);
   });
 });
 

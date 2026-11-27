@@ -55,6 +55,27 @@ describe('buildCatalog', () => {
     it('returns 1 when the area has only one layer', () => {
       expect(cat.depthOf(cat.byId('mid')!)).toBe(1);
     });
+    it('returns 1 for a floor entry (it never fades), whatever its layer', () => {
+      const floored = muscles.map((m) => (m.id === 'b' ? { ...m, floor: true } : m));
+      const cf = buildCatalog(floored, groups);
+      expect(cf.depthOf(cf.byId('b')!)).toBe(1);
+      expect(cf.depthOf(cf.byId('a')!)).toBe(0); // the others keep the layer rule
+      expect(cf.depthOf(cf.byId('c')!)).toBeCloseTo(2 / 3);
+    });
+  });
+
+  describe('revealOf', () => {
+    it('is the layer-based depth, for floor and non-floor entries alike', () => {
+      const floored = muscles.map((m) => (m.id === 'b' ? { ...m, floor: true } : m));
+      const cf = buildCatalog(floored, groups);
+      expect(cf.revealOf(cf.byId('b')!)).toBeCloseTo(1 / 3); // the slider position that just uncovers it
+      expect(cf.revealOf(cf.byId('a')!)).toBe(0);
+      expect(cf.revealOf(cf.byId('d')!)).toBe(1);
+      expect(cf.revealOf(cf.byId('mid')!)).toBe(1);
+    });
+    it('equals depthOf for every non-floor entry', () => {
+      for (const m of cat.muscles) expect(cat.revealOf(m)).toBe(cat.depthOf(m));
+    });
   });
 
   describe('byMesh', () => {

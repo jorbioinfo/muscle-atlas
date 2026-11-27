@@ -1,3 +1,5 @@
+import { makeKey, SIDES } from './data/keys.ts';
+import type { Catalog } from './data/types.ts';
 import type { VisualState } from './scene/apply.ts';
 
 /**
@@ -8,8 +10,11 @@ import type { VisualState } from './scene/apply.ts';
 export interface ControllerDeps {
   getState(): VisualState;
   setState(patch: Partial<VisualState>): void;
-  /** Layer depth (0–1) of a muscle, or undefined when the id is unknown. */
-  depthOf(muscleId: string): number | undefined;
+  /**
+   * Slider position (0–1) at which the muscle is just uncovered (`Catalog.revealOf`, which ignores
+   * `floor`), or undefined when the id is unknown.
+   */
+  revealOf(muscleId: string): number | undefined;
   /** Every state key ('<id>:<Side>') the muscle has. */
   keysOf(muscleId: string): string[];
   /** Moves the slider to `to` (animated or at once); must end with state.slider === to. */
@@ -39,6 +44,20 @@ export interface Controller {
   clearHeat(): boolean;
 }
 
+/** The catalog lookups the controller needs: reveal position and side keys per muscle id. */
+export function catalogLookups(catalog: Catalog): Pick<ControllerDeps, 'revealOf' | 'keysOf'> {
+  return {
+    revealOf(muscleId) {
+      const m = catalog.byId(muscleId);
+      return m ? catalog.revealOf(m) : undefined;
+    },
+    keysOf(muscleId) {
+      const m = catalog.byId(muscleId);
+      return m ? SIDES.filter((s) => m.meshes[s]?.length).map((s) => makeKey(m.id, s)) : [];
+    },
+  };
+}
+
 export function createController(d: ControllerDeps): Controller {
   /** Slider position before a highlight-list pick revealed a muscle; restored on deselect. */
   let revealed: { from: number } | null = null;
@@ -64,17 +83,17 @@ export function createController(d: ControllerDeps): Controller {
     },
     selectKeys,
     selectMuscle(muscleId) {
-      const depth = d.depthOf(muscleId);
-      if (depth === undefined) return;
+      const at = d.revealOf(muscleId);
+      if (at === undefined) return;
       revealed = null;
-      d.glideSlider(depth);
+      d.glideSlider(at);
       selectKeys(d.keysOf(muscleId));
     },
     selectRow(row) {
-      const depth = d.depthOf(row.muscleId);
-      if (depth === undefined) return;
+      const at = d.revealOf(row.muscleId);
+      if (at === undefined) return;
       const from = revealed?.from ?? d.getState().slider;
-      d.glideSlider(depth);
+      d.glideSlider(at);
       revealed = { from };
       selectKeys(row.keys);
     },

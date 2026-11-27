@@ -35,15 +35,20 @@ export function buildCatalog(muscles: Muscle[], groups: Group[]): Catalog {
     }
   }
 
+  function revealOf(m: Muscle): number {
+    const max = maxLayer.get(m.region) ?? 1;
+    return max <= 1 ? 1 : (m.layer - 1) / (max - 1);
+  }
+
   return {
     muscles,
     groups,
     byId: (id) => byIdMap.get(id),
     byMesh: (nodeName) => meshMap.get(nodeName),
     depthOf(m) {
-      const max = maxLayer.get(m.region) ?? 1;
-      return max <= 1 ? 1 : (m.layer - 1) / (max - 1);
+      return m.floor ? 1 : revealOf(m);
     },
+    revealOf,
     infoFor(m) {
       const g = groupMap.get(m.group);
       const release: Release | null = m.release ?? g?.release ?? null;

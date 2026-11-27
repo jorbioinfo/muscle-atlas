@@ -163,6 +163,15 @@ for (const region of REGIONS) {
   if (layers.length < MIN_LAYERS || layers.length > MAX_LAYERS) err(`region ${region}: ${layers.length} layers, want ${MIN_LAYERS}-${MAX_LAYERS}`);
 }
 
+// ---- floor: a bone-adjacent muscle that never fades (measured by tools/audit-cover.mjs) ---
+for (const m of muscles) {
+  if (!('floor' in m)) continue;
+  if (m.floor !== true) err(`${m.id}: floor must be true when present (omit it otherwise), got ${JSON.stringify(m.floor)}`);
+  if (m.kind !== 'muscle') err(`${m.id}: floor on a ${m.kind} entry (muscles only)`);
+  const deepest = Math.max(...(layersByRegion.get(m.region) ?? [m.layer]));
+  if (m.layer === deepest) err(`${m.id}: floor in ${m.region}'s deepest layer ${deepest} has no effect (that layer never fades)`);
+}
+
 // ---- climbing muscles have individual release -------------------------------
 for (const id of CLIMBING) {
   const m = muscles.find((x) => x.id === id);
@@ -201,7 +210,8 @@ try {
 // ---- summary ----------------------------------------------------------------
 const connective = muscles.filter((m) => m.kind === 'connective').length;
 const nullZh = muscles.filter((m) => m.nameZh === null).length;
-console.log(`muscles: ${muscles.length} entries (${muscles.length - connective} muscle, ${connective} connective), ${groups.length} groups`);
+const floor = muscles.filter((m) => m.floor).length;
+console.log(`muscles: ${muscles.length} entries (${muscles.length - connective} muscle, ${connective} connective), ${groups.length} groups, ${floor} floor`);
 console.log(`glb m: nodes: ${glbMuscleNodes.size}, assigned: ${owner.size}; node name vs extras.src mismatches: ${nameMismatches}`);
 console.log(`nameZh null: ${nullZh}`);
 for (const region of REGIONS) {

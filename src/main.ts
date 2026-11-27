@@ -7,7 +7,7 @@ import { loadBody, type BodyModel } from './scene/model.ts';
 import { createPicker, type Picker } from './scene/picking.ts';
 import { createViewer, type Viewer } from './scene/viewer.ts';
 import { getState, setState, subscribe, type VisualState } from './state.ts';
-import { createController, createLatest } from './controller.ts';
+import { catalogLookups, createController, createLatest } from './controller.ts';
 import { createCard, type Card } from './ui/card.ts';
 import { createHeatList } from './ui/heat-list.ts';
 import {
@@ -77,11 +77,6 @@ function hideOverlay() {
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const SIDES: Side[] = ['L', 'R', 'M'];
-const keysOf = (muscleId: string): string[] => {
-  const m = catalog.byId(muscleId);
-  return m ? SIDES.filter((s) => m.meshes[s]?.length).map((s) => `${m.id}:${s}`) : [];
-};
 
 /** World-space bounds of every mesh behind the given state keys. */
 export function boundsOf(keys: string[]): THREE.Box3 {
@@ -165,11 +160,7 @@ async function start() {
     const ctrl = createController({
       getState,
       setState,
-      depthOf: (id) => {
-        const muscle = catalog.byId(id);
-        return muscle ? catalog.depthOf(muscle) : undefined;
-      },
-      keysOf,
+      ...catalogLookups(catalog), // revealOf: a floor muscle glides to where it is uncovered, not to 1
       glideSlider,
       focus: (keys) => v.focusOn(boundsOf(keys)),
       clearFocus: () => v.clearFocus(),

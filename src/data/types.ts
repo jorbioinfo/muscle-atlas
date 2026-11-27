@@ -27,6 +27,12 @@ export interface Muscle {
   group: string; // Group.id, exactly one
   region: Region;
   layer: number; // 1 = most superficial; consecutive integers per area (region)
+  /**
+   * Lies on bone and hides nothing revealed after it (measured by tools/audit-cover.mjs): it never
+   * fades, so every body part still shows its bone-adjacent muscles at the end of the slider.
+   * Muscles only, and only above their area's deepest layer (that layer never fades anyway).
+   */
+  floor?: boolean;
   meshes: Partial<Record<Side, string[]>>; // glb node names incl. 'm:' prefix
   parts?: MusclePart[];
   actions?: string; // individual; falls back to the group's
@@ -51,8 +57,16 @@ export interface Catalog {
   groups: Group[];
   byId(id: string): Muscle | undefined;
   byMesh(nodeName: string): MeshHit | undefined;
-  /** (layer-1)/(max layer in region - 1); 1 when the region has a single layer. */
+  /**
+   * Where the slider fades `m`: 1 (never) for a floor entry, otherwise `revealOf(m)`.
+   * The scene (opacity, picking) uses this.
+   */
   depthOf(m: Muscle): number;
+  /**
+   * (layer-1)/(max layer in region - 1), 1 when the region has a single layer, floor or not: the
+   * slider position at which `m` is just uncovered. Search and list picks glide the slider here.
+   */
+  revealOf(m: Muscle): number;
   /** Individual content first, otherwise the group's. */
   infoFor(m: Muscle): { actions: string; release: Release | null };
 }

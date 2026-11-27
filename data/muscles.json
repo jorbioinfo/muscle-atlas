@@ -8,6 +8,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Frontalis muscle.l"
@@ -26,6 +27,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Occipitalis muscle.l"
@@ -62,6 +64,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Procerus muscle.l"
@@ -80,6 +83,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Nasalis muscle.l"
@@ -98,6 +102,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Levator labii superioris.l"
@@ -116,6 +121,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Levator nasolabialis.l"
@@ -134,6 +140,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Zygomaticus major muscle.l"
@@ -152,6 +159,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Zygomaticus minor muscle.l"
@@ -206,6 +214,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Depressor anguli oris.l"
@@ -242,6 +251,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Corrugator supercilii.l"
@@ -260,6 +270,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Depressor septi nasi.l"
@@ -278,6 +289,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Levator anguli oris.l"
@@ -296,6 +308,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Depressor labii inferioris.l"
@@ -314,6 +327,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Mentalis muscle.l"
@@ -332,6 +346,7 @@
     "group": "facial-expression",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Bucinator.l"
@@ -415,6 +430,7 @@
     "group": "jaw",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Temporalis muscle.l"
@@ -497,6 +513,7 @@
     "group": "jaw",
     "region": "head",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Superior head of lateral pterygoid muscle.l",
@@ -561,6 +578,7 @@
     "group": "eye",
     "region": "head",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Inferior oblique muscle.l"
@@ -579,6 +597,7 @@
     "group": "eye",
     "region": "head",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Superior rectus muscle.l"
@@ -597,6 +616,7 @@
     "group": "eye",
     "region": "head",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Inferior rectus muscle.l"
@@ -615,6 +635,7 @@
     "group": "eye",
     "region": "head",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Medial rectus muscle.l"
@@ -633,6 +654,7 @@
     "group": "eye",
     "region": "head",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Lateral rectus muscle.l"
@@ -651,6 +673,7 @@
     "group": "eye",
     "region": "head",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Superior oblique muscle.l"
@@ -799,6 +822,7 @@
     "group": "scalenes",
     "region": "neck",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Scalenus posterior muscle.l"
@@ -949,6 +973,7 @@
     "group": "hyoid",
     "region": "neck",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Thyrohyoid muscle.l"
@@ -985,6 +1010,7 @@
     "group": "hyoid",
     "region": "neck",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Geniohyoid muscle.l"
@@ -1021,6 +1047,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Genioglossus muscle.l"
@@ -1039,6 +1066,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Superior pharyngeal constrictor.l"
@@ -1057,6 +1085,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Middle pharyngeal constrictor.l"
@@ -1075,6 +1104,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Inferior pharyngeal constrictor.l"
@@ -1093,6 +1123,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Stylopharyngeus muscle.l"
@@ -1111,6 +1142,7 @@
     "group": "throat",
     "region": "neck",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Palatopharyngeus muscle.l"
@@ -1304,6 +1336,7 @@
     "group": "deep-neck-flexors",
     "region": "neck",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Longus colli muscle.l"
@@ -1322,6 +1355,7 @@
     "group": "deep-neck-flexors",
     "region": "neck",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Longus capitis muscle.l"
@@ -1848,6 +1882,7 @@
     "group": "respiratory",
     "region": "chest-abdomen",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Innermost intercostal muscles.l"
@@ -1866,6 +1901,7 @@
     "group": "respiratory",
     "region": "chest-abdomen",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Transversus thoracis muscle.l"
@@ -2204,7 +2240,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "back",
-    "layer": 6,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus lumborum muscle.l"
@@ -2222,7 +2258,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "back",
-    "layer": 6,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus thoracis muscle.l"
@@ -2240,7 +2276,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "back",
-    "layer": 6,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus colli muscle.l"
@@ -2258,7 +2294,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "back",
-    "layer": 7,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Rotatores.l"
@@ -2485,6 +2521,7 @@
     "group": "pelvic-floor",
     "region": "chest-abdomen",
     "layer": 6,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Coccygeus muscle.l"
@@ -2601,6 +2638,7 @@
     "group": "rotator-cuff",
     "region": "shoulder",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Supraspinatus muscle.l"
@@ -2625,6 +2663,7 @@
     "group": "rotator-cuff",
     "region": "shoulder",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Infraspinatus muscle.l"
@@ -2649,6 +2688,7 @@
     "group": "rotator-cuff",
     "region": "shoulder",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Teres minor muscle.l"
@@ -2863,6 +2903,7 @@
     "group": "triceps",
     "region": "forearm",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Anconeus muscle.l"
@@ -3061,6 +3102,7 @@
     "group": "forearm-flexors",
     "region": "forearm",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Flexor digitorum profundus.l"
@@ -3263,6 +3305,7 @@
     "group": "forearm-extensors",
     "region": "forearm",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Supinator.l"
@@ -3335,6 +3378,7 @@
     "group": "forearm-extensors",
     "region": "forearm",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Extensor indicis.l"
@@ -3353,6 +3397,7 @@
     "group": "hand-intrinsics",
     "region": "hand",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Abductor pollicis brevis.l"
@@ -3543,6 +3588,7 @@
     "group": "hand-intrinsics",
     "region": "hand",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Oblique head of adductor pollicis.l",
@@ -3697,6 +3743,7 @@
     "group": "deep-hip-rotators",
     "region": "hip",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Piriformis muscle.l"
@@ -3715,6 +3762,7 @@
     "group": "deep-hip-rotators",
     "region": "hip",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Superior gemellus muscle.l"
@@ -3733,6 +3781,7 @@
     "group": "deep-hip-rotators",
     "region": "hip",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Inferior gemellus muscle.l"
@@ -3751,6 +3800,7 @@
     "group": "deep-hip-rotators",
     "region": "hip",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Obturator internus.l"
@@ -3823,6 +3873,7 @@
     "group": "hip-flexors",
     "region": "chest-abdomen",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Iliacus muscle.l"
@@ -3937,6 +3988,7 @@
     "group": "quadriceps-sartorius",
     "region": "thigh",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Vastus intermedius muscle.l"
@@ -4269,6 +4321,7 @@
     "group": "deep-calf",
     "region": "leg",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Popliteus muscle.l"
@@ -4305,6 +4358,7 @@
     "group": "deep-calf",
     "region": "leg",
     "layer": 3,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Flexor hallucis longus.l"
@@ -4405,6 +4459,7 @@
     "group": "shin",
     "region": "leg",
     "layer": 1,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Fibularis tertius muscle.l"
@@ -4459,6 +4514,7 @@
     "group": "fibulars",
     "region": "leg",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Fibularis brevis muscle.l"
@@ -4531,6 +4587,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 4,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Quadratus plantae muscle.l"
@@ -4567,6 +4624,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Flexor digiti minimi of foot.l"
@@ -4585,6 +4643,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:(Opponens digiti minimi muscle of foot).l"
@@ -4621,6 +4680,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Extensor digitorum brevis.l"
@@ -4639,6 +4699,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 2,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Extensor hallucis brevis.l"
@@ -4675,6 +4736,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Medial head of flexor hallucis brevis.l",
@@ -4721,6 +4783,7 @@
     "group": "foot-intrinsics",
     "region": "foot",
     "layer": 5,
+    "floor": true,
     "meshes": {
       "L": [
         "m:Oblique head of adductor hallucis.l",
