@@ -6,6 +6,9 @@
 //   y    = height (glTF +Y up)                 z    = anteriority (body faces +Z)
 //   lat  = |x|, distance from the midline     size = surface area   len = largest bbox extent
 // Positions are area-weighted centroids of the meshes.
+// A name is a part's nameEn or a whole muscle's nameEn. If a part shares its name with a whole
+// muscle (extensor digitorum longus: the belly part and the whole muscle with its tendon), the
+// bare name is ambiguous and throws; write 'part:<name>' or 'whole:<name>'.
 // Every expectation is checked twice:
 //   catalog: the name is the catalog's (whole-muscle nameEn, or a part's nameEn), with the
 //            catalog's meshes. A mismatch here is a FAIL (exit 1).
@@ -45,7 +48,7 @@ const EXPECT = [
   ['lat', ['Oblique part of cricothyroid muscle', 'Straight part of cricothyroid muscle'], 'oblique part runs posterolaterally to the inferior horn; straight part is medial (front-to-back differs by only 2 mm, left out)'],
   ['y', ['Thyro-epiglottic part of thyro-arytenoid muscle', 'External part of thyro-arytenoid muscle'], 'thyro-epiglottic part reaches up to the epiglottis'],
   ['z', ['Ventral parts of lateral intertransversarii lumborum muscles', 'Dorsal parts of lateral intertransversarii lumborum muscles'], 'ventral anterior'],
-  ['y', ['Extensor digitorum longus', 'Tendon of extensor digitorum longus'], 'tendon continues below the belly onto the foot'],
+  ['y', ['part:Extensor digitorum longus', 'Tendon of extensor digitorum longus'], 'tendon continues below the belly onto the foot'],
   // Not encoded: the single ary-epiglottic part of the oblique arytenoid (no sibling).
 
   // ---- (b) whole-muscle families with opposing positional words
@@ -94,10 +97,26 @@ const EXPECT = [
   ['len', ['Abductor pollicis longus', 'Abductor pollicis brevis'], ''],
   ['len', ['Flexor pollicis longus', 'Flexor pollicis brevis'], ''],
   ['len', ['Fibularis longus muscle', 'Fibularis brevis muscle'], ''],
-  ['len', ['Extensor digitorum longus', 'Extensor digitorum brevis'], ''],
+  ['len', ['whole:Extensor digitorum longus', 'Extensor digitorum brevis'], 'whole muscle (belly + tendon), not the belly part of the same name'],
   ['len', ['Extensor hallucis longus', 'Extensor hallucis brevis'], ''],
   ['len', ['Flexor digitorum longus', 'Flexor digitorum brevis'], ''],
   ['len', ['Flexor hallucis longus', 'Flexor hallucis brevis'], ''],
+  // radial vs ulnar: in the anatomical position (palm forward) the radial (thumb) side is lateral
+  ['lat', ['Flexor carpi radialis', 'Flexor carpi ulnaris'], 'radial side lateral'],
+  ['lat', ['Extensor carpi radialis longus', 'Extensor carpi ulnaris'], 'radial side lateral'],
+  // pollicis / hallucis vs digiti minimi: thumb lateral in the hand, great toe medial in the foot
+  ['lat', ['Abductor pollicis brevis', 'Abductor digiti minimi of hand'], 'thumb side lateral'],
+  ['lat', ['Flexor pollicis brevis', 'Flexor digiti minimi of hand'], 'thumb side lateral'],
+  ['lat', ['Opponens pollicis muscle', 'Opponens digiti minimi muscle of hand'], 'thumb side lateral'],
+  ['lat', ['Abductor digiti minimi of foot', 'Abductor hallucis'], 'great toe medial'],
+  ['lat', ['Flexor digiti minimi of foot', 'Flexor hallucis brevis'], 'great toe medial'],
+  // minimus is the upper part of adductor magnus
+  ['y', ['(Adductor minimus)', 'Adductor magnus'], 'adductor minimus is the uppermost part of the adductor mass'],
+  // fibularis tertius belongs to the anterior compartment, longus and brevis to the lateral one
+  ['z', ['Fibularis tertius muscle', 'Fibularis longus muscle'], 'anterior compartment in front of the lateral compartment'],
+  ['z', ['Fibularis tertius muscle', 'Fibularis brevis muscle'], 'anterior compartment in front of the lateral compartment'],
+  // wrist retinacula: flexor on the palmar side (palm faces +Z), extensor on the dorsal side
+  ['z', ['Flexor retinaculum of wrist', 'Extensor retinaculum of wrist'], 'palm faces +Z'],
   // Left out as ambiguous for a centroid/size test:
   //  - external / internal / innermost intercostals, external / internal abdominal oblique:
   //    concentric sheets, no single axis separates them.
@@ -166,18 +185,30 @@ function merge(names) {
   };
 }
 
-// catalog: a part's nameEn takes precedence over a whole muscle's nameEn
+// catalog lookups. A name is a part's nameEn or a whole muscle's nameEn. When a part has the
+// same name as a whole muscle (the belly part of extensor digitorum longus), an unprefixed name
+// is ambiguous and throws: write 'part:<name>' or 'whole:<name>'.
 const partsByName = new Map();
 for (const m of muscles) for (const p of m.parts ?? []) partsByName.set(p.nameEn.toLowerCase(), p.meshes);
 const wholeByName = new Map(muscles.map((m) => [m.nameEn.toLowerCase(), m.meshes]));
+const parseName = (name) => {
+  const [, kind, base] = /^(?:(part|whole):)?(.*)$/.exec(name);
+  const key = base.toLowerCase();
+  if (!kind && partsByName.has(key) && wholeByName.has(key)) throw new Error(`expectation name '${name}' is both a part and a whole muscle: prefix it with part: or whole:`);
+  return { kind: kind ?? (partsByName.has(key) ? 'part' : 'whole'), base, key };
+};
 const catalogMeshes = (name, side) => {
-  const meshes = partsByName.get(name.toLowerCase()) ?? wholeByName.get(name.toLowerCase());
-  if (!meshes) throw new Error(`expectation names unknown catalog entry '${name}'`);
+  const { kind, key } = parseName(name);
+  const meshes = (kind === 'part' ? partsByName : wholeByName).get(key);
+  if (!meshes) throw new Error(`expectation names unknown catalog ${kind} '${name}'`);
   return meshes[side] ?? meshes.M ?? [];
 };
 const sourceMeshes = (name, side) => {
+  const { kind, key } = parseName(name);
+  // a whole muscle made of several source objects has no source object of its own
+  if (kind === 'whole' && partsByName.has(key)) return catalogMeshes(name, side);
   const sfx = side === 'L' ? '.l' : '.r';
-  const hits = [...node.keys()].filter((k) => k.toLowerCase() === `m:${name.toLowerCase()}${sfx}` || k.toLowerCase() === `m:${name.toLowerCase()}`);
+  const hits = [...node.keys()].filter((k) => k.toLowerCase() === `m:${key}${sfx}` || k.toLowerCase() === `m:${key}`);
   // a merged muscle has no source object of its own: its source meshes are the catalog's
   return hits.length ? hits : catalogMeshes(name, side);
 };
