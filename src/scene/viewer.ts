@@ -11,12 +11,19 @@ export interface Viewer {
   requestRender(): void;
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
+  /** Ends a focus: restores the default zoom limit (the close-up limit only fits the focused part). */
+  clearFocus(): void;
+  /** Releases the renderer, its WebGL context, controls and listeners. */
   dispose(): void;
 }
 
 const FOV = 35;
 const FOCUS_SECONDS = 0.6;
-const DEFAULT_MIN_DISTANCE = 0.35;
+// Default zoom limit around a free target (body centre or panned): keeps the camera outside the
+// torso and hanging arms from any side. Only a focused structure earns a closer limit.
+const DEFAULT_MIN_DISTANCE = 0.45;
+// Panning the target this far from the focused structure ends the close-up limit.
+const FOCUS_RELEASE_DISTANCE = 0.05;
 const FOCUS_MIN_DISTANCE = 0.12;
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -66,8 +73,15 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
 
   // --- render on demand -------------------------------------------------------------------
   let frameId = 0;
-  let tween: { t0: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromP: THREE.Vector3; toP: THREE.Vector3 } | null =
-    null;
+  let focusCenter: THREE.Vector3 | null = null;
+  let tween: {
+    t0: number;
+    fromT: THREE.Vector3;
+    toT: THREE.Vector3;
+    fromP: THREE.Vector3;
+    toP: THREE.Vector3;
+    onDone?: () => void;
+  } | null = null;
 
   function frame(now: number) {
     frameId = 0;
@@ -77,8 +91,11 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
       const e = easeInOutCubic(t);
       controls.target.lerpVectors(tween.fromT, tween.toT, e);
       camera.position.lerpVectors(tween.fromP, tween.toP, e);
-      if (t >= 1) tween = null;
-      else busy = true;
+      if (t >= 1) {
+        const done = tween.onDone;
+        tween = null;
+        done?.();
+      } else busy = true;
     }
     // update() applies damping; it returns true while the camera is still moving.
     if (controls.update()) busy = true;
@@ -96,6 +113,16 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
       const clamped = controls.target.clone().clamp(panBounds.min, panBounds.max);
       camera.position.add(clamped.sub(controls.target));
       controls.target.add(clamped);
+    }
+    if (!tween) {
+      // Once the user pans away from the focused structure, its close-up zoom limit no longer applies.
+      if (focusCenter && controls.target.distanceTo(focusCenter) > FOCUS_RELEASE_DISTANCE) releaseFocus(false);
+      // Without a focus the limit ratchets back up to the default as the camera moves out, so it
+      // never jumps the camera and never lets it get closer than it already is.
+      if (!focusCenter && controls.minDistance < DEFAULT_MIN_DISTANCE) {
+        const d = camera.position.distanceTo(controls.target);
+        controls.minDistance = Math.min(DEFAULT_MIN_DISTANCE, Math.max(controls.minDistance, d));
+      }
     }
     requestRender();
   });
@@ -118,6 +145,42 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   ro.observe(canvas);
   resize();
 
+  // devicePixelRatio changes (window moved between displays) don't resize the canvas; watch them.
+  let dprQuery: MediaQueryList | null = null;
+  function watchDpr() {
+    dprQuery?.removeEventListener('change', onDprChange);
+    dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    dprQuery.addEventListener('change', onDprChange);
+  }
+  function onDprChange() {
+    resize();
+    watchDpr();
+  }
+  watchDpr();
+
+  /** `ease`: if the camera is closer than the default limit, glide it back out to that limit. */
+  function releaseFocus(ease: boolean) {
+    focusCenter = null;
+    const d = camera.position.distanceTo(controls.target);
+    if (d >= DEFAULT_MIN_DISTANCE) {
+      controls.minDistance = DEFAULT_MIN_DISTANCE;
+      return;
+    }
+    controls.minDistance = d; // hold here; the ratchet or the ease below restores the default
+    if (!ease) return;
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    tween = {
+      t0: performance.now(),
+      fromT: controls.target.clone(),
+      toT: controls.target.clone(),
+      fromP: camera.position.clone(),
+      toP: controls.target.clone().addScaledVector(dir, DEFAULT_MIN_DISTANCE),
+      onDone: () => (controls.minDistance = DEFAULT_MIN_DISTANCE),
+    };
+    requestRender();
+  }
+  const clearFocus = () => releaseFocus(true);
+
   function focusOn(box: THREE.Box3) {
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
@@ -129,6 +192,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     controls.minDistance = THREE.MathUtils.clamp(thinHalf * 1.5 + 0.06, FOCUS_MIN_DISTANCE, DEFAULT_MIN_DISTANCE);
     const dist = THREE.MathUtils.clamp(fitDistance(sphere.radius, FOV), controls.minDistance, controls.maxDistance);
     const toT = sphere.center.clone().clamp(panBounds.min, panBounds.max);
+    focusCenter = toT.clone();
     tween = {
       t0: performance.now(),
       fromT: controls.target.clone(),
@@ -151,6 +215,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     controls.target.copy(target);
     camera.position.copy(target).addScaledVector(dir, dist);
     controls.maxDistance = Math.max(dist * 1.6, sphere.radius * 3);
+    focusCenter = null;
     controls.minDistance = DEFAULT_MIN_DISTANCE;
     controls.update();
     requestRender();
@@ -158,11 +223,15 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
 
   function dispose() {
     if (frameId) cancelAnimationFrame(frameId);
+    frameId = 0;
+    tween = null;
     ro.disconnect();
+    dprQuery?.removeEventListener('change', onDprChange);
     controls.dispose();
     envTex.dispose();
     renderer.dispose();
+    renderer.forceContextLoss(); // free the GPU context now rather than at garbage collection
   }
 
-  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, dispose };
+  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, clearFocus, dispose };
 }

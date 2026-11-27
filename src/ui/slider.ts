@@ -1,5 +1,5 @@
 /** Layer-peel slider: 0 = 淺 (all muscles shown), 1 = 深 (only the deepest layer). */
-export function createSlider(el: HTMLElement, onChange: (value01: number) => void): void {
+export function createSlider(el: HTMLElement, onChange: (value01: number) => void, initial = 0): void {
   el.classList.add('peel');
   const shallow = document.createElement('span');
   shallow.className = 'peel-label';
@@ -13,7 +13,7 @@ export function createSlider(el: HTMLElement, onChange: (value01: number) => voi
   input.min = '0';
   input.max = '1';
   input.step = '0.001';
-  input.value = '0';
+  input.value = String(initial);
   input.setAttribute('aria-label', '肌肉層次（淺到深）');
 
   const sync = () => {
@@ -24,5 +24,5 @@ export function createSlider(el: HTMLElement, onChange: (value01: number) => voi
   input.addEventListener('input', sync);
 
   el.replaceChildren(shallow, input, deep);
-  input.style.setProperty('--fill', '0%');
+  input.style.setProperty('--fill', `${initial * 100}%`);
 }

@@ -23,9 +23,10 @@ export interface BodyModel {
   meshesOf(muscleId: string, side: Side): THREE.Mesh[];
   allMuscleMeshes(): THREE.Mesh[];
   entries: MuscleEntry[];
-  entryOf(key: string): MuscleEntry | undefined;
   /** Always-visible, never-pickable meshes: bones, plus any muscle node missing from the catalog. */
   occluders: THREE.Mesh[];
+  /** Frees every geometry and material this model owns. */
+  dispose(): void;
 }
 
 export const MUSCLE_COLOR = new THREE.Color(0xa8443a);
@@ -33,6 +34,16 @@ export const TENDON_COLOR = new THREE.Color(0xe4dccd);
 export const BONE_COLOR = new THREE.Color(0x8f8a80);
 
 export const entryKey = (muscleId: string, side: Side) => `${muscleId}:${side}`;
+
+/**
+ * Which look a mesh gets. Muscles keep the glb's slot (belly or tendon primitive); connective
+ * entries (retinacula, aponeuroses, tracts, ligaments) are drawn entirely with the tendon look,
+ * because the glb puts many of them on the muscle slot.
+ */
+export function materialRole(kind: Muscle['kind'], loadedMaterialName: string): 'belly' | 'tendon' {
+  if (kind === 'connective') return 'tendon';
+  return loadedMaterialName === 'tendon' ? 'tendon' : 'belly';
+}
 
 function baseMaterials() {
   const belly = new THREE.MeshStandardMaterial({
@@ -54,6 +65,8 @@ function baseMaterials() {
   const bone = new THREE.MeshStandardMaterial({ color: BONE_COLOR, roughness: 0.78, metalness: 0 });
   // Depth pre-pass for fading meshes: writes depth only, slightly pushed back so the colour pass
   // (depthFunc LessEqual, no depth write) draws exactly the front-most fading surface once.
+  // Trade-off: only that front-most fading surface blends per pixel — fading structures behind
+  // it are not seen through it — in exchange for order-independent, artifact-free fading.
   const depth = new THREE.MeshBasicMaterial({
     colorWrite: false,
     side: THREE.DoubleSide,
@@ -62,6 +75,12 @@ function baseMaterials() {
     polygonOffsetUnits: 1,
   });
   return { belly, tendon, bone, depth };
+}
+
+/** A missing file can come back as an HTML page (dev-server fallback) and fail as JSON; say so plainly. */
+function describeLoadError(err: unknown, url: string): Error {
+  if (err instanceof SyntaxError) return new Error(`找不到模型檔，或檔案不是有效的 glb：${url}`);
+  return err instanceof Error ? err : new Error(String(err));
 }
 
 export function loadBody(url: string, catalog: Catalog, onProgress: (ratio: number) => void): Promise<BodyModel> {
@@ -86,12 +105,6 @@ export function loadBody(url: string, catalog: Catalog, onProgress: (ratio: numb
   });
 }
 
-/** A missing file can come back as an HTML page (dev-server fallback) and fail as JSON; say so plainly. */
-function describeLoadError(err: unknown, url: string): Error {
-  if (err instanceof SyntaxError) return new Error(`找不到模型檔，或檔案不是有效的 glb：${url}`);
-  return err instanceof Error ? err : new Error(String(err));
-}
-
 function leafMeshes(obj: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
   obj.traverse((o) => {
@@ -100,14 +113,15 @@ function leafMeshes(obj: THREE.Object3D): THREE.Mesh[] {
   return out;
 }
 
-const isTendonMaterial = (m: THREE.Material | THREE.Material[]) =>
-  !Array.isArray(m) && m.name === 'tendon';
+const loadedName = (m: THREE.Material | THREE.Material[]) => (Array.isArray(m) ? '' : m.name);
 
-function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
+/** Turns a loaded glTF scene (nodes carrying `userData.src`) into a BodyModel. Exported for tests. */
+export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
   const base = baseMaterials();
   const byKey = new Map<string, MuscleEntry>();
   const occluders: THREE.Mesh[] = [];
   const loadedMaterials = new Set<THREE.Material>();
+  const geometries = new Set<THREE.BufferGeometry>();
   const unmapped: string[] = [];
 
   const nodes: THREE.Object3D[] = [];
@@ -119,8 +133,8 @@ function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
     const src = node.userData.src as string;
     const meshes = leafMeshes(node);
     for (const mesh of meshes) {
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      mats.forEach((m) => loadedMaterials.add(m));
+      geometries.add(mesh.geometry);
+      (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) => loadedMaterials.add(m));
     }
 
     const hit = src.startsWith('m:') ? catalog.byMesh(src) : undefined;
@@ -150,13 +164,13 @@ function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
       byKey.set(key, entry);
     }
     for (const mesh of meshes) {
-      mesh.material = isTendonMaterial(mesh.material) ? entry.tendon : entry.belly;
+      const role = materialRole(hit.muscle.kind, loadedName(mesh.material));
+      mesh.material = role === 'tendon' ? entry.tendon : entry.belly;
       mesh.userData.entryKey = key;
       const proxy = new THREE.Mesh(mesh.geometry, base.depth);
       proxy.renderOrder = 1; // after every opaque mesh, before the transparent pass
       proxy.visible = false;
       proxy.matrixAutoUpdate = false;
-      proxy.userData.isDepthProxy = true;
       mesh.add(proxy);
       proxy.updateMatrixWorld();
       entry.meshes.push(mesh);
@@ -175,8 +189,16 @@ function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
     root,
     entries,
     occluders,
-    entryOf: (key) => byKey.get(key),
     meshesOf: (muscleId, side) => byKey.get(entryKey(muscleId, side))?.meshes ?? [],
     allMuscleMeshes: () => all,
+    dispose() {
+      root.removeFromParent();
+      geometries.forEach((g) => g.dispose());
+      for (const e of entries) {
+        e.belly.dispose();
+        e.tendon.dispose();
+      }
+      Object.values(base).forEach((m) => m.dispose());
+    },
   };
 }
