@@ -57,17 +57,6 @@ export function unknownNote(resolved: ResolvedHighlight): string | null {
   return resolved.unknown.length ? `有 ${resolved.unknown.length} 個代號無法辨識` : null;
 }
 
-/** Validates a caller-supplied object with exactly the file parser's rules (and messages). */
-export function validateHighlight(obj: unknown): HighlightFile {
-  let text: string | undefined;
-  try {
-    text = JSON.stringify(obj);
-  } catch {
-    throw new Error('亮起資料無法讀取');
-  }
-  return parseHighlightFile(text ?? '');
-}
-
 /**
  * Turns a fetched `highlights/<name>.json` response into a file, or throws a one-line message.
  * The Vite dev server answers unknown paths with index.html (HTTP 200): an HTML body means

@@ -5,7 +5,6 @@ import {
   isValidHighlightName,
   readHighlightResponse,
   unknownNote,
-  validateHighlight,
 } from '../../src/ui/heat-view.ts';
 import { uiCatalog } from './fixture.ts';
 
@@ -70,29 +69,6 @@ describe('unknownNote', () => {
   it('counts unrecognised keys', () => {
     expect(unknownNote(resolved([], ['x', 'y']))).toBe('有 2 個代號無法辨識');
     expect(unknownNote(resolved([]))).toBeNull();
-  });
-});
-
-describe('validateHighlight', () => {
-  it('passes a valid object through the parser rules', () => {
-    expect(validateHighlight({ version: 1, title: 't', targets: { fdp: 0.5 } })).toEqual({
-      version: 1,
-      title: 't',
-      targets: { fdp: 0.5 },
-    });
-  });
-  it('rejects what the parser rejects, with its message', () => {
-    expect(() => validateHighlight({ version: 2, targets: {} })).toThrow(/version/);
-    expect(() => validateHighlight({ version: 1 })).toThrow('亮起檔案缺少 targets 物件');
-    expect(() => validateHighlight({ version: 1, targets: { fdp: 'high' } })).toThrow(/有限數字/);
-    expect(() => validateHighlight({ version: 1, targets: { fdp: Number.NaN } })).toThrow(/有限數字/);
-    expect(() => validateHighlight(undefined)).toThrow();
-    expect(() => validateHighlight([1])).toThrow(/最外層必須是物件/);
-  });
-  it('rejects objects that cannot be serialised', () => {
-    const cyclic: Record<string, unknown> = { version: 1 };
-    cyclic.self = cyclic;
-    expect(() => validateHighlight(cyclic)).toThrow('亮起資料無法讀取');
   });
 });
 

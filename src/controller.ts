@@ -19,8 +19,11 @@ export interface ControllerDeps {
   keysOf(muscleId: string): string[];
   /** Moves the slider to `to` (animated or at once); must end with state.slider === to. */
   glideSlider(to: number): void;
-  /** Eases the camera onto the given keys. */
-  focus(keys: string[]): void;
+  /**
+   * Eases the camera onto the given keys. `face`: also turn round to the side the selection faces
+   * when the camera looks at its far side (search and list picks; a click is already in view).
+   */
+  focus(keys: string[], face: boolean): void;
   /** Releases an active camera focus (no-op without one). */
   clearFocus(): void;
 }
@@ -70,10 +73,10 @@ export function createController(d: ControllerDeps): Controller {
     revealed = null;
   }
 
-  function selectKeys(keys: string[]) {
+  function select(keys: string[], face: boolean) {
     if (!keys.length) return;
     d.setState({ selected: keys });
-    d.focus(keys);
+    d.focus(keys, face);
   }
 
   return {
@@ -81,13 +84,13 @@ export function createController(d: ControllerDeps): Controller {
       revealed = null;
       d.setState({ slider: value });
     },
-    selectKeys,
+    selectKeys: (keys) => select(keys, false),
     selectMuscle(muscleId) {
       const at = d.revealOf(muscleId);
       if (at === undefined) return;
       revealed = null;
       d.glideSlider(at);
-      selectKeys(d.keysOf(muscleId));
+      select(d.keysOf(muscleId), true);
     },
     selectRow(row) {
       const at = d.revealOf(row.muscleId);
@@ -95,7 +98,7 @@ export function createController(d: ControllerDeps): Controller {
       const from = revealed?.from ?? d.getState().slider;
       d.glideSlider(at);
       revealed = { from };
-      selectKeys(row.keys);
+      select(row.keys, true);
     },
     setSolo(on) {
       d.setState({ solo: on });

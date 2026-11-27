@@ -1,14 +1,16 @@
 import * as THREE from 'three';
+import { isSide, parseKey } from './data/keys.ts';
 import { loadCatalog } from './data/load.ts';
-import type { Side } from './data/types.ts';
-import { resolveHighlight, type HighlightFile } from './logic/highlight.ts';
+import { resolveHighlight, validateHighlight, type HighlightFile } from './logic/highlight.ts';
 import { applyState } from './scene/apply.ts';
+import { chooseAzimuth, sensiblePolar, turnsFor } from './scene/facing.ts';
 import { loadBody, type BodyModel } from './scene/model.ts';
-import { createPicker, type Picker } from './scene/picking.ts';
-import { createViewer, type Viewer } from './scene/viewer.ts';
+import { createPicker, hoverNeedsRecheck, type Picker } from './scene/picking.ts';
+import { createViewer, fitDistance, type Viewer } from './scene/viewer.ts';
 import { getState, setState, subscribe, type VisualState } from './state.ts';
 import { catalogLookups, createController, createLatest } from './controller.ts';
 import { createCard, type Card } from './ui/card.ts';
+import { describeFailure, type FailureStage } from './ui/errors.ts';
 import { createHeatList } from './ui/heat-list.ts';
 import {
   dropUninvolved,
@@ -16,7 +18,6 @@ import {
   isValidHighlightName,
   readHighlightResponse,
   unknownNote,
-  validateHighlight,
 } from './ui/heat-view.ts';
 import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
@@ -59,15 +60,16 @@ function showProgress(ratio: number) {
   loadingText.textContent = `${pct}%`;
 }
 
-function showError(title: string, err: unknown) {
-  const reason = err instanceof Error ? err.message : String(err);
+/** Start-up failures: one readable Chinese line on the overlay (describeFailure), the raw error in the console. */
+function showError(stage: FailureStage, err: unknown) {
+  const text = describeFailure(stage, err, MODEL_URL);
   overlay.classList.add('error');
   const t = document.createElement('strong');
-  t.textContent = title;
+  t.textContent = text.title;
   const detail = document.createElement('span');
-  detail.textContent = reason;
+  detail.textContent = text.detail;
   loadingText.replaceChildren(t, detail);
-  console.error(`[atlas] ${title}`, err);
+  console.error(`[atlas] ${text.title}`, err);
 }
 
 function hideOverlay() {
@@ -83,8 +85,8 @@ export function boundsOf(keys: string[]): THREE.Box3 {
   const box = new THREE.Box3();
   if (!model) return box;
   for (const key of keys) {
-    const [id, side] = key.split(':') as [string, Side];
-    for (const mesh of model.meshesOf(id, side)) box.expandByObject(mesh);
+    const { id, side } = parseKey(key);
+    if (isSide(side)) for (const mesh of model.meshesOf(id, side)) box.expandByObject(mesh);
   }
   return box;
 }
@@ -93,7 +95,7 @@ async function start() {
   try {
     viewer = createViewer(canvas);
   } catch (err) {
-    showError('無法啟動 3D 顯示', err);
+    showError('start', err);
     return;
   }
   const v = viewer;
@@ -103,7 +105,7 @@ async function start() {
   try {
     m = await loadBody(MODEL_URL, catalog, showProgress);
   } catch (err) {
-    if (!disposed) showError('模型載入失敗', err);
+    if (!disposed) showError('model', err);
     return;
   }
   if (disposed) {
@@ -122,6 +124,7 @@ async function start() {
 
     // --- slider: user drags set it directly; a pick glides it ------------------------------
     let glide = 0;
+    let glideTo = getState().slider; // where the slider is heading (a pick's reveal position)
     const stopGlide = () => {
       if (glide) cancelAnimationFrame(glide);
       glide = 0;
@@ -131,12 +134,14 @@ async function start() {
       peelEl,
       (value) => {
         stopGlide();
+        glideTo = value;
         ctrl.userSlider(value);
       },
       getState().slider,
     );
     function glideSlider(to: number) {
       stopGlide();
+      glideTo = to;
       const from = getState().slider;
       if (reducedMotion.matches || Math.abs(to - from) < 1e-3) {
         setState({ slider: to });
@@ -157,12 +162,34 @@ async function start() {
     }
 
     // --- selection ------------------------------------------------------------------------
+    /**
+     * A search or list pick turns the camera to the side the muscle is seen from: the picker's own
+     * id pass, at the slider position the pick glides to, from the current view and from the turns
+     * turnsFor allows (both sides: front or back only); chooseAzimuth decides. A click needs none.
+     */
+    async function focusFacing(keys: string[]) {
+      const box = boundsOf(keys);
+      if (box.isEmpty() || !picker) return v.focusOn(box);
+      const aim = box.getCenter(new THREE.Vector3());
+      const offset = new THREE.Spherical().setFromVector3(v.camera.position.clone().sub(v.controls.target));
+      const radius = fitDistance(box.getBoundingSphere(new THREE.Sphere()).radius, v.camera.fov); // framed as the focus will be
+      const sides = new Set(keys.map((k) => parseKey(k).side));
+      const turns = turnsFor(sides.has('L') && sides.has('R'));
+      const eyes = turns.map((turn) =>
+        new THREE.Vector3().setFromSphericalCoords(radius, sensiblePolar(offset.phi), offset.theta + turn).add(aim),
+      );
+      const seen = await picker.countVisible(keys, { ...getState(), slider: glideTo, selected: keys, solo: false }, eyes, aim);
+      const still = getState().selected;
+      if (disposed || still.length !== keys.length || still.some((k, i) => k !== keys[i])) return; // picked again or closed meanwhile
+      v.focusOn(box, { azimuth: chooseAzimuth(offset.theta, turns, seen) });
+    }
+
     const ctrl = createController({
       getState,
       setState,
       ...catalogLookups(catalog), // revealOf: a floor muscle glides to where it is uncovered, not to 1
       glideSlider,
-      focus: (keys) => v.focusOn(boundsOf(keys)),
+      focus: (keys, face) => (face ? void focusFacing(keys) : v.focusOn(boundsOf(keys))),
       clearFocus: () => v.clearFocus(),
     });
 
@@ -175,7 +202,7 @@ async function start() {
     picker = createPicker(v, m, catalog, getState, {
       hover(key, node) {
         if (key !== getState().hovered) setState({ hovered: key });
-        const muscle = key ? catalog.byId(key.split(':')[0]!) : undefined;
+        const muscle = key ? catalog.byId(parseKey(key).id) : undefined;
         const hit = node ? catalog.byMesh(node) : undefined;
         tooltip.show(muscle ? tooltipLabel(hit?.muscle === muscle ? hit : { muscle }) : null);
       },
@@ -201,23 +228,31 @@ async function start() {
       window.history.replaceState(window.history.state, '', url);
     }
     const highlightRequests = createLatest();
-    function setHighlight(file: HighlightFile | null) {
+    /** What a highlight call did: sided keys lit, and the keys the catalog does not know. */
+    interface HighlightResult {
+      lit: number;
+      unknown: string[];
+    }
+    /** Applies a highlight, or clears it with null. `lit` 0 with a file: the model was left as it was. */
+    function setHighlight(file: HighlightFile | null): HighlightResult {
       if (!file) {
         // Only an active highlight is cleared: never drop a normal selection or move the camera.
         if (ctrl.clearHeat()) picker?.refreshHover();
         heatList.set(null);
         dropUrlParam();
-        return;
+        return { lit: 0, unknown: [] };
       }
       const resolved = dropUninvolved(resolveHighlight(file, catalog));
-      const note = unknownNote(resolved);
+      const note = unknownNote(resolved); // on screen only the count: ids never appear in the UI
+      if (resolved.unknown.length) console.warn('[atlas] highlight: unknown keys', resolved.unknown);
       if (!resolved.intensities.size) {
         notice.show(note ?? '亮起檔案中沒有可標示的肌肉'); // nothing to light: leave the model as it is
-        return;
+        return { lit: 0, unknown: [...resolved.unknown] };
       }
       heatList.set({ title: file.title ?? '亮起的肌肉', rows: heatRows(resolved, catalog), note });
       ctrl.setHeat(resolved.intensities);
       picker?.refreshHover();
+      return { lit: resolved.intensities.size, unknown: [...resolved.unknown] };
     }
     const heatList = createHeatList(heatEl, {
       pick(row) {
@@ -265,21 +300,28 @@ async function start() {
       );
     }
 
-    /** The single entry point for future analysis results: a highlight file object, or null to clear. */
+    /**
+     * The single entry point for future analysis results: a highlight file object, or null to
+     * clear. Returns { lit, unknown } so a producer sees unrecognised keys without devtools.
+     * A highlight it replaces or clears no longer comes back from the address bar on reload.
+     */
     const api = {
-      highlight(file: HighlightFile | null): void {
+      ready: true,
+      highlight(file: HighlightFile | null): HighlightResult {
         highlightRequests.begin();
-        if (file === null) {
-          setHighlight(null);
-          return;
-        }
+        if (file === null) return setHighlight(null);
+        let valid: HighlightFile;
         try {
-          setHighlight(validateHighlight(file));
+          valid = validateHighlight(file);
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           notice.show(msg);
           console.warn('[atlas] highlight rejected:', msg);
+          return { lit: 0, unknown: [] };
         }
+        const result = setHighlight(valid);
+        if (result.lit) dropUrlParam(); // the old ?highlight= file is no longer what is shown
+        return result;
       },
     };
 
@@ -305,11 +347,18 @@ async function start() {
       }
       card.setReturn(!!s.heat);
     };
+    let pickState: VisualState = { ...getState(), selected: [...getState().selected] };
     cleanups.push(
       subscribe((s) => {
         applyState(m, catalog, s);
         v.requestRender();
         syncPanels(s);
+        // A slider, solo or selection change can peel away (or uncover) what the resting pointer is
+        // over: re-pick without forgetting the hover first (no blink during glides or key repeat).
+        if (hoverNeedsRecheck(pickState, s)) {
+          pickState = { ...s, selected: [...s.selected] };
+          picker?.recheckHover();
+        }
       }),
     );
     applyState(m, catalog, getState());
@@ -317,21 +366,22 @@ async function start() {
 
     Object.assign(window, { muscleAtlas: api });
     cleanups.push(() => Reflect.deleteProperty(window, 'muscleAtlas'));
+    window.dispatchEvent(new Event('muscleatlas:ready'));
     void loadHighlightParam();
 
     uiEls.forEach((e) => (e.hidden = false));
     hideOverlay();
     v.intro(bodyBox, reducedMotion.matches); // one slow push-in as the model appears
   } catch (err) {
-    if (!disposed) showError('無法啟動 3D 顯示', err);
+    if (!disposed) showError('start', err);
     return;
   }
   const tReady = performance.now();
 
   const timings = { loadMs: Math.round(tLoaded - t0), readyMs: Math.round(tReady - t0) };
-  console.info('[atlas] ready', timings);
 
   if (import.meta.env.DEV) {
+    console.info('[atlas] ready', timings);
     Object.assign(window, {
       __atlas: { getState, setState, viewer: v, model: m, catalog, picker, boundsOf, timings, THREE },
     });

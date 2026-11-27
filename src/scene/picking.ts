@@ -63,15 +63,43 @@ export function preparePickPass(
   };
 }
 
+/**
+ * Pure: whether what can be picked under a resting pointer may have changed between two states
+ * (slider, solo or selection). A hover change alone never counts: re-picking on it would loop.
+ */
+export function hoverNeedsRecheck(prev: VisualState, next: VisualState): boolean {
+  return (
+    prev.slider !== next.slider ||
+    prev.solo !== next.solo ||
+    prev.selected.length !== next.selected.length ||
+    prev.selected.some((k, i) => next.selected[i] !== k)
+  );
+}
+
 export interface Picker {
   /** Key of the pickable muscle under a client-space point, or null. */
   pickAt(clientX: number, clientY: number): Promise<string | null>;
   /** Compiles the id-pass programs now (call during loading) so the first hover doesn't hitch. */
   warmUp(): void;
-  /** Forgets the current hover (what is pickable changed) and re-evaluates it under the pointer. */
+  /** Forgets the current hover (the highlight changed) and re-evaluates it under the pointer. */
   refreshHover(): void;
+  /**
+   * Re-evaluates the hover under a resting pointer without forgetting it first (slider, solo or
+   * selection changed): at most one pick per frame, and the hover only changes when the pick
+   * lands, so the tooltip never blinks during a slider glide or key auto-repeat.
+   */
+  recheckHover(): void;
+  /**
+   * Pickable pixels of `keys` a small id pass sees from each eye position (looking at `target`),
+   * for `state` (e.g. the slider position a pick is gliding to): what the user would see from there.
+   */
+  countVisible(keys: readonly string[], state: VisualState, eyes: readonly THREE.Vector3[], target: THREE.Vector3): Promise<number[]>;
   dispose(): void;
 }
+
+/** Size of the id pass that judges from which side a selection is seen (cheap, a few ms for 4 views). */
+const PROBE_W = 128;
+const PROBE_H = 96;
 
 /**
  * GPU id-pass picking: renders only pickable muscle meshes (flat id colours) plus bones as a
@@ -104,6 +132,8 @@ export function createPicker(
   });
   const occluderMat = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   const clear = new THREE.Color();
+  const probe = new THREE.WebGLRenderTarget(PROBE_W, PROBE_H, { depthBuffer: true });
+  const probeCam = new THREE.PerspectiveCamera();
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
 
@@ -271,6 +301,50 @@ export function createPicker(
       setHover(null);
       if (hoverPos && !pointers.size) scheduleHover();
     },
+    recheckHover() {
+      if (hoverPos && !pointers.size) scheduleHover();
+    },
+    async countVisible(keys, state, eyes, aim) {
+      const want = new Set(keys);
+      const ids = new Set(entries.flatMap((e, i) => (want.has(e.key) ? [i + 1] : [])));
+      if (!ids.size || disposed) return eyes.map(() => 0);
+      probeCam.copy(camera, false);
+      probeCam.clearViewOffset();
+      probeCam.aspect = PROBE_W / PROBE_H;
+      probeCam.updateProjectionMatrix();
+      probeCam.layers.set(0); // no stage dressing
+      const reads: Promise<Uint8Array>[] = [];
+      const restore = preparePickPass(model, catalog, state, pickMats, occluderMat);
+      const bg = scene.background;
+      const prevTarget = renderer.getRenderTarget();
+      renderer.getClearColor(clear);
+      const prevAlpha = renderer.getClearAlpha();
+      try {
+        scene.background = null;
+        renderer.setRenderTarget(probe);
+        renderer.setClearColor(0x000000, 0);
+        for (const eye of eyes) {
+          probeCam.position.copy(eye);
+          probeCam.lookAt(aim);
+          probeCam.updateMatrixWorld();
+          renderer.clear();
+          renderer.render(scene, probeCam);
+          // the read is queued now, before the next render into the same target
+          const px = new Uint8Array(PROBE_W * PROBE_H * 4);
+          reads.push(renderer.readRenderTargetPixelsAsync(probe, 0, 0, PROBE_W, PROBE_H, px).then(() => px));
+        }
+      } finally {
+        renderer.setRenderTarget(prevTarget);
+        renderer.setClearColor(clear, prevAlpha);
+        scene.background = bg;
+        restore();
+      }
+      return (await Promise.all(reads)).map((px) => {
+        let n = 0;
+        for (let i = 0; i < px.length; i += 4) if (ids.has(rgbToId(px[i]!, px[i + 1]!, px[i + 2]!))) n++;
+        return n;
+      });
+    },
     dispose() {
       disposed = true;
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
@@ -283,6 +357,7 @@ export function createPicker(
       controls.removeEventListener('change', onCameraChange);
       canvas.style.cursor = '';
       target.dispose();
+      probe.dispose();
       pickMats.forEach((m) => m.dispose());
       occluderMat.dispose();
     },

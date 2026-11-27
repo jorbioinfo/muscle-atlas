@@ -12,32 +12,58 @@ export interface ResolvedHighlight {
   unknown: string[]; // 目錄中找不到的鍵
 }
 
-export function parseHighlightFile(text: string): HighlightFile {
-  let data: unknown;
+/** Text → value. Only the JSON syntax is checked here; `validateHighlight` checks the content. */
+export function parseHighlightText(text: string): unknown {
   try {
-    data = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
     throw new Error('亮起檔案不是有效的 JSON');
   }
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+}
+
+/** How a received value reads in a message: NaN, Infinity and undefined by name, never as null. */
+function shown(v: unknown): string {
+  if (v === undefined) return 'undefined（沒有值）';
+  if (typeof v === 'number') return String(v); // NaN, Infinity, -Infinity, 0.5
+  if (Array.isArray(v)) return '陣列';
+  if (typeof v === 'object' && v !== null) return '物件';
+  if (typeof v === 'string') return JSON.stringify(v);
+  return String(v);
+}
+
+/**
+ * Pure: the highlight file a value describes, or a one-line Chinese error naming the problem.
+ * The one validation for both paths: a parsed `?highlight=` file and an object handed to
+ * `window.muscleAtlas.highlight(...)` (which may hold NaN, Infinity or undefined, and need not be
+ * serialisable). Only `version`, `title` (a string) and `targets` are kept.
+ */
+export function validateHighlight(value: unknown): HighlightFile {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('亮起檔案格式錯誤：最外層必須是物件');
   }
-  const obj = data as Record<string, unknown>;
+  const obj = value as Record<string, unknown>;
   if (obj.version !== 1) {
-    throw new Error(`亮起檔案的 version 不支援（目前只支援 1，收到 ${JSON.stringify(obj.version)}）`);
+    throw new Error(`亮起檔案的 version 不支援（目前只支援 1，收到 ${shown(obj.version)}）`);
   }
   const targets = obj.targets;
   if (typeof targets !== 'object' || targets === null || Array.isArray(targets)) {
     throw new Error('亮起檔案缺少 targets 物件');
   }
-  for (const [key, value] of Object.entries(targets)) {
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-      throw new Error(`targets 的「${key}」必須是有限數字，收到 ${JSON.stringify(value)}`);
+  const copy: Record<string, number> = {};
+  for (const [key, v] of Object.entries(targets)) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) {
+      throw new Error(`targets 的「${key}」必須是有限數字，收到 ${shown(v)}`);
     }
+    Object.defineProperty(copy, key, { value: v, enumerable: true, writable: true, configurable: true }); // '__proto__' stays a plain key
   }
-  const file: HighlightFile = { version: 1, targets: targets as Record<string, number> };
+  const file: HighlightFile = { version: 1, targets: copy };
   if (typeof obj.title === 'string') file.title = obj.title;
   return file;
+}
+
+/** A highlight file's text → the file (`parseHighlightText`, then `validateHighlight`). */
+export function parseHighlightFile(text: string): HighlightFile {
+  return validateHighlight(parseHighlightText(text));
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

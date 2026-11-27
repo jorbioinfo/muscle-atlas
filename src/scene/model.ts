@@ -89,12 +89,7 @@ function baseMaterials() {
   return { belly, tendon, bone, depth };
 }
 
-/** A missing file can come back as an HTML page (dev-server fallback) and fail as JSON; say so plainly. */
-function describeLoadError(err: unknown, url: string): Error {
-  if (err instanceof SyntaxError) return new Error(`找不到模型檔，或檔案不是有效的 glb：${url}`);
-  return err instanceof Error ? err : new Error(String(err));
-}
-
+/** Loads and builds the model; rejects with the loader's own error (see ui/errors.ts describeFailure). */
 export function loadBody(url: string, catalog: Catalog, onProgress: (ratio: number) => void): Promise<BodyModel> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -112,7 +107,7 @@ export function loadBody(url: string, catalog: Catalog, onProgress: (ratio: numb
       (ev) => {
         if (ev.lengthComputable && ev.total > 0) onProgress(ev.loaded / ev.total);
       },
-      (err) => reject(describeLoadError(err, url)),
+      (err) => reject(err), // the page turns it into a readable message (ui/errors.ts)
     );
   });
 }

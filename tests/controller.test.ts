@@ -20,7 +20,7 @@ function setup(initial: Partial<VisualState> = {}) {
       log.push(`glide ${to}`);
       state = { ...state, slider: to };
     },
-    focus: (keys) => log.push(`focus ${keys.join(',')}`),
+    focus: (keys, face) => log.push(`focus ${keys.join(',')}${face ? ' face' : ''}`),
     clearFocus: () => log.push('clearFocus'),
   });
   return { ctrl, log, s: () => state };
@@ -44,9 +44,17 @@ describe('controller: selection', () => {
     ctrl.selectMuscle('fdp');
     expect(s().slider).toBe(0.5);
     expect(s().selected).toEqual(['fdp:L', 'fdp:R']);
-    expect(log).toEqual(['glide 0.5', 'focus fdp:L,fdp:R']);
+    expect(log).toEqual(['glide 0.5', 'focus fdp:L,fdp:R face']); // a search pick turns to the muscle
     ctrl.deselect(); // no highlight: the slider stays where the pick put it
     expect(s().slider).toBe(0.5);
+  });
+
+  it('a model click focuses without turning (the user is already looking at it); a list pick turns', () => {
+    const { ctrl, log } = setup();
+    ctrl.selectKeys(['lat:R']);
+    ctrl.setHeat(heat());
+    ctrl.selectRow({ muscleId: 'lat', keys: ['lat:L'] });
+    expect(log.filter((l) => l.startsWith('focus'))).toEqual(['focus lat:R', 'focus lat:L face']);
   });
 
   it('an unknown muscle id does nothing', () => {

@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '../../src/data/catalog.ts';
 import { loadCatalog } from '../../src/data/load.ts';
 import type { Group, Muscle } from '../../src/data/types.ts';
-import { parseHighlightFile, resolveHighlight, type HighlightFile } from '../../src/logic/highlight.ts';
+import {
+  parseHighlightFile,
+  parseHighlightText,
+  resolveHighlight,
+  validateHighlight,
+} from '../../src/logic/highlight.ts';
 
 const groups: Group[] = [
   { id: 'g1', nameZh: '群組一', actions: '', release: null },
@@ -104,10 +109,47 @@ describe('parseHighlightFile', () => {
     expect(() => parseHighlightFile('{"version":1,"targets":{"a":"high"}}')).toThrow('「a」');
     expect(() => parseHighlightFile('{"version":1,"targets":{"zz":null}}')).toThrow('「zz」');
   });
-  it('rejects NaN / Infinity values', () => {
-    const f = { version: 1, targets: { a: NaN } } as HighlightFile;
-    expect(() => parseHighlightFile(JSON.stringify(f))).toThrow('「a」'); // NaN serialises to null
-    expect(() => parseHighlightFile('{"version":1,"targets":{"inf":1e999}}')).toThrow('「inf」');
+  it('rejects an out-of-range literal in a file, naming it', () => {
+    // 1e999 parses to Infinity
+    expect(() => parseHighlightFile('{"version":1,"targets":{"inf":1e999}}')).toThrow('targets 的「inf」必須是有限數字，收到 Infinity');
+  });
+  it('parseHighlightText only checks JSON syntax', () => {
+    expect(parseHighlightText('{"version":2}')).toEqual({ version: 2 });
+    expect(() => parseHighlightText('{')).toThrow('亮起檔案不是有效的 JSON');
+  });
+});
+
+describe('validateHighlight (objects from highlight(), and parsed files)', () => {
+  it('names NaN, Infinity and undefined instead of the null they serialise to', () => {
+    expect(() => validateHighlight({ version: 1, targets: { a: NaN } })).toThrow('targets 的「a」必須是有限數字，收到 NaN');
+    expect(() => validateHighlight({ version: 1, targets: { a: Infinity } })).toThrow('收到 Infinity');
+    expect(() => validateHighlight({ version: 1, targets: { a: -Infinity } })).toThrow('收到 -Infinity');
+    expect(() => validateHighlight({ version: 1, targets: { a: undefined } })).toThrow('targets 的「a」必須是有限數字，收到 undefined（沒有值）');
+    expect(() => validateHighlight({ version: 1, targets: { a: null } })).toThrow('收到 null');
+    expect(() => validateHighlight({ version: 1, targets: { a: 'high' } })).toThrow('收到 "high"');
+    expect(() => validateHighlight({ version: 1, targets: { a: [0.5] } })).toThrow('收到 陣列');
+  });
+  it('rejects a value that is not an object', () => {
+    for (const v of [undefined, null, 'x', 1, [1]]) expect(() => validateHighlight(v)).toThrow('亮起檔案格式錯誤：最外層必須是物件');
+  });
+  it('names the version it got', () => {
+    expect(() => validateHighlight({ targets: {} })).toThrow('收到 undefined（沒有值）');
+    expect(() => validateHighlight({ version: '1', targets: {} })).toThrow('收到 "1"');
+  });
+  it('does not need the object to be serialisable', () => {
+    const cyclic: Record<string, unknown> = { version: 1, targets: { a: 0.5 } };
+    cyclic.self = cyclic;
+    expect(validateHighlight(cyclic)).toEqual({ version: 1, targets: { a: 0.5 } });
+  });
+  it('keeps a "__proto__" key as a plain target (reported unknown later, never a prototype)', () => {
+    const f = validateHighlight(parseHighlightText('{"version":1,"targets":{"__proto__":0.5}}'));
+    expect(Object.keys(f.targets)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(f.targets)).toBe(Object.prototype);
+    expect(resolveHighlight(f, cat).unknown).toEqual(['__proto__']);
+  });
+  it('keeps only the file fields', () => {
+    expect(validateHighlight({ version: 1, title: 't', targets: { a: 1 }, extra: 1 })).toEqual({ version: 1, title: 't', targets: { a: 1 } });
+    expect(validateHighlight({ version: 1, title: 5, targets: {} })).toEqual({ version: 1, targets: {} });
   });
 });
 

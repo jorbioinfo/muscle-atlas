@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { sensiblePolar } from './facing.ts';
 
 export interface Viewer {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   renderer: THREE.WebGLRenderer;
-  focusOn(box: THREE.Box3): void;
+  /**
+   * Eases the camera onto `box`. With `azimuth` (radians, THREE.Spherical theta, written next to the
+   * current one so the turn goes the short way) the orbit also turns round to it, elevation kept
+   * within a sensible band. Jumps instead of easing under prefers-reduced-motion.
+   */
+  focusOn(box: THREE.Box3, opts?: { azimuth?: number | null }): void;
   requestRender(): void;
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
@@ -98,26 +104,56 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   // --- render on demand -------------------------------------------------------------------
   let frameId = 0;
   let focusCenter: THREE.Vector3 | null = null;
-  let tween: {
+  /**
+   * A camera move: the target moves on a straight line while the camera's offset from it is eased
+   * in spherical coordinates, so a turn round the body swings round it instead of cutting through.
+   */
+  interface Tween {
     t0: number;
     fromT: THREE.Vector3;
     toT: THREE.Vector3;
-    fromP: THREE.Vector3;
-    toP: THREE.Vector3;
+    from: THREE.Spherical;
+    to: THREE.Spherical;
     ms?: number;
     ease?: (t: number) => number;
     onDone?: () => void;
-  } | null = null;
+  }
+  let tween: Tween | null = null;
   let introRunning = false;
+  const sph = new THREE.Spherical();
+  const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+  /** Places the camera for `t` in 0–1 of a tween. */
+  function placeAt(tw: Tween, e: number) {
+    controls.target.lerpVectors(tw.fromT, tw.toT, e);
+    sph.set(
+      THREE.MathUtils.lerp(tw.from.radius, tw.to.radius, e),
+      THREE.MathUtils.lerp(tw.from.phi, tw.to.phi, e),
+      THREE.MathUtils.lerp(tw.from.theta, tw.to.theta, e),
+    );
+    camera.position.setFromSpherical(sph).add(controls.target);
+  }
+
+  /** Starts a tween, or under prefers-reduced-motion applies its end at once. */
+  function startTween(tw: Tween) {
+    if (reducedMotion()) {
+      placeAt(tw, 1);
+      tween = null;
+      tw.onDone?.();
+      controls.update();
+    } else tween = tw;
+    requestRender();
+  }
+
+  const offsetOf = (position: THREE.Vector3, target: THREE.Vector3) =>
+    new THREE.Spherical().setFromVector3(position.clone().sub(target));
 
   function frame(now: number) {
     frameId = 0;
     let busy = false;
     if (tween) {
       const t = Math.min(1, (now - tween.t0) / (tween.ms ?? FOCUS_SECONDS * 1000));
-      const e = (tween.ease ?? easeInOutCubic)(t);
-      controls.target.lerpVectors(tween.fromT, tween.toT, e);
-      camera.position.lerpVectors(tween.fromP, tween.toP, e);
+      placeAt(tween, (tween.ease ?? easeInOutCubic)(t));
       if (t >= 1) {
         const done = tween.onDone;
         tween = null;
@@ -162,8 +198,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   // Any input ends the intro at once, at its final view, before the input itself applies.
   function skipIntro() {
     if (!introRunning || !tween) return;
-    controls.target.copy(tween.toT);
-    camera.position.copy(tween.toP);
+    placeAt(tween, 1);
     const done = tween.onDone;
     tween = null;
     done?.();
@@ -184,6 +219,11 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     camera.updateProjectionMatrix();
     requestRender();
   }
+  // After a lost GPU context comes back, three re-creates its resources, but nothing would draw
+  // until the next input: render once.
+  const onContextRestored = () => requestRender();
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
+
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
@@ -211,16 +251,17 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     }
     controls.minDistance = d; // hold here; the ratchet or the ease below restores the default
     if (!ease) return;
-    const dir = camera.position.clone().sub(controls.target).normalize();
-    tween = {
+    const from = offsetOf(camera.position, controls.target);
+    const to = from.clone();
+    to.radius = DEFAULT_MIN_DISTANCE;
+    startTween({
       t0: performance.now(),
       fromT: controls.target.clone(),
       toT: controls.target.clone(),
-      fromP: camera.position.clone(),
-      toP: controls.target.clone().addScaledVector(dir, DEFAULT_MIN_DISTANCE),
+      from,
+      to,
       onDone: () => (controls.minDistance = DEFAULT_MIN_DISTANCE),
-    };
-    requestRender();
+    });
   }
   // Only an active focus is released: with none (nothing focused, or the user already panned away)
   // there is nothing to undo, and easing the camera out would be an unrequested move.
@@ -228,10 +269,9 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     if (focusCenter) releaseFocus(true);
   };
 
-  function focusOn(box: THREE.Box3) {
+  function focusOn(box: THREE.Box3, opts: { azimuth?: number | null } = {}) {
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const dir = camera.position.clone().sub(controls.target).normalize();
     // Let the camera come close to the structure's surface: the limit follows its thinnest
     // half-extent (a forearm is long but only a few cm thick), never closer than FOCUS_MIN.
     const size = box.getSize(new THREE.Vector3());
@@ -241,14 +281,14 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     const toT = sphere.center.clone().clamp(panBounds.min, panBounds.max);
     focusCenter = toT.clone();
     introRunning = false; // a focus replaces the intro; later input must not snap to its end
-    tween = {
-      t0: performance.now(),
-      fromT: controls.target.clone(),
-      toT,
-      fromP: camera.position.clone(),
-      toP: toT.clone().addScaledVector(dir, dist),
-    };
-    requestRender();
+    const from = offsetOf(camera.position, controls.target);
+    const to = from.clone();
+    to.radius = dist;
+    if (opts.azimuth != null) {
+      to.theta = opts.azimuth;
+      to.phi = sensiblePolar(from.phi);
+    }
+    startTween({ t0: performance.now(), fromT: controls.target.clone(), toT, from, to });
   }
 
   function frameModel(box: THREE.Box3) {
@@ -285,8 +325,8 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
       t0: performance.now(),
       fromT: toT.clone(),
       toT,
-      fromP,
-      toP,
+      from: offsetOf(fromP, toT),
+      to: offsetOf(toP, toT),
       ms: INTRO_SECONDS * 1000,
       ease: easeOutCubic,
       onDone: () => (introRunning = false),
@@ -300,6 +340,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     tween = null;
     introRunning = false;
     INPUTS.forEach((type) => window.removeEventListener(type, skipIntro, skipOpts));
+    canvas.removeEventListener('webglcontextrestored', onContextRestored);
     ro.disconnect();
     dprQuery?.removeEventListener('change', onDprChange);
     controls.dispose();
