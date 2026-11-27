@@ -16,6 +16,19 @@ export interface Tooltip {
 
 const OFFSET_X = 14;
 const OFFSET_Y = 18;
+const EDGE = 8;
+
+/**
+ * Pure: top-left of a `w`×`h` tooltip for a pointer at (x, y) in a `vw`×`vh` viewport. It sits
+ * below-right of the pointer, flips to the other side near the right / bottom edge, and is then
+ * clamped inside every edge.
+ */
+export function tooltipPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
+  const left = x + OFFSET_X + w > vw - EDGE ? x - OFFSET_X - w : x + OFFSET_X;
+  const top = y + OFFSET_Y + h > vh - EDGE ? y - OFFSET_Y - h : y + OFFSET_Y;
+  const clamp = (v: number, size: number, max: number) => Math.max(EDGE, Math.min(v, max - EDGE - size));
+  return { left: clamp(left, w, vw), top: clamp(top, h, vh) };
+}
 
 export function createTooltip(): Tooltip {
   const tip = document.createElement('div');
@@ -29,9 +42,7 @@ export function createTooltip(): Tooltip {
   let visible = false;
 
   function place() {
-    // Flip to the other side of the pointer near the right / bottom edge.
-    const left = x + OFFSET_X + w > window.innerWidth - 8 ? x - OFFSET_X - w : x + OFFSET_X;
-    const top = y + OFFSET_Y + h > window.innerHeight - 8 ? y - OFFSET_Y - h : y + OFFSET_Y;
+    const { left, top } = tooltipPosition(x, y, w, h, window.innerWidth, window.innerHeight);
     tip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   }
 

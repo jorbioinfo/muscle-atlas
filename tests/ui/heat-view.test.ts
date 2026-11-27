@@ -117,3 +117,17 @@ describe('readHighlightResponse', () => {
     expect(() => readHighlightResponse(ok('{"version":1'), 'bad')).toThrow('亮起檔案不是有效的 JSON');
   });
 });
+
+import { dropUninvolved } from '../../src/ui/heat-view.ts';
+
+describe('dropUninvolved', () => {
+  it('treats an intensity of exactly 0 as not involved: not lit, not listed', () => {
+    const r = dropUninvolved(resolved([['fdp:L', 0], ['fdp:R', 0.5]], ['x']));
+    expect([...r.intensities]).toEqual([['fdp:R', 0.5]]);
+    expect(r.unknown).toEqual(['x']);
+    expect(heatRows(r, catalog).map((row) => row.keys)).toEqual([['fdp:R']]);
+  });
+  it('leaves nothing when every target is 0', () => {
+    expect(dropUninvolved(resolved([['fdp:L', 0]])).intensities.size).toBe(0);
+  });
+});

@@ -44,6 +44,15 @@ export function heatRows(resolved: ResolvedHighlight, catalog: Catalog): HeatRow
   return rows.sort((a, b) => b.intensity - a.intensity);
 }
 
+/**
+ * Pure: an intensity of 0 means "not involved", so it is neither lit nor listed. Returns the
+ * resolution without those entries (the unknown keys are kept as they are).
+ */
+export function dropUninvolved(resolved: ResolvedHighlight): ResolvedHighlight {
+  const intensities = new Map([...resolved.intensities].filter(([, v]) => v > 0));
+  return { intensities, unknown: resolved.unknown };
+}
+
 export function unknownNote(resolved: ResolvedHighlight): string | null {
   return resolved.unknown.length ? `有 ${resolved.unknown.length} 個代號無法辨識` : null;
 }

@@ -68,6 +68,8 @@ export interface Picker {
   pickAt(clientX: number, clientY: number): Promise<string | null>;
   /** Compiles the id-pass programs now (call during loading) so the first hover doesn't hitch. */
   warmUp(): void;
+  /** Forgets the current hover (what is pickable changed) and re-evaluates it under the pointer. */
+  refreshHover(): void;
   dispose(): void;
 }
 
@@ -262,6 +264,10 @@ export function createPicker(
     warmUp() {
       const rect = canvas.getBoundingClientRect();
       renderIdPixel(rect.width / 2, rect.height / 2);
+    },
+    refreshHover() {
+      setHover(null);
+      if (hoverPos && !pointers.size) scheduleHover();
     },
     dispose() {
       disposed = true;

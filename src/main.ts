@@ -7,15 +7,16 @@ import { loadBody, type BodyModel } from './scene/model.ts';
 import { createPicker, type Picker } from './scene/picking.ts';
 import { createViewer, type Viewer } from './scene/viewer.ts';
 import { getState, setState, subscribe, type VisualState } from './state.ts';
+import { createController, createLatest } from './controller.ts';
 import { createCard, type Card } from './ui/card.ts';
 import { createHeatList } from './ui/heat-list.ts';
 import {
+  dropUninvolved,
   heatRows,
   isValidHighlightName,
   readHighlightResponse,
   unknownNote,
   validateHighlight,
-  type HeatRow,
 } from './ui/heat-view.ts';
 import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
@@ -123,9 +124,7 @@ async function start() {
     m.root.updateMatrixWorld(true);
     v.frame(new THREE.Box3().setFromObject(m.root));
 
-    // --- slider: user drags set it directly; a search pick glides it ------------------------
-    /** Slider position before a highlight-list pick revealed a muscle; restored on going back. */
-    let revealed: { from: number } | null = null;
+    // --- slider: user drags set it directly; a pick glides it ------------------------------
     let glide = 0;
     const stopGlide = () => {
       if (glide) cancelAnimationFrame(glide);
@@ -136,8 +135,7 @@ async function start() {
       peelEl,
       (value) => {
         stopGlide();
-        revealed = null; // the user took the slider: never move it back on their behalf
-        setState({ slider: value });
+        ctrl.userSlider(value);
       },
       getState().slider,
     );
@@ -163,35 +161,18 @@ async function start() {
     }
 
     // --- selection ------------------------------------------------------------------------
-    function deselect() {
-      if (!getState().selected.length) return; // nothing to release: never move the camera
-      setState({ selected: [], solo: false });
-      v.clearFocus();
-      if (revealed && getState().heat) glideSlider(revealed.from);
-      revealed = null;
-    }
-    function selectKeys(keys: string[]) {
-      if (!keys.length) return;
-      setState({ selected: keys });
-      v.focusOn(boundsOf(keys));
-    }
-    /** From a list: every side of the muscle, with the slider moved so it is just uncovered. */
-    function selectMuscle(muscleId: string) {
-      const muscle = catalog.byId(muscleId);
-      if (!muscle) return;
-      revealed = null;
-      glideSlider(catalog.depthOf(muscle));
-      selectKeys(keysOf(muscleId));
-    }
-    /** From the highlight list: the row's side(s), revealed like a search pick, undone on 「‹ 清單」. */
-    function selectRow(row: HeatRow) {
-      const muscle = catalog.byId(row.muscleId);
-      if (!muscle) return;
-      const from = revealed?.from ?? getState().slider;
-      glideSlider(catalog.depthOf(muscle));
-      revealed = { from };
-      selectKeys(row.keys);
-    }
+    const ctrl = createController({
+      getState,
+      setState,
+      depthOf: (id) => {
+        const muscle = catalog.byId(id);
+        return muscle ? catalog.depthOf(muscle) : undefined;
+      },
+      keysOf,
+      glideSlider,
+      focus: (keys) => v.focusOn(boundsOf(keys)),
+      clearFocus: () => v.clearFocus(),
+    });
 
     const tooltip = createTooltip();
     cleanups.push(() => tooltip.dispose());
@@ -207,16 +188,16 @@ async function start() {
         tooltip.show(muscle ? tooltipLabel(hit?.muscle === muscle ? hit : { muscle }) : null);
       },
       select(key) {
-        if (key === null) deselect();
-        else selectKeys([key]);
+        if (key === null) ctrl.deselect();
+        else ctrl.selectKeys([key]);
       },
     });
 
     const card: Card = createCard(cardEl, catalog, {
       solo: (on) => setState({ solo: on }),
-      close: deselect,
+      close: () => ctrl.deselect(),
     });
-    cleanups.push(createSearch(searchEl, catalog, selectMuscle));
+    cleanups.push(createSearch(searchEl, catalog, (id) => ctrl.selectMuscle(id)));
     const notice = createNotice(noticeEl);
     cleanups.push(() => notice.dispose());
 
@@ -227,27 +208,32 @@ async function start() {
       url.searchParams.delete('highlight');
       window.history.replaceState(window.history.state, '', url);
     }
+    const highlightRequests = createLatest();
     function setHighlight(file: HighlightFile | null) {
       if (!file) {
-        deselect();
-        revealed = null;
-        if (getState().heat) setState({ heat: null });
+        // Only an active highlight is cleared: never drop a normal selection or move the camera.
+        if (ctrl.clearHeat()) picker?.refreshHover();
         heatList.set(null);
         dropUrlParam();
         return;
       }
-      const resolved = resolveHighlight(file, catalog);
+      const resolved = dropUninvolved(resolveHighlight(file, catalog));
       const note = unknownNote(resolved);
       if (!resolved.intensities.size) {
         notice.show(note ?? '亮起檔案中沒有可標示的肌肉'); // nothing to light: leave the model as it is
         return;
       }
-      deselect();
-      revealed = null;
       heatList.set({ title: file.title ?? '亮起的肌肉', rows: heatRows(resolved, catalog), note });
-      setState({ heat: resolved.intensities });
+      ctrl.setHeat(resolved.intensities);
+      picker?.refreshHover();
     }
-    const heatList = createHeatList(heatEl, { pick: selectRow, clear: () => setHighlight(null) });
+    const heatList = createHeatList(heatEl, {
+      pick(row) {
+        ctrl.selectRow(row);
+        card.focus(); // keyboard users land in the card they just opened
+      },
+      clear: () => setHighlight(null),
+    });
 
     async function loadHighlightParam() {
       const name = new URLSearchParams(window.location.search).get('highlight');
@@ -256,15 +242,17 @@ async function start() {
         notice.show('亮起檔名只能包含英文字母、數字、連字號（-）與底線（_）');
         return;
       }
+      // A highlight() call made while this fetch is in flight wins over the late result.
+      const current = highlightRequests.begin();
       let res: Response;
       try {
         res = await fetch(`${import.meta.env.BASE_URL}highlights/${name}.json`, { cache: 'no-store' });
       } catch {
-        if (!disposed) notice.show(`無法讀取亮起檔案：${name}.json`);
+        if (!disposed && current()) notice.show(`無法讀取亮起檔案：${name}.json`);
         return;
       }
       const text = await res.text().catch(() => '');
-      if (disposed) return;
+      if (disposed || !current()) return;
       try {
         const file = readHighlightResponse(
           { ok: res.ok, status: res.status, contentType: res.headers.get('content-type') ?? '', text },
@@ -279,6 +267,7 @@ async function start() {
     /** The single entry point for future analysis results: a highlight file object, or null to clear. */
     const api = {
       highlight(file: HighlightFile | null): void {
+        highlightRequests.begin();
         if (file === null) {
           setHighlight(null);
           return;
@@ -306,7 +295,12 @@ async function start() {
       card.show(s.selected); // no-op unless the selection changed
       if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
       const list = !!s.heat && !s.selected.length;
-      if (list !== shownList) heatList.setOpen((shownList = list));
+      if (list !== shownList) {
+        const wasInCard = cardEl.contains(document.activeElement);
+        heatList.setOpen((shownList = list));
+        // Back from a card opened from the list: focus returns to the row that opened it.
+        if (list && wasInCard) heatList.focusPicked();
+      }
       card.setReturn(!!s.heat);
     };
     cleanups.push(

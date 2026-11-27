@@ -1,0 +1,108 @@
+import type { VisualState } from './scene/apply.ts';
+
+/**
+ * What the selection controller needs from the outside world. Everything here is either the
+ * store or a side effect (camera, slider animation), so the controller itself stays pure logic
+ * and can be driven from tests with plain functions.
+ */
+export interface ControllerDeps {
+  getState(): VisualState;
+  setState(patch: Partial<VisualState>): void;
+  /** Layer depth (0–1) of a muscle, or undefined when the id is unknown. */
+  depthOf(muscleId: string): number | undefined;
+  /** Every state key ('<id>:<Side>') the muscle has. */
+  keysOf(muscleId: string): string[];
+  /** Moves the slider to `to` (animated or at once); must end with state.slider === to. */
+  glideSlider(to: number): void;
+  /** Eases the camera onto the given keys. */
+  focus(keys: string[]): void;
+  /** Releases an active camera focus (no-op without one). */
+  clearFocus(): void;
+}
+
+export interface Controller {
+  /** The user moved the slider: never move it back on their behalf. */
+  userSlider(value: number): void;
+  /** Click on the model: one key. */
+  selectKeys(keys: string[]): void;
+  /** Search pick: every side of the muscle, slider moved so it is just uncovered. */
+  selectMuscle(muscleId: string): void;
+  /** Highlight-list pick: the row's side(s), revealed like a search pick, undone on deselect. */
+  selectRow(row: { muscleId: string; keys: string[] }): void;
+  /** Clears the selection (card close, 「‹ 清單」, Esc, click on empty space). */
+  deselect(): void;
+  /** Starts (or replaces) a highlight with the given lit intensities. */
+  setHeat(intensities: Map<string, number>): void;
+  /** Ends an active highlight. Returns false (and changes nothing) when none is active. */
+  clearHeat(): boolean;
+}
+
+export function createController(d: ControllerDeps): Controller {
+  /** Slider position before a highlight-list pick revealed a muscle; restored on deselect. */
+  let revealed: { from: number } | null = null;
+
+  function deselect() {
+    if (!d.getState().selected.length) return; // nothing to release: never move the camera
+    d.setState({ selected: [], solo: false });
+    d.clearFocus();
+    if (revealed && d.getState().heat) d.glideSlider(revealed.from);
+    revealed = null;
+  }
+
+  function selectKeys(keys: string[]) {
+    if (!keys.length) return;
+    d.setState({ selected: keys });
+    d.focus(keys);
+  }
+
+  return {
+    userSlider(value) {
+      revealed = null;
+      d.setState({ slider: value });
+    },
+    selectKeys,
+    selectMuscle(muscleId) {
+      const depth = d.depthOf(muscleId);
+      if (depth === undefined) return;
+      revealed = null;
+      d.glideSlider(depth);
+      selectKeys(d.keysOf(muscleId));
+    },
+    selectRow(row) {
+      const depth = d.depthOf(row.muscleId);
+      if (depth === undefined) return;
+      const from = revealed?.from ?? d.getState().slider;
+      d.glideSlider(depth);
+      revealed = { from };
+      selectKeys(row.keys);
+    },
+    deselect,
+    setHeat(intensities) {
+      deselect();
+      revealed = null;
+      // A hover recorded before the switch may now sit on a ghost: drop it (the picker re-evaluates).
+      d.setState({ heat: intensities, hovered: null });
+    },
+    clearHeat() {
+      if (!d.getState().heat) return false;
+      deselect();
+      revealed = null;
+      d.setState({ heat: null, hovered: null });
+      return true;
+    },
+  };
+}
+
+/**
+ * Latest-wins request tokens: `begin()` starts a request and returns a check that stays true only
+ * until another request begins. A slow `?highlight=` fetch thus never overrides a later call.
+ */
+export function createLatest(): { begin(): () => boolean } {
+  let current = 0;
+  return {
+    begin() {
+      const mine = ++current;
+      return () => mine === current;
+    },
+  };
+}

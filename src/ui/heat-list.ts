@@ -13,6 +13,8 @@ export interface HeatList {
   set(data: HeatListData | null): void;
   /** Shows or hides the list (it gives way to the card while a muscle is selected). */
   setOpen(open: boolean): void;
+  /** Moves keyboard focus back to the row last picked (if the list still shows it). */
+  focusPicked(): boolean;
 }
 
 const tmp = new THREE.Color();
@@ -25,11 +27,13 @@ export function createHeatList(
   root.classList.add('heat', 'surface');
   let hasData = false;
   let wantOpen = false;
+  let picked: HTMLButtonElement | null = null;
   const sync = () => root.classList.toggle('is-open', wantOpen && hasData);
 
   return {
     set(data) {
       hasData = !!data;
+      picked = null;
       sync();
       if (!data) return;
       const head = document.createElement('header');
@@ -80,7 +84,10 @@ export function createHeatList(
         group.className = 'heat-group';
         group.textContent = row.group;
         btn.append(name, bar, group);
-        btn.addEventListener('click', () => on.pick(row));
+        btn.addEventListener('click', () => {
+          picked = btn;
+          on.pick(row);
+        });
         li.append(btn);
         list.append(li);
       }
@@ -90,6 +97,11 @@ export function createHeatList(
     setOpen(open) {
       wantOpen = open;
       sync();
+    },
+    focusPicked() {
+      if (!picked?.isConnected || !root.classList.contains('is-open')) return false;
+      picked.focus();
+      return true;
     },
   };
 }

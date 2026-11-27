@@ -42,3 +42,19 @@ describe('moveIndex', () => {
     expect(moveIndex(3, -1, 0)).toBe(-1);
   });
 });
+
+import { isTypingTarget } from '../../src/ui/search-view.ts';
+
+describe('isTypingTarget', () => {
+  it('text fields and editable content are typing', () => {
+    expect(isTypingTarget({ tagName: 'INPUT', type: 'search' })).toBe(true);
+    expect(isTypingTarget({ tagName: 'INPUT', type: 'text' })).toBe(true);
+    expect(isTypingTarget({ tagName: 'TEXTAREA' })).toBe(true);
+    expect(isTypingTarget({ tagName: 'DIV', isContentEditable: true })).toBe(true);
+  });
+  it('the layer slider and buttons are not, so `/` still jumps to search', () => {
+    expect(isTypingTarget({ tagName: 'INPUT', type: 'range' })).toBe(false);
+    expect(isTypingTarget({ tagName: 'BUTTON' })).toBe(false);
+    expect(isTypingTarget(null)).toBe(false);
+  });
+});

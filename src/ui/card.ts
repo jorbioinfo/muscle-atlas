@@ -7,6 +7,8 @@ export interface Card {
   setSolo(on: boolean): void;
   /** While a highlight list exists, closing the card means going back to it. */
   setReturn(on: boolean): void;
+  /** Moves keyboard focus into the open card (its close / 「‹ 清單」 button). */
+  focus(): void;
 }
 
 const CLOSE_ICON =
@@ -32,7 +34,19 @@ export function createCard(
   on: { solo(on: boolean): void; close(): void },
 ): Card {
   root.classList.add('card', 'surface');
-  root.setAttribute('aria-live', 'polite');
+  // The header lives as long as the card: only the title is a live region, so a new selection
+  // announces its name, not the whole card.
+  const head = el('header', 'card-head');
+  const titles = el('div', 'card-titles');
+  const title = el('h2', 'card-title');
+  title.setAttribute('aria-live', 'polite');
+  title.setAttribute('aria-atomic', 'true');
+  const sub = el('p', 'card-sub');
+  sub.lang = 'en';
+  titles.append(title, sub);
+  head.append(titles);
+  root.replaceChildren(head); // attached up front so the live region exists before it changes
+  let closeBtn: HTMLButtonElement | null = null;
   let shown = '';
   let solo = false;
   let soloBtn: HTMLButtonElement | null = null;
@@ -61,20 +75,17 @@ export function createCard(
     current = { m, sides };
     const v = cardView(m, sides, catalog);
 
-    const head = el('header', 'card-head');
-    const titles = el('div', 'card-titles');
-    const title = el('h2', 'card-title', v.title);
+    title.textContent = v.title;
     title.lang = m.nameZh ? 'zh-Hant-TW' : 'en';
-    titles.append(title);
-    if (v.subtitle) {
-      const sub = el('p', 'card-sub', v.subtitle);
-      sub.lang = 'en';
-      titles.append(sub);
-    }
+    sub.textContent = v.subtitle ?? '';
+    sub.hidden = !v.subtitle;
     // 「‹ 清單」 sits above the title, away from the list's 「清除」 that appears in its place.
-    if (returnMode) titles.prepend(makeClose());
-    head.append(titles);
-    if (!returnMode) head.append(makeClose());
+    const hadFocus = !!closeBtn && document.activeElement === closeBtn;
+    closeBtn?.remove();
+    closeBtn = makeClose();
+    if (returnMode) titles.prepend(closeBtn);
+    else head.append(closeBtn);
+    if (hadFocus) closeBtn.focus();
 
     const meta = el('div', 'card-meta');
     const metaText = el('div', 'card-meta-text');
@@ -103,7 +114,10 @@ export function createCard(
       body.append(section('放鬆', dl), el('p', 'disclaimer', '一般保健資訊，非醫療建議'));
     }
 
-    root.replaceChildren(head, meta, body);
+    // Keep the header (and its live title) attached; swap only what follows it.
+    if (head.parentNode !== root) root.replaceChildren(head);
+    while (head.nextSibling) head.nextSibling.remove();
+    root.append(meta, body);
     root.scrollTop = 0;
   }
 
@@ -130,6 +144,9 @@ export function createCard(
       if (next === returnMode) return;
       returnMode = next;
       if (current) render(current.m, current.sides);
+    },
+    focus() {
+      if (root.classList.contains('is-open')) closeBtn?.focus();
     },
   };
 }

@@ -1,5 +1,5 @@
 import type { Catalog } from '../data/types.ts';
-import { moveIndex, searchRows, type SearchRow } from './search-view.ts';
+import { isTypingTarget, moveIndex, searchRows, type SearchRow } from './search-view.ts';
 
 const SEARCH_ICON =
   '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -138,8 +138,7 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
   });
 
   function onGlobalKey(e: KeyboardEvent) {
-    const t = e.target as HTMLElement | null;
-    const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    const typing = isTypingTarget(e.target as HTMLInputElement | null);
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) {
       e.preventDefault();
       input.focus();
