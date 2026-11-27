@@ -51,8 +51,9 @@
 //       permanent M would newly hide: anything revealed earlier or together with M has its turn
 //       while M is drawn anyway. In a limb segment only muscles of the same limb count (the thigh
 //       seen behind the hanging forearm is not something the forearm lies on).
-//     hides(M) = the entries B revealed after M that M covers by >= 0.5 in every candidate view of
-//       B, i.e. B could not be seen from any side while M stays.
+//     hides(M) = the entries B revealed after M that M covers by >= 0.5 in the pair test's own view
+//       of B (the one candidate view where B is most exposed with M removed, above), i.e. the pair
+//       test's verdict that B could not be seen while M stays.
 //   M meets the criterion when it is a muscle, lies(M) <= FLOOR_AT and hides(M) is empty.
 //   FAIL: floor on a connective entry, on an entry with no candidate view, when hides(M) is not
 //     empty, or when lies(M) > FLOOR_AT + FLOOR_TOL (not bone-adjacent). Floor entries also take
