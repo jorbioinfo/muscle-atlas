@@ -6,7 +6,10 @@ import { loadBody, type BodyModel } from './scene/model.ts';
 import { createPicker, type Picker } from './scene/picking.ts';
 import { createViewer, type Viewer } from './scene/viewer.ts';
 import { getState, setState, subscribe } from './state.ts';
-import { createSlider } from './ui/slider.ts';
+import { createCard, type Card } from './ui/card.ts';
+import { createSearch } from './ui/search.ts';
+import { createSlider, type Slider } from './ui/slider.ts';
+import { createTooltip, tooltipLabel } from './ui/tooltip.ts';
 import './style.css';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`;
@@ -14,6 +17,10 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`;
 const catalog = loadCatalog();
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
 const peelEl = document.querySelector<HTMLDivElement>('#peel')!;
+const searchEl = document.querySelector<HTMLDivElement>('#search')!;
+const cardEl = document.querySelector<HTMLElement>('#card')!;
+const creditEl = document.querySelector<HTMLElement>('#credit')!;
+const uiEls = [peelEl, searchEl, cardEl, creditEl];
 
 let viewer: Viewer | null = null;
 let model: BodyModel | null = null;
@@ -54,6 +61,13 @@ function hideOverlay() {
   overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
   setTimeout(() => overlay.remove(), 600); // in case no transition runs (reduced motion, hidden tab)
 }
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const SIDES: Side[] = ['L', 'R', 'M'];
+const keysOf = (muscleId: string): string[] => {
+  const m = catalog.byId(muscleId);
+  return m ? SIDES.filter((s) => m.meshes[s]?.length).map((s) => `${m.id}:${s}`) : [];
+};
 
 /** World-space bounds of every mesh behind the given state keys. */
 export function boundsOf(keys: string[]): THREE.Box3 {
@@ -96,20 +110,85 @@ async function start() {
     m.root.updateMatrixWorld(true);
     v.frame(new THREE.Box3().setFromObject(m.root));
 
+    // --- slider: user drags set it directly; a search pick glides it ------------------------
+    let glide = 0;
+    const stopGlide = () => {
+      if (glide) cancelAnimationFrame(glide);
+      glide = 0;
+    };
+    cleanups.push(stopGlide);
+    const slider: Slider = createSlider(
+      peelEl,
+      (value) => {
+        stopGlide();
+        setState({ slider: value });
+      },
+      getState().slider,
+    );
+    function glideSlider(to: number) {
+      stopGlide();
+      const from = getState().slider;
+      if (reducedMotion.matches || Math.abs(to - from) < 1e-3) {
+        setState({ slider: to });
+        slider.set(to);
+        return;
+      }
+      const t0 = performance.now();
+      const ms = 420;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+        const value = from + (to - from) * e;
+        setState({ slider: value });
+        slider.set(value);
+        glide = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      glide = requestAnimationFrame(step);
+    }
+
+    // --- selection ------------------------------------------------------------------------
+    function deselect() {
+      if (!getState().selected.length) return; // nothing to release: never move the camera
+      setState({ selected: [], solo: false });
+      v.clearFocus();
+    }
+    function selectKeys(keys: string[]) {
+      if (!keys.length) return;
+      setState({ selected: keys });
+      v.focusOn(boundsOf(keys));
+    }
+    /** From a list: every side of the muscle, with the slider moved so it is just uncovered. */
+    function selectMuscle(muscleId: string) {
+      const muscle = catalog.byId(muscleId);
+      if (!muscle) return;
+      glideSlider(catalog.depthOf(muscle));
+      selectKeys(keysOf(muscleId));
+    }
+
+    const tooltip = createTooltip();
+    cleanups.push(() => tooltip.dispose());
+    const onCanvasMove = (e: PointerEvent) => tooltip.move(e.clientX, e.clientY);
+    canvas.addEventListener('pointermove', onCanvasMove);
+    cleanups.push(() => canvas.removeEventListener('pointermove', onCanvasMove));
+
     picker = createPicker(v, m, catalog, getState, {
-      hover(key) {
+      hover(key, node) {
         if (key !== getState().hovered) setState({ hovered: key });
+        const muscle = key ? catalog.byId(key.split(':')[0]!) : undefined;
+        const hit = node ? catalog.byMesh(node) : undefined;
+        tooltip.show(muscle ? tooltipLabel(hit?.muscle === muscle ? hit : { muscle }) : null);
       },
       select(key) {
-        if (key === null) {
-          if (getState().selected.length) setState({ selected: [] });
-          v.clearFocus();
-          return;
-        }
-        setState({ selected: [key] });
-        v.focusOn(boundsOf([key]));
+        if (key === null) deselect();
+        else selectKeys([key]);
       },
     });
+
+    const card: Card = createCard(cardEl, catalog, {
+      solo: (on) => setState({ solo: on }),
+      close: deselect,
+    });
+    cleanups.push(createSearch(searchEl, catalog, selectMuscle));
 
     // Compile every program variant up front (opaque, blended fade, depth pre-pass, id pass) so
     // neither the first frame, the first slider move nor the first hover hitches.
@@ -118,23 +197,27 @@ async function start() {
     if (disposed) return; // a hot reload tore everything down during compilation
     picker.warmUp();
 
+    let shownSolo: boolean | null = null;
     cleanups.push(
       subscribe((s) => {
         applyState(m, catalog, s);
         v.requestRender();
+        card.show(s.selected); // no-op unless the selection changed
+        if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
       }),
     );
     applyState(m, catalog, getState());
+    card.show(getState().selected);
+    card.setSolo((shownSolo = getState().solo));
+
+    uiEls.forEach((e) => (e.hidden = false));
+    hideOverlay();
+    v.requestRender();
   } catch (err) {
     if (!disposed) showError('無法啟動 3D 顯示', err);
     return;
   }
   const tReady = performance.now();
-
-  createSlider(peelEl, (value) => setState({ slider: value }), getState().slider);
-  peelEl.hidden = false;
-  hideOverlay();
-  v.requestRender();
 
   const timings = { loadMs: Math.round(tLoaded - t0), readyMs: Math.round(tReady - t0) };
   console.info('[atlas] ready', timings);
@@ -153,8 +236,10 @@ function teardown() {
   picker?.dispose();
   model?.dispose();
   viewer?.dispose();
-  peelEl.hidden = true;
-  peelEl.replaceChildren();
+  for (const e of uiEls) {
+    e.hidden = true;
+    if (e !== creditEl) e.replaceChildren();
+  }
   // The old context was force-lost; the next module instance needs a fresh canvas.
   const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
   canvas.replaceWith(fresh);

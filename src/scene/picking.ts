@@ -82,7 +82,11 @@ export function createPicker(
   model: BodyModel,
   catalog: Catalog,
   getState: () => VisualState,
-  on: { hover(key: string | null): void; select(key: string | null): void },
+  on: {
+    /** `node`: glb node name (`userData.src`) under the pointer, resolved only for muscles with named parts. */
+    hover(key: string | null, node: string | null): void;
+    select(key: string | null): void;
+  },
 ): Picker {
   const { renderer, scene, camera, controls } = viewer;
   const canvas = renderer.domElement;
@@ -98,6 +102,26 @@ export function createPicker(
   });
   const occluderMat = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   const clear = new THREE.Color();
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  /**
+   * Which glb node of an already-picked entry lies under the pointer. Only run for muscles with
+   * named parts, against that entry's few meshes: the id pass already proved it is the front-most
+   * visible muscle there, so its nearest ray hit is the part the user sees.
+   */
+  function partNodeAt(key: string, clientX: number, clientY: number): string | null {
+    const entry = entries.find((e) => e.key === key);
+    if (!entry?.muscle.parts?.length) return null;
+    const rect = canvas.getBoundingClientRect();
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObjects(entry.meshes, false)[0];
+    for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) {
+      if (typeof o.userData.src === 'string') return o.userData.src as string;
+    }
+    return null;
+  }
 
   function renderIdPixel(x: number, y: number) {
     const restore = preparePickPass(model, catalog, getState(), pickMats, occluderMat);
@@ -146,13 +170,15 @@ export function createPicker(
   let hoverDirty = false;
   let picking = false;
   let lastHover: string | null = null;
+  let lastNode: string | null = null;
   let disposed = false;
 
-  const setHover = (key: string | null) => {
-    if (key === lastHover) return;
+  const setHover = (key: string | null, node: string | null = null) => {
+    if (key === lastHover && node === lastNode) return;
     lastHover = key;
+    lastNode = node;
     canvas.style.cursor = key ? 'pointer' : '';
-    on.hover(key);
+    on.hover(key, node);
   };
 
   /** Re-evaluates the hover under the pointer at most once per frame (pointer or camera moved). */
@@ -168,7 +194,7 @@ export function createPicker(
       try {
         const key = await pickAt(pos.x, pos.y);
         // The pointer may have been pressed or left meanwhile; only report a still-relevant hover.
-        if (!pointers.size && hoverPos && !disposed) setHover(key);
+        if (!pointers.size && hoverPos && !disposed) setHover(key, key ? partNodeAt(key, pos.x, pos.y) : null);
       } finally {
         picking = false;
       }

@@ -11,7 +11,7 @@ export interface Viewer {
   requestRender(): void;
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
-  /** Ends a focus: restores the default zoom limit (the close-up limit only fits the focused part). */
+  /** Ends an active focus: restores the default zoom limit (the close-up limit only fits the focused part). No-op without one. */
   clearFocus(): void;
   /** Releases the renderer, its WebGL context, controls and listeners. */
   dispose(): void;
@@ -179,7 +179,11 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     };
     requestRender();
   }
-  const clearFocus = () => releaseFocus(true);
+  // Only an active focus is released: with none (nothing focused, or the user already panned away)
+  // there is nothing to undo, and easing the camera out would be an unrequested move.
+  const clearFocus = () => {
+    if (focusCenter) releaseFocus(true);
+  };
 
   function focusOn(box: THREE.Box3) {
     if (box.isEmpty()) return;

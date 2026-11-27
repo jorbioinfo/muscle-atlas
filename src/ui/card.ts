@@ -1,0 +1,113 @@
+import type { Catalog, Muscle, Side } from '../data/types.ts';
+import { cardView } from './card-view.ts';
+
+export interface Card {
+  /** One state key, the selection's keys (all of one muscle), or null to close. */
+  show(key: string | readonly string[] | null): void;
+  setSolo(on: boolean): void;
+}
+
+const CLOSE_ICON =
+  '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function section(title: string, ...body: HTMLElement[]) {
+  const s = el('section', 'card-section');
+  s.append(el('h3', 'card-h', title), ...body);
+  return s;
+}
+
+/** Info card for the selected muscle. Renders only when the selection changes. */
+export function createCard(
+  root: HTMLElement,
+  catalog: Catalog,
+  on: { solo(on: boolean): void; close(): void },
+): Card {
+  root.classList.add('card', 'surface');
+  root.setAttribute('aria-live', 'polite');
+  let shown = '';
+  let solo = false;
+  let soloBtn: HTMLButtonElement | null = null;
+
+  const syncSolo = () => {
+    soloBtn?.setAttribute('aria-pressed', String(solo));
+  };
+
+  function render(m: Muscle, sides: Side[]) {
+    const v = cardView(m, sides, catalog);
+
+    const head = el('header', 'card-head');
+    const titles = el('div', 'card-titles');
+    const title = el('h2', 'card-title', v.title);
+    title.lang = m.nameZh ? 'zh-Hant-TW' : 'en';
+    titles.append(title);
+    if (v.subtitle) {
+      const sub = el('p', 'card-sub', v.subtitle);
+      sub.lang = 'en';
+      titles.append(sub);
+    }
+    const close = el('button', 'icon-btn');
+    close.type = 'button';
+    close.setAttribute('aria-label', '關閉');
+    close.innerHTML = CLOSE_ICON;
+    close.addEventListener('click', () => on.close());
+    head.append(titles, close);
+
+    const meta = el('div', 'card-meta');
+    const metaText = el('div', 'card-meta-text');
+    if (v.side) metaText.append(el('span', 'tag', v.side));
+    metaText.append(el('span', 'card-group', v.group));
+    soloBtn = el('button', 'toggle', '只看這條');
+    soloBtn.type = 'button';
+    soloBtn.addEventListener('click', () => on.solo(!solo));
+    syncSolo();
+    meta.append(metaText, soloBtn);
+
+    const body = el('div', 'card-body');
+    if (v.parts.length) {
+      const list = el('ul', 'chips');
+      for (const p of v.parts) list.append(el('li', 'chip', p));
+      body.append(section('部位', list));
+    }
+    if (v.actions) body.append(section('動作', el('p', 'card-text', v.actions)));
+    if (v.release) {
+      const dl = el('dl', 'release');
+      for (const r of v.release) {
+        const row = el('div', r.label === '注意' ? 'release-row is-caution' : 'release-row');
+        row.append(el('dt', '', r.label), el('dd', 'card-text', r.text));
+        dl.append(row);
+      }
+      body.append(section('放鬆', dl), el('p', 'disclaimer', '一般保健資訊，非醫療建議'));
+    }
+
+    root.replaceChildren(head, meta, body);
+    root.scrollTop = 0;
+  }
+
+  return {
+    show(key) {
+      const keys = key === null ? [] : typeof key === 'string' ? [key] : [...key];
+      const sig = keys.join('|');
+      if (sig === shown) return;
+      shown = sig;
+      const id = keys[0]?.split(':')[0];
+      const m = id ? catalog.byId(id) : undefined;
+      if (!m) {
+        root.classList.remove('is-open'); // fades out with its last content; CSS hides it after
+        return;
+      }
+      render(m, keys.map((k) => k.split(':')[1] as Side));
+      root.classList.add('is-open');
+    },
+    setSolo(next) {
+      solo = next;
+      syncSolo();
+    },
+  };
+}
