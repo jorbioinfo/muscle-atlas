@@ -20,9 +20,16 @@ export function turnsFor(bothSides: boolean): number[] {
 export const KEEP_SHARE = 0.6;
 
 /**
+ * A turn must show at least this many pickable pixels of the selection in the 128×96 probe
+ * (about 0.3 % of it); less is a glimpse (e.g. the floor of the mouth, seen only from below) and
+ * not worth swinging the view round for.
+ */
+export const MIN_SEEN = 40;
+
+/**
  * Pure: the azimuth to ease the orbit to, or null to keep the view. `visible[i]` is how much of
  * the selection (pickable pixels) is seen after `turns[i]`, and `turns[0]` must be 0 (stay). The
- * view is kept when nothing is seen from anywhere, or when it already shows KEEP_SHARE of the
+ * view is kept when no turn shows MIN_SEEN pixels, or when it already shows KEEP_SHARE of the
  * best; otherwise the best turn wins (the earlier one on a tie). The result is written next to
  * `current`, so a tween to it goes the short way round.
  */
@@ -30,7 +37,7 @@ export function chooseAzimuth(current: number, turns: readonly number[], visible
   let best = 0;
   for (let i = 1; i < turns.length; i++) if ((visible[i] ?? 0) > (visible[best] ?? 0)) best = i;
   const top = visible[best] ?? 0;
-  if (top <= 0 || (visible[0] ?? 0) >= KEEP_SHARE * top) return null;
+  if (top < MIN_SEEN || (visible[0] ?? 0) >= KEEP_SHARE * top) return null;
   return current + turns[best]!;
 }
 

@@ -292,6 +292,8 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   }
 
   function frameModel(box: THREE.Box3) {
+    tween = null; // the whole-body view replaces any camera move still running
+    introRunning = false;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const size = box.getSize(new THREE.Vector3());
     panBounds.copy(box).expandByScalar(0.1);

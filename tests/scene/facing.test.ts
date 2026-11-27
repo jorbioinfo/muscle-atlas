@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseAzimuth, KEEP_SHARE, sensiblePolar, TURNS, turnsFor } from '../../src/scene/facing.ts';
+import { chooseAzimuth, KEEP_SHARE, MIN_SEEN, sensiblePolar, TURNS, turnsFor } from '../../src/scene/facing.ts';
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const DEFAULT_VIEW = Math.atan2(0.32, 1); // the opening camera: front, a little from the subject's left
@@ -24,6 +24,11 @@ describe('chooseAzimuth', () => {
   it('keeps the view when the muscle is not seen from anywhere (behind bone)', () => {
     expect(chooseAzimuth(1, TURNS, [0, 0, 0, 0])).toBeNull();
     expect(chooseAzimuth(1, TURNS, [])).toBeNull();
+  });
+  it('does not turn for a glimpse: the best turn must show at least MIN_SEEN pixels', () => {
+    // mylohyoid (floor of the mouth, seen from below) on both sides: 0 in front, 27 px from behind
+    expect(chooseAzimuth(DEFAULT_VIEW, turnsFor(true), [0, 27])).toBeNull();
+    expect(chooseAzimuth(DEFAULT_VIEW, turnsFor(true), [0, MIN_SEEN])).toBeCloseTo(DEFAULT_VIEW + Math.PI);
   });
   it('turns a quarter round to the side that shows the muscle, either way', () => {
     expect(chooseAzimuth(deg(170), TURNS, [10, 800, 50, 20])).toBeCloseTo(deg(260)); // written next to 170°: no wrap jump
