@@ -384,7 +384,9 @@ button:focus-visible,
   right: 16px;
   bottom: 10px;
   margin: 0;
-  font-size: 11px;
+  /* one quiet line that clears the slider's right end at 1280 px wide */
+  font-size: 10px;
+  white-space: nowrap;
   color: rgba(233, 229, 223, 0.5);
   text-shadow: 0 0 6px rgba(21, 23, 26, 0.9); /* stays legible over the pale model */
   pointer-events: none;

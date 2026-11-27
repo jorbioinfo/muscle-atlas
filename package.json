@@ -4,8 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "preview": "vite preview --port 4173 --strictPort",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "docs:ids": "tsx tools/gen-ids.ts",
     "validate": "tsx tools/validate-catalog.ts",
     "audit:cover": "node tools/audit-cover.mjs",
     "audit:cover:self-test": "node tools/audit-cover.mjs --self-test",
@@ -13,7 +15,8 @@
     "verify:data": "npm run validate && npm run audit:cover && npm run audit:cover:self-test && npm run audit:names",
     "export": "/usr/bin/time -l /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec assets-src/extracted/Z-Anatomy/Startup.blend --python-exit-code 1 --python tools/export_muscles.py -- assets-src/raw.glb assets-src/export-manifest.json",
     "compress": "/usr/bin/time -l tools/compress.sh assets-src/raw.glb public/models/body.glb",
-    "check": "node tools/check-glb.mjs public/models/body.glb --inventory assets-src/inventory.json --manifest assets-src/export-manifest.json"
+    "check": "node tools/check-glb.mjs public/models/body.glb --inventory assets-src/inventory.json --manifest assets-src/export-manifest.json",
+    "check:glb": "node tools/check-glb.mjs public/models/body.glb --no-source"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
