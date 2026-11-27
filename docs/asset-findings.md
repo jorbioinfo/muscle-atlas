@@ -235,3 +235,13 @@
 - **材質：** 只有 `muscle`、`tendon`、`bone` 三個，純 PBR 底色，沒有貼圖、沒有 UV。肌腱面（來源 `Tendon` 槽）是獨立的 primitive，共 445,434 個三角形。14 個 `m:` 物件只有 `tendon` primitive：`Calcaneal tendon`、`Common tendinous ring`、`Epicranial aponeurosis`、`Iliotibial tract`、`Tendinous arch of levator ani`、`Tendon of extensor digitorum longus`、`Trochlea of superior oblique muscle`（各左右）。
 - **大小與精度：** `body.glb` 14,393,128 bytes（13.7 MiB），沒有減面。meshopt 量化：位置 14 bits（以每個網格的邊界框為範圍）、法線 10 bits。和壓縮前相比，所有節點邊界框的最大誤差 0.0205 mm。
 - **記憶體峰值：** Blender 匯出 maximum RSS 2.08–3.95 GB（多次執行），壓縮 0.55 GB，檢查腳本 0.41 GB，都遠低於 8 GB，不需要分區匯出。
+
+## 13. Task 7 結果（場景效能實測）
+
+> 2026-11-28。Apple M4（ANGLE Metal），Chrome 系內建瀏覽器窗格，視窗 1470×920、像素比 2（畫布 2940×1840、MSAA 4×），`npm run dev`。
+
+- **載入：** `body.glb` 完整傳輸 14,056 KB（未快取），下載＋meshopt 解碼＋建場景 304 ms，含著色器預先編譯到可操作 380 ms（本機伺服器）。
+- **每幀成本（連續 40 幀旋轉、管線化量測：N 次 render 後一次 readPixels 同步）：** 滑桿 0（全部肌肉）約 5.9–8.8 ms／幀、CPU 送出 1.1–1.4 ms；最外層淡出中（滑桿 0.1，淡出網格多一次深度預繪）約 7.7–8.0 ms；滑桿 0.35／0.6 約 4.5／3.4 ms。都低於 16.7 ms（60 fps）。註：窗格在背景時 requestAnimationFrame 被節流到約 2 Hz，所以沒辦法用 rAF 量真實 fps，以上是渲染吞吐量。
+- **`renderer.info`：** 滑桿 0 時 1,015 draw calls、2,695,171 三角形；幾何 1,016、貼圖 2（環境圖）、著色器程式 7–8。
+- **記憶體：** JS heap 使用約 69–71 MB（total 約 89 MB）。GPU：頂點＋索引緩衝約 33 MB（量化屬性 Int16 位置、Int8 法線原樣上傳），畫面緩衝（MSAA 色彩＋深度）估計約 165 MB。
+- **未降畫質、未減面。**

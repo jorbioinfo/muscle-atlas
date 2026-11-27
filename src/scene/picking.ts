@@ -1,0 +1,213 @@
+import * as THREE from 'three';
+import type { Catalog } from '../data/types.ts';
+import { visualFor, type VisualState } from './apply.ts';
+import type { BodyModel } from './model.ts';
+import type { Viewer } from './viewer.ts';
+
+/** Pointer travel beyond this (CSS px) between down and up is a drag, never a click. */
+export const DRAG_THRESHOLD_PX = 4;
+
+export function isClick(down: { x: number; y: number }, up: { x: number; y: number }): boolean {
+  return Math.hypot(up.x - down.x, up.y - down.y) <= DRAG_THRESHOLD_PX;
+}
+
+/** Pick ids are packed into 8-bit RGB; 0 is the background / a non-pickable occluder. */
+export function idToRgb(id: number): [number, number, number] {
+  return [(id >> 16) & 0xff, (id >> 8) & 0xff, id & 0xff];
+}
+export function rgbToId(r: number, g: number, b: number): number {
+  return (r << 16) | (g << 8) | b;
+}
+
+export interface Picker {
+  /** Key of the pickable muscle under a client-space point, or null. */
+  pickAt(clientX: number, clientY: number): Promise<string | null>;
+  dispose(): void;
+}
+
+/**
+ * GPU id-pass picking: renders only pickable muscle meshes (flat id colours) plus bones as a
+ * black occluder into a 1×1 target restricted to the pixel under the cursor, then reads it back.
+ * Frustum culling against that one-pixel frustum keeps the pass tiny; peeled-away muscles
+ * (opacity ≤ 0.5) are simply not drawn, so the visible muscle underneath is what gets hit.
+ */
+export function createPicker(
+  viewer: Viewer,
+  model: BodyModel,
+  catalog: Catalog,
+  getState: () => VisualState,
+  on: { hover(key: string | null): void; select(key: string | null): void },
+): Picker {
+  const { renderer, scene, camera } = viewer;
+  const canvas = renderer.domElement;
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
+
+  const entries = model.entries;
+  const pickMats = entries.map((e, i) => {
+    const [r, g, b] = idToRgb(i + 1);
+    const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false });
+    m.color.setRGB(r / 255, g / 255, b / 255, THREE.LinearSRGBColorSpace);
+    m.name = `pick:${e.key}`;
+    return m;
+  });
+  const occluderMat = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+
+  const savedMat = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  const savedVis = new Map<THREE.Object3D, boolean>();
+  const clear = new THREE.Color();
+
+  function renderIdPixel(x: number, y: number) {
+    const state = getState();
+    savedMat.clear();
+    savedVis.clear();
+    entries.forEach((e, i) => {
+      const v = visualFor(e.key, catalog.depthOf(e.muscle), state);
+      for (const mesh of e.meshes) {
+        savedMat.set(mesh, mesh.material);
+        savedVis.set(mesh, mesh.visible);
+        mesh.material = pickMats[i]!;
+        mesh.visible = v.pickable;
+      }
+      for (const p of e.proxies) {
+        savedVis.set(p, p.visible);
+        p.visible = false;
+      }
+    });
+    for (const mesh of model.occluders) {
+      savedMat.set(mesh, mesh.material);
+      mesh.material = occluderMat;
+    }
+    const bg = scene.background;
+    scene.background = null;
+    const prevTarget = renderer.getRenderTarget();
+    renderer.getClearColor(clear);
+    const prevAlpha = renderer.getClearAlpha();
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    camera.setViewOffset(w, h, Math.floor(x), Math.floor(y), 1, 1);
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+
+    camera.clearViewOffset();
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(clear, prevAlpha);
+    scene.background = bg;
+    savedMat.forEach((m, mesh) => (mesh.material = m));
+    savedVis.forEach((v, o) => (o.visible = v));
+  }
+
+  function decode(pixel: Uint8Array): string | null {
+    const id = rgbToId(pixel[0]!, pixel[1]!, pixel[2]!);
+    return id > 0 ? (entries[id - 1]?.key ?? null) : null;
+  }
+
+  async function pickAt(clientX: number, clientY: number): Promise<string | null> {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+    renderIdPixel(x, y);
+    const pixel = new Uint8Array(4); // per call: a hover and a click read-back may overlap
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, 1, 1, pixel);
+    return decode(pixel);
+  }
+
+  // --- pointer handling ---------------------------------------------------------------------
+  let down: { x: number; y: number; id: number } | null = null;
+  let dragging = false;
+  let hoverPos: { x: number; y: number } | null = null;
+  let hoverFrame = 0;
+  let picking = false;
+  let lastHover: string | null = null;
+  let disposed = false;
+
+  const setHover = (key: string | null) => {
+    if (key === lastHover) return;
+    lastHover = key;
+    canvas.style.cursor = key ? 'pointer' : '';
+    on.hover(key);
+  };
+
+  function scheduleHover() {
+    if (hoverFrame || picking) return;
+    hoverFrame = requestAnimationFrame(async () => {
+      hoverFrame = 0;
+      const pos = hoverPos;
+      if (!pos || down || disposed) return;
+      picking = true;
+      try {
+        const key = await pickAt(pos.x, pos.y);
+        // The pointer may have been pressed or left meanwhile; only report a still-relevant hover.
+        if (!down && hoverPos && !disposed) setHover(key);
+      } finally {
+        picking = false;
+      }
+      // Catch up if the pointer moved while the read-back was in flight.
+      if (hoverPos && (hoverPos.x !== pos.x || hoverPos.y !== pos.y)) scheduleHover();
+    });
+  }
+
+  function onPointerDown(e: PointerEvent) {
+    if (!e.isPrimary || e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    dragging = false;
+  }
+  function onPointerMove(e: PointerEvent) {
+    hoverPos = { x: e.clientX, y: e.clientY };
+    if (down) {
+      if (!dragging && !isClick(down, hoverPos)) {
+        dragging = true;
+        setHover(null);
+      }
+      return; // never pick while the user is pressing / dragging
+    }
+    scheduleHover();
+  }
+  async function onPointerUp(e: PointerEvent) {
+    if (!down || e.pointerId !== down.id) return;
+    const wasClick = !dragging && isClick(down, { x: e.clientX, y: e.clientY });
+    down = null;
+    dragging = false;
+    if (!wasClick) return;
+    const key = await pickAt(e.clientX, e.clientY);
+    if (!disposed) on.select(key);
+  }
+  function onPointerCancel() {
+    down = null;
+    dragging = false;
+  }
+  function onPointerLeave() {
+    hoverPos = null;
+    if (!down) setHover(null);
+  }
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape') on.select(null);
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerCancel);
+  canvas.addEventListener('pointerleave', onPointerLeave);
+  window.addEventListener('keydown', onKeyDown);
+
+  return {
+    pickAt,
+    dispose() {
+      disposed = true;
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('keydown', onKeyDown);
+      target.dispose();
+      pickMats.forEach((m) => m.dispose());
+      occluderMat.dispose();
+    },
+  };
+}
