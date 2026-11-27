@@ -1,0 +1,8 @@
+{
+  "name": "muscle-atlas",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1"
+  }
+}

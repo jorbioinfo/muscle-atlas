@@ -220,3 +220,18 @@
 - 用 `Bonus collection/Muscular system/Muscles` 選出肌肉，再用名稱關鍵字排除第 4 節列出的 24 個非肌腹結構；骨骼取 `1: Skeletal system` 中面數 > 0、名稱不以 `.g`、`.j`、`.i` 結尾的 MESH。
 - 匯出前：清除父子關係並保留變換、套用修改器、忽略 `hide_render`。要不要把左右共用的網格各自實體化，在 Task 2 決定。
 - 肌肉三角形總數約 196 萬（不重複約 99 萬），檢視器可能需要減面，Task 2 或 Task 3 要評估。
+
+## 12. Task 2 結果（匯出實測，解決第 7 節的「未驗證」項目）
+
+> 2026-11-28。工具：`tools/export_muscles.py`（Blender 5.3.0 headless）→ `assets-src/raw.glb` → `tools/compress.sh`（gltf-transform 4.5.1：dedup → weld → meshopt）→ `public/models/body.glb`；檢查用 `node tools/check-glb.mjs public/models/body.glb`。
+
+- **FONT `.g` 父物件：已驗證，不影響輸出。** 匯出腳本不交給 glTF 匯出器處理父子關係，而是對每個物件取 depsgraph 評估後的網格（`new_from_object`，修改器已套用），直接乘上 `matrix_world`（已含 `.g` 父物件的 X 軸 90° 旋轉、`matrix_parent_inverse`、`delta_scale`）烘焙進頂點，再建立沒有父物件的新物件匯出。glb 裡沒有任何 FONT、空物件、相機、燈光或動畫，786 個節點全是網格。20 條重點肌肉（10 個名稱 × 左右）的世界邊界框中心和 `inventory.json` 的 `matrix_world` 邊界框比對，誤差最大 0.004 mm。
+- **左右鏡像與法線：已驗證。** `.l` 的 `delta_scale x = −1` 被烘焙進頂點，並對行列式為負的物件反轉面的繞向（`Mesh.flip_normals()`）。輸出的節點行列式全部為正（壓縮後節點只剩 meshopt 量化用的正等比縮放與平移）。檢查：20 條重點肌肉的有號體積都 > 0、法線與「頂點−質心」的平均內積都 > 0；所有 `.l`/`.r` 配對的有號體積正負號一致。原始檔裡有 4 個物件兩側都是內外翻轉（`Plantar aponeurosis.l/.r`、`Sinus of frontal bone`、`Sinus of sphenoid bone`），匯出時在有號體積與質心測試都為負時翻正；剩下 `Superficial transverse metatarsal ligament.l/.r` 兩個薄片的兩項測試結果互相矛盾，維持原樣。材質設為單面（`doubleSided: false`），用 Blender Workbench 開背面剔除從前後方向算圖，沒有看到內外翻轉的區塊。
+- **姿勢：已用畫面確認。** 前視圖下雙臂下垂略外展，右手拇指朝外側（−X），掌心朝前，符合解剖姿勢。
+- **可見性：** 選物件時不看 `hide_render`，509 條肌肉全部輸出。
+- **修改器：** SOLIDIFY、SUBSURF（用 viewport 層級）、MIRROR、BOOLEAN 都經由 depsgraph 套用。因此三角形比第 8 節（修改器前）多：肌肉 1,993,184、骨骼 702,015，合計 2,695,199；匯出器與 weld 再去掉 28 個重複或零面積的三角形，最終 **2,695,171**。
+- **座標系：** glTF Y 軸朝上、公尺、身體朝 +Z、解剖學左側在 +X。原點在兩腳之間的地面：Blender 座標先平移 `(0, +0.022876, −0.006449)`（腳骨邊界框的 XY 中心、全部幾何的最低點），再轉 Y 軸朝上 `(x, y, z) → (x, z, −y)`。整體邊界框 X −0.3346～0.3346、Y 0～1.7011、Z −0.1530～0.1144。
+- **命名：** 節點與網格名稱是 `m:<來源物件名>`／`b:<來源物件名>`，括號、空格、點號都原樣保留；`Iliocostalis colli muscle` 改名為 `m:Iliocostalis colli muscle.l`。每個節點的 `extras` 是 `{"src": "<含前綴的名稱>"}`。**注意：** three.js 的 `GLTFLoader` 會用 `PropertyBinding.sanitizeNodeName` 改寫 `Object3D.name`（空白變底線、去掉 `.`、`:` 等字元），所以 `m:Latissimus dorsi muscle.l` 載入後的 `name` 不會是原字串。後續任務請一律讀 `userData.src`（節點 extras），不要用 `name`。這一點沒有在 three.js 裡實測（目前還沒安裝 three）。
+- **材質：** 只有 `muscle`、`tendon`、`bone` 三個，純 PBR 底色，沒有貼圖、沒有 UV。肌腱面（來源 `Tendon` 槽）是獨立的 primitive，共 445,434 個三角形。14 個 `m:` 物件只有 `tendon` primitive：`Calcaneal tendon`、`Common tendinous ring`、`Epicranial aponeurosis`、`Iliotibial tract`、`Tendinous arch of levator ani`、`Tendon of extensor digitorum longus`、`Trochlea of superior oblique muscle`（各左右）。
+- **大小與精度：** `body.glb` 14,393,128 bytes（13.7 MiB），沒有減面。meshopt 量化：位置 14 bits（以每個網格的邊界框為範圍）、法線 10 bits。和壓縮前相比，所有節點邊界框的最大誤差 0.0205 mm。
+- **記憶體峰值：** Blender 匯出 maximum RSS 2.08–3.95 GB（多次執行），壓縮 0.55 GB，檢查腳本 0.41 GB，都遠低於 8 GB，不需要分區匯出。
