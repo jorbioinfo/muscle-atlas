@@ -12,7 +12,9 @@ import type { Group, Muscle, Region, Side } from '../src/data/types.ts';
 
 const GLB = 'public/models/body.glb';
 const TA2 = 'assets-src/download/TA2.csv';
-const REGIONS: Region[] = ['head-neck', 'trunk', 'upper-limb', 'lower-limb'];
+const REGIONS: Region[] = [
+  'head', 'neck', 'chest-abdomen', 'back', 'shoulder', 'upper-arm', 'forearm', 'hand', 'hip', 'thigh', 'leg', 'foot',
+];
 const SIDES: Side[] = ['L', 'R', 'M'];
 const CLIMBING = [
   'flexor-digitorum-profundus', 'flexor-digitorum-superficialis', 'brachialis', 'brachioradialis',
@@ -31,7 +33,7 @@ const CONNECTIVE_NAMES = [
 ];
 // Whole muscles that genuinely have no TA2 row (none at present).
 const NO_TA2_ALLOWED = new Set<string>([]);
-const MIN_LAYERS = 3;
+const MIN_LAYERS = 1;
 const MAX_LAYERS = 7;
 
 const errors: string[] = [];
@@ -153,7 +155,10 @@ const layersByRegion = new Map<Region, number[]>();
 for (const region of REGIONS) {
   const layers = [...new Set(muscles.filter((m) => m.region === region).map((m) => m.layer))].sort((a, b) => a - b);
   layersByRegion.set(region, layers);
-  if (layers.length === 0) continue;
+  if (layers.length === 0) {
+    err(`region ${region}: no entries`);
+    continue;
+  }
   if (layers.some((l, i) => l !== i + 1)) err(`region ${region}: layers not consecutive from 1: ${layers.join(',')}`);
   if (layers.length < MIN_LAYERS || layers.length > MAX_LAYERS) err(`region ${region}: ${layers.length} layers, want ${MIN_LAYERS}-${MAX_LAYERS}`);
 }

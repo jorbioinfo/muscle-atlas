@@ -8,7 +8,7 @@ const muscle = (id: string, layer: number, kind: Muscle['kind'], nodes: Muscle['
   nameZh: null,
   kind,
   group: 'g',
-  region: 'upper-limb',
+  region: 'forearm',
   layer,
   meshes: nodes,
 });

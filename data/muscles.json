@@ -6,7 +6,7 @@
     "standardId": "TA2:2056",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -24,7 +24,7 @@
     "standardId": "TA2:2057",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -42,7 +42,7 @@
     "standardId": "TA2:2058",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -60,7 +60,7 @@
     "standardId": "TA2:2061",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -78,7 +78,7 @@
     "standardId": "TA2:2062",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -96,7 +96,7 @@
     "standardId": "TA2:2081",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -114,7 +114,7 @@
     "standardId": "TA2:2082",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -132,7 +132,7 @@
     "standardId": "TA2:2079",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -150,7 +150,7 @@
     "standardId": "TA2:2080",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -168,7 +168,7 @@
     "standardId": "TA2:2078",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -186,7 +186,7 @@
     "standardId": "TA2:2073",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -204,7 +204,7 @@
     "standardId": "TA2:2076",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -222,7 +222,7 @@
     "standardId": "TA2:2147",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 1,
     "meshes": {
       "L": [
@@ -240,7 +240,7 @@
     "standardId": "TA2:2071",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -258,7 +258,7 @@
     "standardId": "TA2:2065",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -276,7 +276,7 @@
     "standardId": "TA2:2084",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -294,7 +294,7 @@
     "standardId": "TA2:2083",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -312,7 +312,7 @@
     "standardId": "TA2:2087",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -330,7 +330,7 @@
     "standardId": "TA2:2086",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -348,7 +348,7 @@
     "standardId": "TA2:2059",
     "kind": "connective",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -367,7 +367,7 @@
     "standardId": "TA2:2066",
     "kind": "muscle",
     "group": "facial-expression",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -413,8 +413,8 @@
     "standardId": "TA2:2108",
     "kind": "muscle",
     "group": "jaw",
-    "region": "head-neck",
-    "layer": 1,
+    "region": "head",
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Temporalis muscle.l"
@@ -431,7 +431,7 @@
     "standardId": "TA2:2105",
     "kind": "muscle",
     "group": "jaw",
-    "region": "head-neck",
+    "region": "head",
     "layer": 1,
     "meshes": {
       "L": [
@@ -477,8 +477,8 @@
     "standardId": "TA2:2113",
     "kind": "muscle",
     "group": "jaw",
-    "region": "head-neck",
-    "layer": 2,
+    "region": "head",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Medial pterygoid muscle.l"
@@ -495,8 +495,8 @@
     "standardId": "TA2:2109",
     "kind": "muscle",
     "group": "jaw",
-    "region": "head-neck",
-    "layer": 2,
+    "region": "head",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Superior head of lateral pterygoid muscle.l",
@@ -541,7 +541,7 @@
     "standardId": "TA2:2052",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -559,7 +559,7 @@
     "standardId": "TA2:2051",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -577,7 +577,7 @@
     "standardId": "TA2:2042",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -595,7 +595,7 @@
     "standardId": "TA2:2043",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -613,7 +613,7 @@
     "standardId": "TA2:2044",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -631,7 +631,7 @@
     "standardId": "TA2:2045",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -649,7 +649,7 @@
     "standardId": "TA2:2048",
     "kind": "muscle",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -667,7 +667,7 @@
     "standardId": "TA2:6829",
     "kind": "connective",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -686,7 +686,7 @@
     "standardId": "TA2:2049",
     "kind": "connective",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 2,
     "meshes": {
       "L": [
@@ -705,7 +705,7 @@
     "standardId": "TA2:6827",
     "kind": "connective",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 3,
     "meshes": {
       "L": [
@@ -724,7 +724,7 @@
     "standardId": "TA2:2047",
     "kind": "connective",
     "group": "eye",
-    "region": "head-neck",
+    "region": "head",
     "layer": 4,
     "meshes": {
       "L": [
@@ -743,7 +743,7 @@
     "standardId": "TA2:2156",
     "kind": "muscle",
     "group": "sternocleidomastoid",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 2,
     "meshes": {
       "L": [
@@ -761,8 +761,8 @@
     "standardId": "TA2:2152",
     "kind": "muscle",
     "group": "scalenes",
-    "region": "head-neck",
-    "layer": 3,
+    "region": "neck",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Scalenus anterior muscle.l"
@@ -779,8 +779,8 @@
     "standardId": "TA2:2153",
     "kind": "muscle",
     "group": "scalenes",
-    "region": "head-neck",
-    "layer": 3,
+    "region": "neck",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Scalenus medius muscle.l"
@@ -797,8 +797,8 @@
     "standardId": "TA2:2154",
     "kind": "muscle",
     "group": "scalenes",
-    "region": "head-neck",
-    "layer": 3,
+    "region": "neck",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Scalenus posterior muscle.l"
@@ -815,7 +815,7 @@
     "standardId": "TA2:2168",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 3,
     "meshes": {
       "L": [
@@ -833,7 +833,7 @@
     "standardId": "TA2:2169",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 3,
     "meshes": {
       "L": [
@@ -851,8 +851,8 @@
     "standardId": "TA2:2164",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
-    "layer": 2,
+    "region": "neck",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Stylohyoid muscle.l"
@@ -869,8 +869,8 @@
     "standardId": "TA2:2160",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
-    "layer": 2,
+    "region": "neck",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Anterior belly of digastric muscle.l",
@@ -929,7 +929,7 @@
     "standardId": "TA2:2173",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 4,
     "meshes": {
       "L": [
@@ -947,7 +947,7 @@
     "standardId": "TA2:2174",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 4,
     "meshes": {
       "L": [
@@ -965,8 +965,8 @@
     "standardId": "TA2:2165",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
-    "layer": 3,
+    "region": "neck",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Mylohyoid muscle.l"
@@ -983,8 +983,8 @@
     "standardId": "TA2:2166",
     "kind": "muscle",
     "group": "hyoid",
-    "region": "head-neck",
-    "layer": 4,
+    "region": "neck",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Geniohyoid muscle.l"
@@ -1001,8 +1001,8 @@
     "standardId": "TA2:2118",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 4,
+    "region": "neck",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Hyoglossus muscle.l"
@@ -1019,8 +1019,8 @@
     "standardId": "TA2:2117",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 5,
+    "region": "neck",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Genioglossus muscle.l"
@@ -1037,7 +1037,7 @@
     "standardId": "TA2:2179",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 5,
     "meshes": {
       "L": [
@@ -1055,7 +1055,7 @@
     "standardId": "TA2:2184",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 5,
     "meshes": {
       "L": [
@@ -1073,7 +1073,7 @@
     "standardId": "TA2:2187",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 5,
     "meshes": {
       "L": [
@@ -1091,7 +1091,7 @@
     "standardId": "TA2:2190",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 5,
     "meshes": {
       "L": [
@@ -1109,7 +1109,7 @@
     "standardId": "TA2:2132",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 6,
     "meshes": {
       "L": [
@@ -1127,7 +1127,7 @@
     "standardId": "TA2:2193",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 5,
     "meshes": {
       "L": [
@@ -1173,8 +1173,8 @@
     "standardId": "TA2:2196",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Posterior crico-arytenoid muscle.l"
@@ -1191,8 +1191,8 @@
     "standardId": "TA2:2198",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Lateral crico-arytenoid muscle.l"
@@ -1209,8 +1209,8 @@
     "standardId": "TA2:2205",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "M": [
         "m:Transverse arytenoid muscle"
@@ -1224,8 +1224,8 @@
     "standardId": "TA2:2203",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Ary-epiglottic part of oblique arytenoid muscle.l"
@@ -1256,8 +1256,8 @@
     "standardId": "TA2:2199",
     "kind": "muscle",
     "group": "throat",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:External part of thyro-arytenoid muscle.l",
@@ -1302,7 +1302,7 @@
     "standardId": "TA2:2148",
     "kind": "muscle",
     "group": "deep-neck-flexors",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 6,
     "meshes": {
       "L": [
@@ -1320,7 +1320,7 @@
     "standardId": "TA2:2149",
     "kind": "muscle",
     "group": "deep-neck-flexors",
-    "region": "head-neck",
+    "region": "neck",
     "layer": 6,
     "meshes": {
       "L": [
@@ -1338,8 +1338,8 @@
     "standardId": "TA2:2150",
     "kind": "muscle",
     "group": "deep-neck-flexors",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Rectus anterior capitis muscle.l"
@@ -1356,8 +1356,8 @@
     "standardId": "TA2:2151",
     "kind": "muscle",
     "group": "deep-neck-flexors",
-    "region": "head-neck",
-    "layer": 6,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Rectus lateralis capitis muscle.l"
@@ -1374,7 +1374,7 @@
     "standardId": "TA2:2226",
     "kind": "muscle",
     "group": "scapular-stabilisers",
-    "region": "trunk",
+    "region": "back",
     "layer": 1,
     "meshes": {
       "L": [
@@ -1440,7 +1440,7 @@
     "standardId": "TA2:2232",
     "kind": "muscle",
     "group": "scapular-stabilisers",
-    "region": "trunk",
+    "region": "back",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1464,7 +1464,7 @@
     "standardId": "TA2:2233",
     "kind": "muscle",
     "group": "scapular-stabilisers",
-    "region": "trunk",
+    "region": "back",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1488,7 +1488,7 @@
     "standardId": "TA2:2234",
     "kind": "muscle",
     "group": "scapular-stabilisers",
-    "region": "trunk",
+    "region": "back",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1506,7 +1506,7 @@
     "standardId": "TA2:2307",
     "kind": "muscle",
     "group": "scapular-stabilisers",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 3,
     "meshes": {
       "L": [
@@ -1530,7 +1530,7 @@
     "standardId": "TA2:2231",
     "kind": "muscle",
     "group": "lats-teres-major",
-    "region": "trunk",
+    "region": "back",
     "layer": 1,
     "meshes": {
       "L": [
@@ -1554,7 +1554,7 @@
     "standardId": "TA2:2301",
     "kind": "muscle",
     "group": "chest",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 1,
     "meshes": {
       "L": [
@@ -1614,7 +1614,7 @@
     "standardId": "TA2:2305",
     "kind": "muscle",
     "group": "chest",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1632,7 +1632,7 @@
     "standardId": "TA2:2306",
     "kind": "muscle",
     "group": "chest",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1650,7 +1650,7 @@
     "standardId": "TA2:2364",
     "kind": "muscle",
     "group": "abdominals",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 1,
     "meshes": {
       "L": [
@@ -1668,8 +1668,8 @@
     "standardId": "TA2:2357",
     "kind": "muscle",
     "group": "abdominals",
-    "region": "trunk",
-    "layer": 1,
+    "region": "chest-abdomen",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Rectus abdominis muscle.l"
@@ -1686,8 +1686,8 @@
     "standardId": "TA2:2363",
     "kind": "muscle",
     "group": "abdominals",
-    "region": "trunk",
-    "layer": 1,
+    "region": "chest-abdomen",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Pyramidalis muscle.l"
@@ -1704,7 +1704,7 @@
     "standardId": "TA2:2373",
     "kind": "muscle",
     "group": "abdominals",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1722,8 +1722,8 @@
     "standardId": "TA2:2375",
     "kind": "muscle",
     "group": "abdominals",
-    "region": "trunk",
-    "layer": 3,
+    "region": "chest-abdomen",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Transversus abdominis muscle.l"
@@ -1740,7 +1740,7 @@
     "standardId": "TA2:2377",
     "kind": "connective",
     "group": "abdominals",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 1,
     "meshes": {
       "M": [
@@ -1756,8 +1756,8 @@
     "standardId": "TA2:2382",
     "kind": "muscle",
     "group": "quadratus-lumborum",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Quadratus lumborum muscle.l"
@@ -1774,7 +1774,7 @@
     "standardId": "TA2:2235",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
+    "region": "back",
     "layer": 2,
     "meshes": {
       "L": [
@@ -1792,7 +1792,7 @@
     "standardId": "TA2:2236",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
+    "region": "back",
     "layer": 3,
     "meshes": {
       "L": [
@@ -1810,8 +1810,8 @@
     "standardId": "TA2:2311",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 4,
     "meshes": {
       "L": [
         "m:External intercostal muscles.l"
@@ -1828,8 +1828,8 @@
     "standardId": "TA2:2312",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
-    "layer": 6,
+    "region": "chest-abdomen",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Internal intercostal muscles.l"
@@ -1846,8 +1846,8 @@
     "standardId": "TA2:2313",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
-    "layer": 7,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Innermost intercostal muscles.l"
@@ -1864,8 +1864,8 @@
     "standardId": "TA2:2315",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
-    "layer": 7,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Transversus thoracis muscle.l"
@@ -1882,7 +1882,7 @@
     "standardId": "TA2:2327",
     "kind": "muscle",
     "group": "respiratory",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 7,
     "meshes": {
       "M": [
@@ -1897,7 +1897,7 @@
     "standardId": "TA2:2273",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
+    "region": "back",
     "layer": 3,
     "meshes": {
       "L": [
@@ -1915,7 +1915,7 @@
     "standardId": "TA2:2274",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
+    "region": "back",
     "layer": 3,
     "meshes": {
       "L": [
@@ -1933,8 +1933,8 @@
     "standardId": "TA2:2249",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
-    "layer": 5,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Rectus posterior major capitis muscle.l"
@@ -1951,8 +1951,8 @@
     "standardId": "TA2:2250",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
-    "layer": 5,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Rectus posterior minor capitis muscle.l"
@@ -1969,8 +1969,8 @@
     "standardId": "TA2:2251",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
-    "layer": 5,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Obliquus superior capitis muscle.l"
@@ -1987,8 +1987,8 @@
     "standardId": "TA2:2252",
     "kind": "muscle",
     "group": "posterior-neck",
-    "region": "trunk",
-    "layer": 5,
+    "region": "neck",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Obliquus inferior capitis muscle.l"
@@ -2005,7 +2005,7 @@
     "standardId": "TA2:2258",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2023,7 +2023,7 @@
     "standardId": "TA2:2260",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2041,7 +2041,7 @@
     "standardId": "TA2:2261",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2059,7 +2059,7 @@
     "standardId": "TA2:2263",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2077,7 +2077,7 @@
     "standardId": "TA2:2265",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2095,7 +2095,7 @@
     "standardId": "TA2:2266",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2113,7 +2113,7 @@
     "standardId": "TA2:2268",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2131,7 +2131,7 @@
     "standardId": "TA2:2269",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2149,7 +2149,7 @@
     "standardId": "TA2:2270",
     "kind": "muscle",
     "group": "erector-spinae",
-    "region": "trunk",
+    "region": "back",
     "layer": 4,
     "meshes": {
       "L": [
@@ -2167,7 +2167,7 @@
     "standardId": "TA2:2281",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 5,
     "meshes": {
       "L": [
@@ -2185,7 +2185,7 @@
     "standardId": "TA2:2282",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 5,
     "meshes": {
       "L": [
@@ -2203,8 +2203,8 @@
     "standardId": "TA2:2277",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
-    "layer": 6,
+    "region": "back",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus lumborum muscle.l"
@@ -2221,8 +2221,8 @@
     "standardId": "TA2:2278",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
-    "layer": 6,
+    "region": "back",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus thoracis muscle.l"
@@ -2239,8 +2239,8 @@
     "standardId": "TA2:2279",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
-    "layer": 6,
+    "region": "back",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Multifidus colli muscle.l"
@@ -2257,8 +2257,8 @@
     "standardId": "TA2:2284",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
-    "layer": 7,
+    "region": "back",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Rotatores.l"
@@ -2275,7 +2275,7 @@
     "standardId": "TA2:2291",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 7,
     "meshes": {
       "L": [
@@ -2293,7 +2293,7 @@
     "standardId": "TA2:2292",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 7,
     "meshes": {
       "L": [
@@ -2311,7 +2311,7 @@
     "standardId": "TA2:2293",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 7,
     "meshes": {
       "L": [
@@ -2329,7 +2329,7 @@
     "standardId": "TA2:2310",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 5,
     "meshes": {
       "L": [
@@ -2347,7 +2347,7 @@
     "standardId": "TA2:2309",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
+    "region": "back",
     "layer": 5,
     "meshes": {
       "L": [
@@ -2365,8 +2365,8 @@
     "standardId": "TA2:2239",
     "kind": "muscle",
     "group": "deep-back",
-    "region": "trunk",
-    "layer": 6,
+    "region": "back",
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Dorsal parts of lateral intertransversarii lumborum muscles.l",
@@ -2411,8 +2411,8 @@
     "standardId": "TA2:2426",
     "kind": "muscle",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 4,
+    "region": "chest-abdomen",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:External anal sphincter.l"
@@ -2429,8 +2429,8 @@
     "standardId": "TA2:2404",
     "kind": "muscle",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Iliococcygeus muscle.l"
@@ -2447,8 +2447,8 @@
     "standardId": "TA2:2405",
     "kind": "muscle",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Pubococcygeus muscle.l"
@@ -2465,8 +2465,8 @@
     "standardId": "TA2:2406",
     "kind": "muscle",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Pubo-analis muscle.l"
@@ -2483,8 +2483,8 @@
     "standardId": "TA2:2412",
     "kind": "muscle",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Coccygeus muscle.l"
@@ -2501,8 +2501,8 @@
     "standardId": "TA2:2434",
     "kind": "connective",
     "group": "pelvic-floor",
-    "region": "trunk",
-    "layer": 5,
+    "region": "chest-abdomen",
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Tendinous arch of levator ani.l"
@@ -2520,7 +2520,7 @@
     "standardId": "TA2:2365",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2539,7 +2539,7 @@
     "standardId": "TA2:2452",
     "kind": "muscle",
     "group": "deltoid",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2599,7 +2599,7 @@
     "standardId": "TA2:2457",
     "kind": "muscle",
     "group": "rotator-cuff",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2623,7 +2623,7 @@
     "standardId": "TA2:2458",
     "kind": "muscle",
     "group": "rotator-cuff",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2647,7 +2647,7 @@
     "standardId": "TA2:2459",
     "kind": "muscle",
     "group": "rotator-cuff",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2671,7 +2671,7 @@
     "standardId": "TA2:2460",
     "kind": "muscle",
     "group": "rotator-cuff",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 3,
     "meshes": {
       "L": [
@@ -2695,7 +2695,7 @@
     "standardId": "TA2:2462",
     "kind": "muscle",
     "group": "lats-teres-major",
-    "region": "upper-limb",
+    "region": "shoulder",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2713,7 +2713,7 @@
     "standardId": "TA2:2464",
     "kind": "muscle",
     "group": "arm-flexors",
-    "region": "upper-limb",
+    "region": "upper-arm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2759,7 +2759,7 @@
     "standardId": "TA2:2469",
     "kind": "muscle",
     "group": "arm-flexors",
-    "region": "upper-limb",
+    "region": "upper-arm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2772,7 +2772,7 @@
     "actions": "彎曲手肘的主要肌肉，不論掌心朝上還是朝下都會出力。攀岩把身體拉上去、鎖手時大量使用。",
     "release": {
       "stretch": "手肘完全伸直，手掌朝下按在桌面或牆上，身體慢慢往後移，讓手肘伸到底，上臂前側靠近手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
-      "pressure": "它在上臂下半段、肱二頭肌的下面，從肱二頭肌的外側邊緣最容易摸到。用拇指從上臂外側往深處慢慢壓，或把上臂外側放在按摩球上滾，每個痠點 30–60 秒。",
+      "pressure": "它在上臂下半段、肱二頭肌的下面，從肱二頭肌的外側邊緣可以摸到。在上臂中段、肱二頭肌外側邊緣，用拇指以中等力道往內慢慢壓，每個痠點 30–60 秒。不要往上臂下三分之一外側的凹溝深壓，也不要把那裡壓在按摩球上用體重滾。",
       "caution": "上臂內側的凹溝有神經和動脈經過，不要在內側深壓；上臂外側下段（肱肌與肱橈肌之間）有橈神經經過，不要用力深壓。肘窩不要用力壓。出現麻、刺感就停止。"
     }
   },
@@ -2783,7 +2783,7 @@
     "standardId": "TA2:2468",
     "kind": "muscle",
     "group": "arm-flexors",
-    "region": "upper-limb",
+    "region": "upper-arm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -2801,7 +2801,7 @@
     "standardId": "TA2:2471",
     "kind": "muscle",
     "group": "triceps",
-    "region": "upper-limb",
+    "region": "upper-arm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2861,7 +2861,7 @@
     "standardId": "TA2:2510",
     "kind": "muscle",
     "group": "triceps",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2879,7 +2879,7 @@
     "standardId": "TA2:2478",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2925,7 +2925,7 @@
     "standardId": "TA2:2481",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2943,7 +2943,7 @@
     "standardId": "TA2:2482",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -2961,7 +2961,7 @@
     "standardId": "TA2:2483",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3007,7 +3007,7 @@
     "standardId": "TA2:2486",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3059,7 +3059,7 @@
     "standardId": "TA2:2491",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 3,
     "meshes": {
       "L": [
@@ -3073,7 +3073,7 @@
     "release": {
       "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指連同手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。可再把手指逐一拉直，重點放在指尖也要伸直。",
       "pressure": "它在前臂內側較深的位置，貼著尺骨（小指側的骨頭）。用另一手拇指或按摩球，在前臂內側、靠小指那一側的上半段慢慢往深處壓，找到痠點停 30–60 秒；也可以把前臂放在桌上用球從手腕往手肘方向慢慢滾 1–2 分鐘。",
-      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。前臂內側靠小指那一側（尺側屈腕肌下方）有尺神經經過，壓的時候小指或無名指發麻就換位置。"
+      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，前臂內側靠小指那一側（尺側屈腕肌下方）有尺神經經過，這些地方都不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
     }
   },
   {
@@ -3083,7 +3083,7 @@
     "standardId": "TA2:2492",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 3,
     "meshes": {
       "L": [
@@ -3101,7 +3101,7 @@
     "standardId": "TA2:2493",
     "kind": "muscle",
     "group": "forearm-flexors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 4,
     "meshes": {
       "L": [
@@ -3119,7 +3119,7 @@
     "standardId": "TA2:2496",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3143,7 +3143,7 @@
     "standardId": "TA2:2497",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3161,8 +3161,8 @@
     "standardId": "TA2:2499",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
-    "layer": 1,
+    "region": "forearm",
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Extensor carpi radialis brevis.l"
@@ -3179,7 +3179,7 @@
     "standardId": "TA2:2500",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3197,7 +3197,7 @@
     "standardId": "TA2:2506",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3215,7 +3215,7 @@
     "standardId": "TA2:2507",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3261,8 +3261,8 @@
     "standardId": "TA2:2512",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
-    "layer": 2,
+    "region": "forearm",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Supinator.l"
@@ -3279,7 +3279,7 @@
     "standardId": "TA2:2517",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3297,7 +3297,7 @@
     "standardId": "TA2:2518",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3315,7 +3315,7 @@
     "standardId": "TA2:2516",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3333,7 +3333,7 @@
     "standardId": "TA2:2515",
     "kind": "muscle",
     "group": "forearm-extensors",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3351,7 +3351,7 @@
     "standardId": "TA2:2521",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3369,7 +3369,7 @@
     "standardId": "TA2:2525",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3387,7 +3387,7 @@
     "standardId": "TA2:2529",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3405,7 +3405,7 @@
     "standardId": "TA2:2530",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3423,7 +3423,7 @@
     "standardId": "TA2:2531",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3441,7 +3441,7 @@
     "standardId": "TA2:2533",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3459,7 +3459,7 @@
     "standardId": "TA2:2532",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 3,
     "meshes": {
       "L": [
@@ -3477,7 +3477,7 @@
     "standardId": "TA2:2534",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 5,
     "meshes": {
       "L": [
@@ -3495,7 +3495,7 @@
     "standardId": "TA2:2522",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3541,7 +3541,7 @@
     "standardId": "TA2:2526",
     "kind": "muscle",
     "group": "hand-intrinsics",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 4,
     "meshes": {
       "L": [
@@ -3587,7 +3587,7 @@
     "standardId": "TA2:2550",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3605,7 +3605,7 @@
     "standardId": "TA2:2546",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "upper-limb",
+    "region": "forearm",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3623,7 +3623,7 @@
     "standardId": "TA2:2548",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "upper-limb",
+    "region": "hand",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3641,7 +3641,7 @@
     "standardId": "TA2:2598",
     "kind": "muscle",
     "group": "glutes",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3659,7 +3659,7 @@
     "standardId": "TA2:2599",
     "kind": "muscle",
     "group": "glutes",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3677,7 +3677,7 @@
     "standardId": "TA2:2600",
     "kind": "muscle",
     "group": "glutes",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 3,
     "meshes": {
       "L": [
@@ -3695,7 +3695,7 @@
     "standardId": "TA2:2604",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3713,7 +3713,7 @@
     "standardId": "TA2:2606",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3731,7 +3731,7 @@
     "standardId": "TA2:2607",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3749,7 +3749,7 @@
     "standardId": "TA2:2605",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3767,7 +3767,7 @@
     "standardId": "TA2:2608",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 2,
     "meshes": {
       "L": [
@@ -3785,7 +3785,7 @@
     "standardId": "TA2:2636",
     "kind": "muscle",
     "group": "deep-hip-rotators",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 3,
     "meshes": {
       "L": [
@@ -3803,7 +3803,7 @@
     "standardId": "TA2:2595",
     "kind": "muscle",
     "group": "hip-flexors",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 5,
     "meshes": {
       "L": [
@@ -3821,7 +3821,7 @@
     "standardId": "TA2:2594",
     "kind": "muscle",
     "group": "hip-flexors",
-    "region": "trunk",
+    "region": "chest-abdomen",
     "layer": 5,
     "meshes": {
       "L": [
@@ -3839,7 +3839,7 @@
     "standardId": "TA2:2602",
     "kind": "muscle",
     "group": "tfl-it-band",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3857,7 +3857,7 @@
     "standardId": "TA2:2690",
     "kind": "connective",
     "group": "tfl-it-band",
-    "region": "lower-limb",
+    "region": "hip",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3881,7 +3881,7 @@
     "standardId": "TA2:2614",
     "kind": "muscle",
     "group": "quadriceps-sartorius",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3899,8 +3899,8 @@
     "standardId": "TA2:2618",
     "kind": "muscle",
     "group": "quadriceps-sartorius",
-    "region": "lower-limb",
-    "layer": 1,
+    "region": "thigh",
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Vastus lateralis muscle.l"
@@ -3917,7 +3917,7 @@
     "standardId": "TA2:2620",
     "kind": "muscle",
     "group": "quadriceps-sartorius",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3935,8 +3935,8 @@
     "standardId": "TA2:2619",
     "kind": "muscle",
     "group": "quadriceps-sartorius",
-    "region": "lower-limb",
-    "layer": 2,
+    "region": "thigh",
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Vastus intermedius muscle.l"
@@ -3953,7 +3953,7 @@
     "standardId": "TA2:2610",
     "kind": "muscle",
     "group": "quadriceps-sartorius",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3971,7 +3971,7 @@
     "standardId": "TA2:2627",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -3989,7 +3989,7 @@
     "standardId": "TA2:2628",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4007,7 +4007,7 @@
     "standardId": "TA2:2635",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4025,7 +4025,7 @@
     "standardId": "TA2:2629",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4043,7 +4043,7 @@
     "standardId": "TA2:2630",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4061,7 +4061,7 @@
     "standardId": "TA2:2632",
     "kind": "muscle",
     "group": "adductors",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4079,7 +4079,7 @@
     "standardId": "TA2:2638",
     "kind": "muscle",
     "group": "hamstrings",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4125,7 +4125,7 @@
     "standardId": "TA2:2641",
     "kind": "muscle",
     "group": "hamstrings",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4143,7 +4143,7 @@
     "standardId": "TA2:2642",
     "kind": "muscle",
     "group": "hamstrings",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4161,7 +4161,7 @@
     "standardId": "TA2:2657",
     "kind": "muscle",
     "group": "calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4207,7 +4207,7 @@
     "standardId": "TA2:2660",
     "kind": "muscle",
     "group": "calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4225,7 +4225,7 @@
     "standardId": "TA2:2663",
     "kind": "muscle",
     "group": "calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4243,7 +4243,7 @@
     "standardId": "TA2:2662",
     "kind": "connective",
     "group": "calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4267,7 +4267,7 @@
     "standardId": "TA2:2665",
     "kind": "muscle",
     "group": "deep-calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4285,7 +4285,7 @@
     "standardId": "TA2:2667",
     "kind": "muscle",
     "group": "deep-calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4303,7 +4303,7 @@
     "standardId": "TA2:2668",
     "kind": "muscle",
     "group": "deep-calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4321,7 +4321,7 @@
     "standardId": "TA2:2666",
     "kind": "muscle",
     "group": "deep-calf",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 4,
     "meshes": {
       "L": [
@@ -4339,7 +4339,7 @@
     "standardId": "TA2:2644",
     "kind": "muscle",
     "group": "shin",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4357,7 +4357,7 @@
     "standardId": "TA2:2645",
     "kind": "muscle",
     "group": "shin",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4403,7 +4403,7 @@
     "standardId": "TA2:2649",
     "kind": "muscle",
     "group": "shin",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4421,7 +4421,7 @@
     "standardId": "TA2:2650",
     "kind": "muscle",
     "group": "shin",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4439,7 +4439,7 @@
     "standardId": "TA2:2652",
     "kind": "muscle",
     "group": "fibulars",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4457,7 +4457,7 @@
     "standardId": "TA2:2653",
     "kind": "muscle",
     "group": "fibulars",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4475,7 +4475,7 @@
     "standardId": "TA2:2672",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4493,7 +4493,7 @@
     "standardId": "TA2:2683",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4511,7 +4511,7 @@
     "standardId": "TA2:2679",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4529,7 +4529,7 @@
     "standardId": "TA2:2684",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 4,
     "meshes": {
       "L": [
@@ -4547,7 +4547,7 @@
     "standardId": "TA2:2685",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 4,
     "meshes": {
       "L": [
@@ -4565,7 +4565,7 @@
     "standardId": "TA2:2682",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 5,
     "meshes": {
       "L": [
@@ -4583,7 +4583,7 @@
     "standardId": "TA2:2681",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 5,
     "meshes": {
       "L": [
@@ -4601,7 +4601,7 @@
     "standardId": "TA2:2687",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 6,
     "meshes": {
       "L": [
@@ -4619,7 +4619,7 @@
     "standardId": "TA2:2671",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4637,7 +4637,7 @@
     "standardId": "TA2:2670",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 2,
     "meshes": {
       "L": [
@@ -4655,7 +4655,7 @@
     "standardId": "TA2:2686",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 3,
     "meshes": {
       "L": [
@@ -4673,7 +4673,7 @@
     "standardId": "TA2:2673",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 5,
     "meshes": {
       "L": [
@@ -4719,7 +4719,7 @@
     "standardId": "TA2:2676",
     "kind": "muscle",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 5,
     "meshes": {
       "L": [
@@ -4765,7 +4765,7 @@
     "standardId": "TA2:2718",
     "kind": "connective",
     "group": "foot-intrinsics",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4784,7 +4784,7 @@
     "standardId": "TA2:2714",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4802,7 +4802,7 @@
     "standardId": "TA2:2712",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4820,7 +4820,7 @@
     "standardId": "TA2:2713",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4838,7 +4838,7 @@
     "standardId": "TA2:2715",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4856,7 +4856,7 @@
     "standardId": "TA2:2716",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "leg",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4874,7 +4874,7 @@
     "standardId": "TA2:2624",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4892,7 +4892,7 @@
     "standardId": "TA2:2623",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "thigh",
     "layer": 1,
     "meshes": {
       "L": [
@@ -4910,7 +4910,7 @@
     "standardId": "TA2:2721",
     "kind": "connective",
     "group": "retinacula-ligaments",
-    "region": "lower-limb",
+    "region": "foot",
     "layer": 1,
     "meshes": {
       "L": [

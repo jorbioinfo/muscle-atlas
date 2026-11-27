@@ -4,7 +4,7 @@ import type { Group, Muscle } from '../../src/data/types.ts';
 import { searchMuscles } from '../../src/logic/search.ts';
 
 const groups: Group[] = [{ id: 'g', nameZh: '群', actions: '', release: null }];
-const base = { kind: 'muscle' as const, group: 'g', region: 'upper-limb' as const, layer: 1 };
+const base = { kind: 'muscle' as const, group: 'g', region: 'forearm' as const, layer: 1 };
 const mk = (id: string, nameEn: string, nameZh: string | null, extra: Partial<Muscle> = {}): Muscle => ({
   ...base, id, nameEn, nameZh, meshes: { L: [`${id}.l`], R: [`${id}.r`] }, ...extra,
 });

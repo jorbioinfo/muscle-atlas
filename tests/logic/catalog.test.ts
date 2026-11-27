@@ -8,7 +8,7 @@ const groups: Group[] = [
   { id: 'g-null', nameZh: '不放鬆的群組', actions: '小肌肉動作', release: null },
 ];
 
-const base = { kind: 'muscle' as const, group: 'g1', region: 'upper-limb' as const };
+const base = { kind: 'muscle' as const, group: 'g1', region: 'forearm' as const };
 const muscles: Muscle[] = [
   { ...base, id: 'a', nameEn: 'A muscle', nameZh: '甲肌', layer: 1,
     meshes: { L: ['m:A muscle.l'], R: ['m:A muscle.r'] },
@@ -23,7 +23,7 @@ const muscles: Muscle[] = [
   { ...base, id: 'c', nameEn: 'C muscle', nameZh: '丙肌', layer: 3, meshes: { L: ['m:C.l'], R: ['m:C.r'] } },
   { ...base, id: 'd', nameEn: 'D muscle', nameZh: '丁肌', layer: 4, meshes: { L: ['m:D.l'], R: ['m:D.r'] } },
   { ...base, id: 'mid', nameEn: 'Mid', nameZh: '正中', kind: 'connective', group: 'g-null',
-    region: 'trunk', layer: 1, meshes: { M: ['m:Mid'] } },
+    region: 'chest-abdomen', layer: 1, meshes: { M: ['m:Mid'] } },
 ];
 
 describe('buildCatalog', () => {
@@ -52,7 +52,7 @@ describe('buildCatalog', () => {
       expect(c3.depthOf(c3.byId('b')!)).toBe(0.5);
       expect(c3.depthOf(c3.byId('c')!)).toBe(1);
     });
-    it('returns 1 when the region has only one layer', () => {
+    it('returns 1 when the area has only one layer', () => {
       expect(cat.depthOf(cat.byId('mid')!)).toBe(1);
     });
   });
@@ -93,7 +93,7 @@ describe('buildCatalog', () => {
           { nameEn: 'P2', nameZh: null, meshes: { L: ['m:Head one of B.l'] } },
         ],
       };
-      expect(() => buildCatalog([twoParts], groups)).toThrow(/m:Head one of B\.l/);
+      expect(() => buildCatalog([twoParts], groups)).toThrow(/m:Head one of B\.l.*two parts/);
     });
     it('rejects duplicate ids', () => {
       const again: Muscle = { ...muscles[2]!, meshes: { L: ['m:Other.l'], R: ['m:Other.r'] } };

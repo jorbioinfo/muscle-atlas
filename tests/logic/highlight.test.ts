@@ -10,12 +10,12 @@ const groups: Group[] = [
   { id: 'g2', nameZh: '群組二', actions: '', release: null },
   { id: 'g-mid', nameZh: '正中群組', actions: '', release: null },
 ];
-const base = { kind: 'muscle' as const, region: 'upper-limb' as const, layer: 1 };
+const base = { kind: 'muscle' as const, region: 'forearm' as const, layer: 1 };
 const muscles: Muscle[] = [
   { ...base, id: 'a', nameEn: 'A', nameZh: '甲', group: 'g1', meshes: { L: ['a.l'], R: ['a.r'] } },
   { ...base, id: 'b', nameEn: 'B', nameZh: '乙', group: 'g1', meshes: { L: ['b.l'], R: ['b.r'] } },
   { ...base, id: 'c', nameEn: 'C', nameZh: '丙', group: 'g2', meshes: { L: ['c.l'], R: ['c.r'] } },
-  { ...base, id: 'mid', nameEn: 'Mid', nameZh: '正中', group: 'g-mid', region: 'trunk', meshes: { M: ['mid'] } },
+  { ...base, id: 'mid', nameEn: 'Mid', nameZh: '正中', group: 'g-mid', region: 'chest-abdomen', meshes: { M: ['mid'] } },
 ];
 const cat = buildCatalog(muscles, groups);
 const run = (targets: Record<string, number>) => resolveHighlight({ version: 1, targets }, cat);

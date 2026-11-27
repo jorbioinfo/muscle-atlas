@@ -13,7 +13,7 @@ const groups: Group[] = [
   { id: 'foot', nameZh: '足部內在肌與足底腱膜', actions: '足部動作。', release: null },
 ];
 
-const base = { kind: 'muscle', region: 'upper-limb', layer: 1 } as const;
+const base = { kind: 'muscle', region: 'forearm', layer: 1 } as const;
 
 export const muscles: Muscle[] = [
   {

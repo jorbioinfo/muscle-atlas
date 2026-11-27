@@ -1,5 +1,9 @@
 export type Side = 'L' | 'R' | 'M'; // M = 正中、不分側
-export type Region = 'head-neck' | 'trunk' | 'upper-limb' | 'lower-limb';
+/** Body area; layers are numbered per area so one slider peels every area to its deepest layer. */
+export type Region =
+  | 'head' | 'neck' | 'chest-abdomen' | 'back'
+  | 'shoulder' | 'upper-arm' | 'forearm' | 'hand'
+  | 'hip' | 'thigh' | 'leg' | 'foot';
 
 export interface Release {
   stretch: string;
@@ -22,7 +26,7 @@ export interface Muscle {
   kind: 'muscle' | 'connective';
   group: string; // Group.id, exactly one
   region: Region;
-  layer: number; // 1 = most superficial; consecutive integers per region
+  layer: number; // 1 = most superficial; consecutive integers per area (region)
   meshes: Partial<Record<Side, string[]>>; // glb node names incl. 'm:' prefix
   parts?: MusclePart[];
   actions?: string; // individual; falls back to the group's
