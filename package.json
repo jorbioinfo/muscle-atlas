@@ -8,6 +8,9 @@
     "test": "vitest run",
     "validate": "tsx tools/validate-catalog.ts",
     "audit:cover": "node tools/audit-cover.mjs",
+    "audit:cover:self-test": "node tools/audit-cover.mjs --self-test",
+    "audit:names": "node tools/audit-names.mjs",
+    "verify:data": "npm run validate && npm run audit:cover && npm run audit:cover:self-test && npm run audit:names",
     "export": "/usr/bin/time -l /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec assets-src/extracted/Z-Anatomy/Startup.blend --python-exit-code 1 --python tools/export_muscles.py -- assets-src/raw.glb assets-src/export-manifest.json",
     "compress": "/usr/bin/time -l tools/compress.sh assets-src/raw.glb public/models/body.glb",
     "check": "node tools/check-glb.mjs public/models/body.glb --inventory assets-src/inventory.json --manifest assets-src/export-manifest.json"

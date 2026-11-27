@@ -578,7 +578,7 @@
     "kind": "muscle",
     "group": "eye",
     "region": "head",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Superior rectus muscle.l"
@@ -596,7 +596,7 @@
     "kind": "muscle",
     "group": "eye",
     "region": "head",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Inferior rectus muscle.l"
@@ -614,7 +614,7 @@
     "kind": "muscle",
     "group": "eye",
     "region": "head",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Medial rectus muscle.l"
@@ -632,7 +632,7 @@
     "kind": "muscle",
     "group": "eye",
     "region": "head",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Lateral rectus muscle.l"
@@ -650,7 +650,7 @@
     "kind": "muscle",
     "group": "eye",
     "region": "head",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Superior oblique muscle.l"
@@ -725,7 +725,7 @@
     "kind": "connective",
     "group": "eye",
     "region": "head",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Common tendinous ring.l"
@@ -1378,14 +1378,14 @@
     "layer": 1,
     "meshes": {
       "L": [
-        "m:Descending part of trapezius muscle.l",
+        "m:Ascending part of trapezius muscle.l",
         "m:Transverse part of trapezius muscle.l",
-        "m:Ascending part of trapezius muscle.l"
+        "m:Descending part of trapezius muscle.l"
       ],
       "R": [
-        "m:Descending part of trapezius muscle.r",
+        "m:Ascending part of trapezius muscle.r",
         "m:Transverse part of trapezius muscle.r",
-        "m:Ascending part of trapezius muscle.r"
+        "m:Descending part of trapezius muscle.r"
       ]
     },
     "parts": [
@@ -1394,10 +1394,10 @@
         "nameZh": "斜方肌降部（上斜方肌）",
         "meshes": {
           "L": [
-            "m:Descending part of trapezius muscle.l"
+            "m:Ascending part of trapezius muscle.l"
           ],
           "R": [
-            "m:Descending part of trapezius muscle.r"
+            "m:Ascending part of trapezius muscle.r"
           ]
         }
       },
@@ -1418,10 +1418,10 @@
         "nameZh": "斜方肌升部（下斜方肌）",
         "meshes": {
           "L": [
-            "m:Ascending part of trapezius muscle.l"
+            "m:Descending part of trapezius muscle.l"
           ],
           "R": [
-            "m:Ascending part of trapezius muscle.r"
+            "m:Descending part of trapezius muscle.r"
           ]
         }
       }
@@ -1429,7 +1429,7 @@
     "actions": "上部（降部）上提肩胛骨並協助頭頸後仰、側彎；中部（橫部）把肩胛骨往脊椎方向拉；下部（升部）把肩胛骨往下拉。上、下部一起讓肩胛骨向上旋轉，手臂才能舉過頭。攀岩時穩定肩胛骨、手在頭上方出力都需要它。",
     "release": {
       "stretch": "上部：坐著，一手抓住椅子邊緣固定肩膀，頭往對側側彎並稍微低頭，另一手放在頭側輕輕加壓。中、下部：雙手在胸前交握往前推，背部拱起。各維持 20–30 秒，做 2–3 次。",
-      "pressure": "上部：用另一手的拇指和其他四指捏住肩頸之間的肌肉，或靠牆用按摩球壓；中、下部：靠牆或躺地，用按摩球壓在肩胛骨與脊椎之間和肩胛骨下方。每個痠點 30–90 秒。",
+      "pressure": "上部：用另一手的拇指和其他四指捏住肩頸之間的肌肉，或靠牆用按摩球壓在肩膀上方偏後的肌肉（不是鎖骨上方的凹窩）；中、下部：靠牆或躺地，用按摩球壓在肩胛骨與脊椎之間和肩胛骨下方。每個痠點 30–90 秒。",
       "caution": "不要壓在脊椎骨上，也不要壓鎖骨上方的凹窩（有神經和血管）；頭頸伸展動作放慢，手臂出現麻感就停止。"
     }
   },
@@ -1454,7 +1454,7 @@
     "release": {
       "stretch": "雙手在胸前交握往前推，背部拱起，讓兩邊肩胛骨往外分開；或一手橫過胸前往對側拉。肩胛骨內側有拉感即可，維持 20–30 秒，做 2–3 次。",
       "pressure": "靠牆或躺在地上，把按摩球放在肩胛骨內側邊緣與脊椎之間（肩胛骨中下段的高度），小範圍移動找痠點，每點 30–90 秒。",
-      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就換位置或停止。"
+      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就立刻停止。"
     }
   },
   {
@@ -1478,7 +1478,7 @@
     "release": {
       "stretch": "雙手在胸前交握往前推，背部拱起，讓兩邊肩胛骨往外分開；可以稍微低頭，拉到上背較高的位置。維持 20–30 秒，做 2–3 次。",
       "pressure": "靠牆或躺在地上，把按摩球放在肩胛骨內上角與脊椎之間（大約頸部和背部交界下方），小範圍移動，每點 30–90 秒。",
-      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就換位置或停止。"
+      "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就立刻停止。"
     }
   },
   {
@@ -2448,7 +2448,7 @@
     "kind": "muscle",
     "group": "pelvic-floor",
     "region": "chest-abdomen",
-    "layer": 6,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Pubococcygeus muscle.l"
@@ -2502,7 +2502,7 @@
     "kind": "connective",
     "group": "pelvic-floor",
     "region": "chest-abdomen",
-    "layer": 6,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Tendinous arch of levator ani.l"
@@ -3048,8 +3048,8 @@
     "actions": "彎曲食指到小指的中間指節（近端指間關節），也協助屈腕。攀岩抓點時和屈指深肌一起出力，中間指節彎得較深的抓法（例如全抓）也會大量用到它。",
     "release": {
       "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指和手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。",
-      "pressure": "它位在前臂內側中段，淺層屈肌的下面。用拇指或按摩球在前臂內側中間一帶慢慢壓，找到痠點停 30–60 秒；或把前臂放在桌上，用球從手腕往手肘方向來回滾 1–2 分鐘。",
-      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+      "pressure": "它位在前臂內側中段，淺層屈肌的下面。用拇指或按摩球在前臂內側中間一帶以中等力道慢慢壓，找到痠點停 30–60 秒；或把前臂放在桌上，從手腕橫紋上方約兩指寬處開始往手肘方向來回滾 1–2 分鐘，到肘窩下方就停。",
+      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，不要壓；前臂中段深處有正中神經，只用中等力道。手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
     }
   },
   {
@@ -3072,8 +3072,8 @@
     "actions": "彎曲食指到小指的指尖關節（遠端指間關節），也協助彎曲其他指節與手腕。攀岩抓點時，負責把指尖扣住，是手指出力最主要的肌肉之一。",
     "release": {
       "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指連同手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。可再把手指逐一拉直，重點放在指尖也要伸直。",
-      "pressure": "它在前臂內側較深的位置，貼著尺骨（小指側的骨頭）。用另一手拇指或按摩球，在前臂內側、靠小指那一側的上半段慢慢往深處壓，找到痠點停 30–60 秒；也可以把前臂放在桌上用球從手腕往手肘方向慢慢滾 1–2 分鐘。",
-      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，前臂內側靠小指那一側（尺側屈腕肌下方）有尺神經經過，這些地方都不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+      "pressure": "它在前臂內側較深的位置。在前臂內側上半段、偏前臂中線的地方（不要壓在靠小指那一側的邊緣，也避開手肘內側骨頭突起與肘窩），用拇指或按摩球以中等力道慢慢壓，找到痠點停 30–60 秒。也可以把前臂放在桌上，從手腕橫紋上方約兩指寬處開始，沿前臂中線往手肘方向慢慢滾 1–2 分鐘，到肘窩下方就停。",
+      "caution": "尺神經從手肘內側骨頭突起後方的凹溝（肘隧道）往下，沿前臂內側靠小指那一側的邊緣（尺側屈腕肌下方）走，這兩處都不要壓；手肘前方凹窩（肘窩）與手腕掌側也有神經、血管，同樣不要壓。無名指或小指（或其他手指）出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
     }
   },
   {
@@ -3132,7 +3132,7 @@
     "actions": "彎曲手肘，在拇指朝上（半旋前）時最有力；也協助前臂從掌心朝上或朝下轉回中間位置。攀岩時掌心朝下拉點、側拉都會用到。",
     "release": {
       "stretch": "手臂向前伸直、掌心朝下，手腕往下彎並輕輕握拳，再讓前臂往內轉（拇指朝下），前臂外側靠手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
-      "pressure": "前臂外側、手肘下方那塊最隆起的肌肉就是它。用拇指、按摩球或滾筒，沿前臂外側從手肘往手腕方向慢慢壓或滾，每個痠點 30–60 秒。",
+      "pressure": "前臂外側、手肘下方那塊最隆起的肌肉就是它。用拇指、按摩球或滾筒，以中等力道沿前臂外側從手肘往手腕方向慢慢壓或滾，每個痠點 30–60 秒。",
       "caution": "手肘外側骨頭突起處（肌腱附著的地方）會痛時，不要直接壓在痛點上；手肘外側下方有神經分支經過，出現麻或刺痛就停止。"
     }
   },
@@ -3406,7 +3406,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "hand",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Flexor digiti minimi of hand.l"
@@ -3424,7 +3424,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "hand",
-    "layer": 2,
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Opponens digiti minimi muscle of hand.l"
@@ -3460,7 +3460,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "hand",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Lumbrical muscles of hand.l"
@@ -3478,7 +3478,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "hand",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Palmar interossei muscles.l"
@@ -3542,7 +3542,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "hand",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Oblique head of adductor pollicis.l",
@@ -4062,7 +4062,7 @@
     "kind": "muscle",
     "group": "adductors",
     "region": "thigh",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:(Adductor minimus).l"
@@ -4875,7 +4875,7 @@
     "kind": "connective",
     "group": "retinacula-ligaments",
     "region": "thigh",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Lateral patellar retinaculum.l"
