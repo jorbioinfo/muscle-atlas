@@ -11,6 +11,10 @@ export interface Viewer {
   requestRender(): void;
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
+  /**
+   * Like `frame`, but arrives with one slow push-in (skipped by any input, or when `instant`).
+   */
+  intro(box: THREE.Box3, instant: boolean): void;
   /** Ends an active focus: restores the default zoom limit (the close-up limit only fits the focused part). No-op without one. */
   clearFocus(): void;
   /** Releases the renderer, its WebGL context, controls and listeners. */
@@ -26,7 +30,12 @@ const DEFAULT_MIN_DISTANCE = 0.45;
 const FOCUS_RELEASE_DISTANCE = 0.05;
 const FOCUS_MIN_DISTANCE = 0.12;
 
+const INTRO_SECONDS = 1.1;
+/** Layer for stage dressing (the contact shadow): drawn, but never part of the picking pass. */
+export const DECOR_LAYER = 1;
+
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /** Distance at which a sphere of `radius` fills the vertical field of view with a margin. */
 export function fitDistance(radius: number, fovDeg: number, margin = 1.25): number {
@@ -34,32 +43,47 @@ export function fitDistance(radius: number, fovDeg: number, margin = 1.25): numb
 }
 
 export function createViewer(canvas: HTMLCanvasElement): Viewer {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // alpha: the backdrop is a CSS gradient behind the canvas, so it costs no full-screen pass.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x15171a);
 
-  // Soft studio reflections from a procedural room (no download), kept low so lights dominate.
+  // Soft image-based light from a procedural studio room (no download): wraps every form in
+  // gentle light from all sides, so shapes read even where no lamp points.
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  const envTex = pmrem.fromScene(room, 0.04).texture;
+  room.dispose();
   pmrem.dispose();
   scene.environment = envTex;
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = 0.22;
 
-  scene.add(new THREE.HemisphereLight(0xf2ede6, 0x1c1a18, 0.9));
-  const key = new THREE.DirectionalLight(0xfff4e8, 2.2);
-  key.position.set(1.6, 2.6, 2.4);
-  const fill = new THREE.DirectionalLight(0xdfe6f0, 0.6);
-  fill.position.set(-2.2, 1.2, 1.4);
-  const rim = new THREE.DirectionalLight(0xe8eeff, 1.6);
-  rim.position.set(-1.0, 2.0, -2.6);
-  scene.add(key, fill, rim);
-
+  scene.add(new THREE.HemisphereLight(0xf2ede6, 0x1c1a18, 0.15));
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 20);
+  camera.layers.enable(DECOR_LAYER);
+  // Studio lights ride with the camera: the body is modelled the same way from every side
+  // (a warm key from above right, a cool fill, and a rim behind that separates it from the dark).
+  const key = new THREE.DirectionalLight(0xfff1e2, 2.8);
+  key.position.set(2.2, 1.6, 0.6);
+  const fill = new THREE.DirectionalLight(0xdce4f0, 0.22);
+  fill.position.set(-1.6, -0.1, 0.9);
+  const rim = new THREE.DirectionalLight(0xe6edff, 2.6);
+  rim.position.set(-0.9, 1.1, -1.6);
+  for (const light of [key, fill, rim]) {
+    light.target.position.set(0, 0, -1);
+    camera.add(light, light.target);
+  }
+  scene.add(camera);
+
+  const ground = createGround();
+  ground.layers.set(DECOR_LAYER);
+  scene.add(ground);
+
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -80,15 +104,18 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     toT: THREE.Vector3;
     fromP: THREE.Vector3;
     toP: THREE.Vector3;
+    ms?: number;
+    ease?: (t: number) => number;
     onDone?: () => void;
   } | null = null;
+  let introRunning = false;
 
   function frame(now: number) {
     frameId = 0;
     let busy = false;
     if (tween) {
-      const t = Math.min(1, (now - tween.t0) / (FOCUS_SECONDS * 1000));
-      const e = easeInOutCubic(t);
+      const t = Math.min(1, (now - tween.t0) / (tween.ms ?? FOCUS_SECONDS * 1000));
+      const e = (tween.ease ?? easeInOutCubic)(t);
       controls.target.lerpVectors(tween.fromT, tween.toT, e);
       camera.position.lerpVectors(tween.fromP, tween.toP, e);
       if (t >= 1) {
@@ -129,7 +156,23 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   // A new drag cancels any running focus animation.
   controls.addEventListener('start', () => {
     tween = null;
+    introRunning = false;
   });
+
+  // Any input ends the intro at once, at its final view, before the input itself applies.
+  function skipIntro() {
+    if (!introRunning || !tween) return;
+    controls.target.copy(tween.toT);
+    camera.position.copy(tween.toP);
+    const done = tween.onDone;
+    tween = null;
+    done?.();
+    controls.update();
+    requestRender();
+  }
+  const skipOpts = { capture: true, passive: true } as const;
+  const INPUTS = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
+  INPUTS.forEach((type) => window.addEventListener(type, skipIntro, skipOpts));
 
   function resize() {
     const w = canvas.clientWidth;
@@ -197,6 +240,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     const dist = THREE.MathUtils.clamp(fitDistance(sphere.radius, FOV), controls.minDistance, controls.maxDistance);
     const toT = sphere.center.clone().clamp(panBounds.min, panBounds.max);
     focusCenter = toT.clone();
+    introRunning = false; // a focus replaces the intro; later input must not snap to its end
     tween = {
       t0: performance.now(),
       fromT: controls.target.clone(),
@@ -222,6 +266,31 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     focusCenter = null;
     controls.minDistance = DEFAULT_MIN_DISTANCE;
     controls.update();
+    placeGround(ground, box);
+    requestRender();
+  }
+
+  function intro(box: THREE.Box3, instant: boolean) {
+    frameModel(box);
+    if (instant) return;
+    const toT = controls.target.clone();
+    const toP = camera.position.clone();
+    // Start a little further out and a few degrees round to the left, then settle in.
+    const offset = toP.clone().sub(toT).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(-9));
+    const fromP = toT.clone().addScaledVector(offset, 1.2);
+    fromP.y += 0.08;
+    camera.position.copy(fromP);
+    introRunning = true;
+    tween = {
+      t0: performance.now(),
+      fromT: toT.clone(),
+      toT,
+      fromP,
+      toP,
+      ms: INTRO_SECONDS * 1000,
+      ease: easeOutCubic,
+      onDone: () => (introRunning = false),
+    };
     requestRender();
   }
 
@@ -229,13 +298,63 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     tween = null;
+    introRunning = false;
+    INPUTS.forEach((type) => window.removeEventListener(type, skipIntro, skipOpts));
     ro.disconnect();
     dprQuery?.removeEventListener('change', onDprChange);
     controls.dispose();
     envTex.dispose();
+    ground.geometry.dispose();
+    ground.material.map?.dispose();
+    ground.material.dispose();
     renderer.dispose();
     renderer.forceContextLoss(); // free the GPU context now rather than at garbage collection
   }
 
-  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, clearFocus, dispose };
+  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, clearFocus, dispose };
+}
+
+/**
+ * A soft contact shadow: one horizontal quad with a baked radial falloff (64×64 alpha, built in
+ * code), so the body stands on something without a shadow map. Faces up only, so it vanishes
+ * when the camera orbits below the floor.
+ */
+function createGround(): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x + 0.5) / size - 0.5;
+      const dy = (y + 0.5) / size - 0.5;
+      const r = Math.min(1, Math.hypot(dx, dy) * 2);
+      const a = (1 - r * r) ** 2.2; // smooth to exactly 0 at the edge
+      const i = (y * size + x) * 4;
+      data[i + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    map: tex,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.renderOrder = -1; // under anything that fades near the feet
+  return mesh;
+}
+
+/** Puts the shadow under the feet: an ellipse a bit wider than the stance. */
+function placeGround(ground: THREE.Mesh, box: THREE.Box3) {
+  const c = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  ground.position.set(c.x, box.min.y + 0.001, c.z);
+  ground.scale.set(size.x * 1.1, Math.max(size.z, 0.25) * 2.4, 1);
+  ground.updateMatrixWorld();
 }

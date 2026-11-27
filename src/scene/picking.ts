@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Catalog } from '../data/types.ts';
 import { visualFor, type VisualState } from './apply.ts';
 import type { BodyModel } from './model.ts';
-import type { Viewer } from './viewer.ts';
+import { DECOR_LAYER, type Viewer } from './viewer.ts';
 
 /** Pointer travel beyond this (CSS px) between down and up is a drag, never a click. */
 export const DRAG_THRESHOLD_PX = 4;
@@ -133,6 +133,7 @@ export function createPicker(
     const prevAlpha = renderer.getClearAlpha();
     try {
       scene.background = null;
+      camera.layers.disable(DECOR_LAYER); // the contact shadow is not a pick target
       camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, Math.floor(x), Math.floor(y), 1, 1);
       renderer.setRenderTarget(target);
       renderer.setClearColor(0x000000, 0);
@@ -140,6 +141,7 @@ export function createPicker(
       renderer.render(scene, camera);
     } finally {
       camera.clearViewOffset();
+      camera.layers.enable(DECOR_LAYER);
       renderer.setRenderTarget(prevTarget);
       renderer.setClearColor(clear, prevAlpha);
       scene.background = bg;

@@ -122,7 +122,8 @@ async function start() {
   try {
     v.scene.add(m.root);
     m.root.updateMatrixWorld(true);
-    v.frame(new THREE.Box3().setFromObject(m.root));
+    const bodyBox = new THREE.Box3().setFromObject(m.root);
+    v.frame(bodyBox);
 
     // --- slider: user drags set it directly; a pick glides it ------------------------------
     let glide = 0;
@@ -319,7 +320,7 @@ async function start() {
 
     uiEls.forEach((e) => (e.hidden = false));
     hideOverlay();
-    v.requestRender();
+    v.intro(bodyBox, reducedMotion.matches); // one slow push-in as the model appears
   } catch (err) {
     if (!disposed) showError('無法啟動 3D 顯示', err);
     return;

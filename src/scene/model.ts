@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { Catalog, Muscle, Side } from '../data/types.ts';
+import { installFx } from './look.ts';
 
 /** Everything belonging to one muscle on one side (state key '<muscleId>:<Side>'). */
 export interface MuscleEntry {
@@ -25,11 +26,13 @@ export interface BodyModel {
   entries: MuscleEntry[];
   /** Always-visible, never-pickable meshes: bones, plus any muscle node missing from the catalog. */
   occluders: THREE.Mesh[];
+  /** The shared bone material (dimmed while a highlight is on). */
+  bone: THREE.MeshStandardMaterial;
   /** Frees every geometry and material this model owns. */
   dispose(): void;
 }
 
-export const MUSCLE_COLOR = new THREE.Color(0xa8443a);
+export const MUSCLE_COLOR = new THREE.Color(0x92382f);
 export const TENDON_COLOR = new THREE.Color(0xe4dccd);
 export const BONE_COLOR = new THREE.Color(0x8f8a80);
 
@@ -46,19 +49,28 @@ export function materialRole(kind: Muscle['kind'], loadedMaterialName: string): 
 }
 
 function baseMaterials() {
-  const belly = new THREE.MeshStandardMaterial({
+  // Tissue, not plastic: a broad soft specular plus a faint warm sheen at grazing angles
+  // (the velvety edge of a wet muscle belly).
+  const belly = new THREE.MeshPhysicalMaterial({
     color: MUSCLE_COLOR,
-    roughness: 0.52,
+    roughness: 0.44,
     metalness: 0,
+    sheen: 0.45,
+    sheenRoughness: 0.5,
+    sheenColor: new THREE.Color(0xb85a4c),
     side: THREE.DoubleSide, // thin sheets (aponeuroses, retinacula) must stay visible from behind
     // While fading, the depth pre-pass already resolves which face is front-most, so three's
     // default back-then-front split for double-sided transparency would only add a draw call.
     forceSinglePass: true,
   });
-  const tendon = new THREE.MeshStandardMaterial({
+  // Tendon and fascia: tighter, silvery sheen.
+  const tendon = new THREE.MeshPhysicalMaterial({
     color: TENDON_COLOR,
-    roughness: 0.38,
+    roughness: 0.36,
     metalness: 0,
+    sheen: 0.5,
+    sheenRoughness: 0.35,
+    sheenColor: new THREE.Color(0xf4f1ea),
     side: THREE.DoubleSide,
     forceSinglePass: true,
   });
@@ -156,8 +168,8 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
         side: hit.side,
         meshes: [],
         proxies: [],
-        belly: base.belly.clone(),
-        tendon: base.tendon.clone(),
+        belly: installFx(base.belly.clone()),
+        tendon: installFx(base.tendon.clone()),
         baseBelly: MUSCLE_COLOR.clone(),
         baseTendon: TENDON_COLOR.clone(),
       };
@@ -189,6 +201,7 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
     root,
     entries,
     occluders,
+    bone: base.bone,
     meshesOf: (muscleId, side) => byKey.get(entryKey(muscleId, side))?.meshes ?? [],
     allMuscleMeshes: () => all,
     dispose() {

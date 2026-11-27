@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Catalog } from '../data/types.ts';
 import { isPickable, layerOpacity } from '../logic/layers.ts';
-import type { BodyModel, MuscleEntry } from './model.ts';
+import { fxOf } from './look.ts';
+import { BONE_COLOR, type BodyModel, type MuscleEntry } from './model.ts';
 
 export interface VisualState {
   slider: number;
@@ -17,6 +18,8 @@ export interface NodeVisual {
   pickable: boolean;
   hovered: boolean;
   dimmed: boolean;
+  /** Part of the current selection (drawn with the selection rim light). */
+  selected: boolean;
 }
 
 /** Opacity cap for muscles left out of an active highlight: see-through, so lit deep muscles show. */
@@ -54,16 +57,27 @@ export function visualFor(key: string, depth: number, state: VisualState): NodeV
     pickable: visible && isPickable(opacity),
     hovered: visible && state.hovered === key,
     dimmed: hasSelection && !isSelected && !solo,
+    selected: visible && isSelected,
   };
 }
 
-const HOVER_EMISSIVE = 0.22;
-const DIM_SATURATION = 0.12; // fraction of the original saturation kept when dimmed
-const DIM_LIGHTNESS = 0.8;
+const HOVER_EMISSIVE = 0.3;
+const HOVER_RIM = 0.5;
+// Selection: a warm light grazing the selected muscle's edges, so its outline reads at a glance
+// while its surface keeps its true colour; the rest keeps some colour, quieter.
+const SELECT_RIM = 0.9;
+const SELECT_RIM_COLOR = new THREE.Color(0xffd6c4);
+const DIM_SATURATION = 0.14; // fraction of the original saturation kept when dimmed
+const DIM_LIGHTNESS = 1.0;
+const SELECT_LIFT = 0.06; // the selection is lifted a touch above its surroundings
 
-const GHOST_SATURATION = 0.12;
-const GHOST_LIGHTNESS = 0.9;
+const GHOST_SATURATION = 0.1;
+const GHOST_LIGHTNESS = 1.15;
+const GHOST_MIN_LIGHTNESS = 0.5; // pale enough that the faint shell still outlines the body
 const HEAT_TENDON_MIX = 0.35; // how far a lit tendon leans back toward the tendon colour
+// A lit muscle in a highlight glows from within a little and is edged in its own heat colour.
+const HEAT_EMISSIVE = 0.22;
+const HEAT_RIM = 0.8;
 
 // Heat ramp, low → high: warm yellow → orange → red (stops in sRGB, blended in linear light).
 const HEAT_STOPS = [new THREE.Color(0xf5c542), new THREE.Color(0xf08a2c), new THREE.Color(0xd92b22)];
@@ -76,19 +90,43 @@ export function heatColor(t: number, out: THREE.Color): THREE.Color {
 }
 
 const hsl = { h: 0, s: 0, l: 0 };
-const heatTmp = new THREE.Color();
-/** `color`: the entry's own colour (base, or heat when highlighted) before dimming / ghosting. */
-function setLook(mat: THREE.MeshStandardMaterial, v: NodeVisual, color: THREE.Color, ghost: boolean) {
+const WHITE = new THREE.Color(1, 1, 1);
+const hoverTmp = new THREE.Color();
+/**
+ * `color`: the entry's own colour (base, or heat when highlighted) before dimming / ghosting.
+ * `lit`: true for a highlighted entry, which glows in its heat colour.
+ */
+function setLook(mat: THREE.MeshStandardMaterial, v: NodeVisual, color: THREE.Color, ghost: boolean, lit: boolean) {
   const c = color;
   if (v.dimmed || ghost) {
     c.getHSL(hsl);
-    if (ghost) mat.color.setHSL(hsl.h, hsl.s * GHOST_SATURATION, hsl.l * GHOST_LIGHTNESS);
+    if (ghost) mat.color.setHSL(hsl.h, hsl.s * GHOST_SATURATION, Math.min(1, Math.max(GHOST_MIN_LIGHTNESS, hsl.l * GHOST_LIGHTNESS)));
     else mat.color.setHSL(hsl.h, hsl.s * DIM_SATURATION, hsl.l * DIM_LIGHTNESS);
   } else {
     mat.color.copy(c);
   }
-  if (v.hovered) mat.emissive.copy(mat.color).multiplyScalar(HOVER_EMISSIVE);
-  else mat.emissive.setRGB(0, 0, 0);
+
+  const fx = fxOf(mat);
+  let rim = 0;
+  if (lit && !v.dimmed) {
+    mat.emissive.copy(mat.color).multiplyScalar(HEAT_EMISSIVE);
+    fx.rimColor.value.copy(mat.color).lerp(WHITE, 0.25);
+    rim = HEAT_RIM;
+  } else {
+    mat.emissive.setRGB(0, 0, 0);
+    fx.rimColor.value.copy(SELECT_RIM_COLOR);
+  }
+  if (v.selected) {
+    fx.rimColor.value.copy(SELECT_RIM_COLOR);
+    rim = SELECT_RIM;
+    mat.emissive.copy(mat.color).multiplyScalar(SELECT_LIFT);
+  }
+  if (v.hovered) {
+    mat.emissive.add(hoverTmp.copy(mat.color).multiplyScalar(HOVER_EMISSIVE));
+    rim = Math.max(rim, HOVER_RIM);
+  }
+  fx.rim.value = rim;
+  fx.ghost.value = ghost ? 1 : 0;
 
   const transparent = v.opacity < 1;
   if (mat.transparent !== transparent) {
@@ -99,6 +137,7 @@ function setLook(mat: THREE.MeshStandardMaterial, v: NodeVisual, color: THREE.Co
   mat.opacity = v.opacity;
 }
 
+const heatTmp = new THREE.Color();
 const bellyTmp = new THREE.Color();
 const tendonTmp = new THREE.Color();
 function applyEntry(entry: MuscleEntry, v: NodeVisual, heat: { heat: number | null; ghost: boolean }) {
@@ -109,14 +148,22 @@ function applyEntry(entry: MuscleEntry, v: NodeVisual, heat: { heat: number | nu
     belly = bellyTmp.copy(heatTmp);
     tendon = tendonTmp.copy(heatTmp).lerp(entry.baseTendon, HEAT_TENDON_MIX);
   }
-  setLook(entry.belly, v, belly, heat.ghost);
-  setLook(entry.tendon, v, tendon, heat.ghost);
+  const lit = heat.heat !== null;
+  setLook(entry.belly, v, belly, heat.ghost, lit);
+  setLook(entry.tendon, v, tendon, heat.ghost, lit);
   const fading = v.visible && v.opacity < 1;
   for (const m of entry.meshes) m.visible = v.visible;
   for (const p of entry.proxies) p.visible = fading;
 }
 
+// While a highlight is on, bones step back into shadow so the lit muscles carry the picture.
+const HEAT_BONE_LIGHTNESS = 0.7;
+const boneTmp = new THREE.Color();
+
 export function applyState(model: BodyModel, catalog: Catalog, state: VisualState): void {
+  boneTmp.copy(BONE_COLOR);
+  if (state.heat) boneTmp.multiplyScalar(HEAT_BONE_LIGHTNESS);
+  if (!model.bone.color.equals(boneTmp)) model.bone.color.copy(boneTmp);
   for (const entry of model.entries) {
     applyEntry(entry, visualFor(entry.key, catalog.depthOf(entry.muscle), state), heatLook(entry.key, state));
   }

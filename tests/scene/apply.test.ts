@@ -7,7 +7,7 @@ const st = (p: Partial<VisualState>): VisualState => ({ ...base, ...p });
 describe('visualFor', () => {
   it('shows everything fully at slider 0', () => {
     const v = visualFor('a:L', 0, base);
-    expect(v).toEqual({ opacity: 1, visible: true, pickable: true, hovered: false, dimmed: false });
+    expect(v).toEqual({ opacity: 1, visible: true, pickable: true, hovered: false, dimmed: false, selected: false });
   });
 
   it('follows layerOpacity and hides at opacity 0', () => {
@@ -51,7 +51,7 @@ describe('visualFor', () => {
 });
 
 import { applyState } from '../../src/scene/apply.ts';
-import { buildModel } from '../../src/scene/model.ts';
+import { buildModel, MUSCLE_COLOR } from '../../src/scene/model.ts';
 import { fixtureCatalog, fixtureScene } from './fixture.ts';
 
 describe('applyState on a model', () => {
@@ -98,7 +98,9 @@ describe('applyState on a model', () => {
     };
     expect(sat(entry('outer:L').belly.color)).toBeLessThan(sat(entry('inner:L').belly.color));
     expect(entry('outer:L').belly.emissive.getHex()).not.toBe(0);
-    expect(entry('inner:L').belly.emissive.getHex()).toBe(0);
+    // the selection gets only a slight lift, well below a hover
+    const lum = (c: { r: number; g: number; b: number }) => c.r + c.g + c.b;
+    expect(lum(entry('inner:L').belly.emissive)).toBeLessThan(lum(entry('outer:L').belly.emissive));
     applyState(model, catalog, base);
     expect(entry('outer:L').belly.emissive.getHex()).toBe(0);
   });
@@ -176,7 +178,7 @@ describe('heat in visualFor / heatLook', () => {
     e('outer:L').belly.color.getHSL(hGhost);
     expect(hGhost.s).toBeLessThan(0.15);
     applyState(model, catalog, base);
-    expect(e('inner:L').belly.color.getHex()).toBe(0xa8443a);
+    expect(e('inner:L').belly.color.getHex()).toBe(MUSCLE_COLOR.getHex());
     expect(e('outer:L').belly.opacity).toBe(1);
   });
   it('tints highlighted tendons with the heat colour too', () => {
@@ -188,5 +190,40 @@ describe('heat in visualFor / heatLook', () => {
     outer.tendon.color.getHSL(o);
     expect(o.h * 360).toBeLessThan(20);
     expect(o.s).toBeGreaterThan(0.4);
+  });
+});
+
+import { BONE_COLOR } from '../../src/scene/model.ts';
+import { fxOf } from '../../src/scene/look.ts';
+
+describe('applyState: selection rim, heat glow, ghosts, bones', () => {
+  const catalog = fixtureCatalog();
+  const model = buildModel(fixtureScene(), catalog);
+  const e = (k: string) => model.entries.find((x) => x.key === k)!;
+
+  it('gives every entry its own fx uniforms', () => {
+    expect(fxOf(e('outer:L').belly)).not.toBe(fxOf(e('inner:L').belly));
+    expect(fxOf(e('outer:L').belly)).not.toBe(fxOf(e('outer:L').tendon));
+  });
+  it('rims the selection only, and clears it on deselect', () => {
+    applyState(model, catalog, st({ selected: ['inner:L'] }));
+    expect(fxOf(e('inner:L').belly).rim.value).toBeGreaterThan(0);
+    expect(fxOf(e('outer:L').belly).rim.value).toBe(0);
+    applyState(model, catalog, base);
+    expect(fxOf(e('inner:L').belly).rim.value).toBe(0);
+    expect(e('inner:L').belly.emissive.getHex()).toBe(0);
+  });
+  it('lit entries glow, ghosts get the silhouette look, bones step back; all undone after', () => {
+    applyState(model, catalog, st({ heat: new Map([['inner:L', 1]]) }));
+    expect(e('inner:L').belly.emissive.getHex()).not.toBe(0);
+    expect(fxOf(e('inner:L').belly).rim.value).toBeGreaterThan(0);
+    expect(fxOf(e('outer:L').belly).ghost.value).toBe(1);
+    expect(fxOf(e('inner:L').belly).ghost.value).toBe(0);
+    expect(model.bone.color.getHex()).not.toBe(BONE_COLOR.getHex());
+    applyState(model, catalog, base);
+    expect(fxOf(e('outer:L').belly).ghost.value).toBe(0);
+    expect(fxOf(e('inner:L').belly).rim.value).toBe(0);
+    expect(e('inner:L').belly.emissive.getHex()).toBe(0);
+    expect(model.bone.color.getHex()).toBe(BONE_COLOR.getHex());
   });
 });

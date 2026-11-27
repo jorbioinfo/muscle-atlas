@@ -7,6 +7,9 @@
   --line: rgba(255, 255, 255, 0.09);
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Heiti TC', sans-serif;
+  /* light text on dark panels: grayscale smoothing keeps strokes crisp instead of heavy */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * { box-sizing: border-box; }
@@ -17,6 +20,10 @@ html, body {
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
+}
+/* The stage: a soft pool of light behind the body, falling off to the edges (drawn by CSS, not WebGL). */
+body {
+  background: radial-gradient(ellipse 62% 78% at 50% 44%, #24272c 0%, #1a1c20 52%, #111215 100%) var(--bg);
 }
 
 #scene {
@@ -112,6 +119,7 @@ html, body {
   transition: transform 0.12s ease;
 }
 .peel input[type='range']:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.peel input[type='range']:active::-webkit-slider-thumb { transform: scale(1.2); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
 .peel input[type='range']:focus-visible { outline: none; }
 .peel input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(233, 229, 223, 0.35); }
 .peel input[type='range']::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
