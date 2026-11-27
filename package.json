@@ -2,6 +2,11 @@
   "name": "muscle-atlas",
   "private": true,
   "type": "module",
+  "scripts": {
+    "export": "/usr/bin/time -l /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec assets-src/extracted/Z-Anatomy/Startup.blend --python-exit-code 1 --python tools/export_muscles.py -- assets-src/raw.glb assets-src/export-manifest.json",
+    "compress": "/usr/bin/time -l tools/compress.sh assets-src/raw.glb public/models/body.glb",
+    "check": "node tools/check-glb.mjs public/models/body.glb --inventory assets-src/inventory.json --manifest assets-src/export-manifest.json"
+  },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1"
   }

@@ -2,7 +2,8 @@
 # Task 2, Step 2: assets-src/raw.glb -> public/models/body.glb
 #   dedup -> weld -> (simplify: not needed, see below) -> meshopt
 #
-# Usage: tools/compress.sh [in.glb] [out.glb]
+# Usage: tools/compress.sh [in.glb] [out.glb]   (or: npm run compress)
+# Intermediates in assets-src/compress-tmp/ are removed on exit.
 # Run from the repo root, after tools/export_muscles.py, with no Blender
 # process running (one heavy process at a time).
 #
@@ -22,6 +23,7 @@ TMP="assets-src/compress-tmp"
 GT="node_modules/.bin/gltf-transform"
 
 mkdir -p "$TMP" "$(dirname "$OUT")"
+trap 'rm -rf "$TMP"' EXIT
 "$GT" dedup "$IN" "$TMP/1-dedup.glb"
 "$GT" weld "$TMP/1-dedup.glb" "$TMP/2-weld.glb"
 "$GT" meshopt "$TMP/2-weld.glb" "$OUT" \

@@ -85,7 +85,9 @@ for (const node of root.listNodes()) {
     name: node.getName(), extras: node.getExtras(), det: det3(m),
     min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity],
     tris: 0, volume: 0, normalDot: 0, materials: new Set(),
+    openEdges: 0, agree: 0, area: 0,
   };
+  const edges = new Map(); // undirected edge keyed by local position -> use count
   const tmp = [0, 0, 0];
   const prims = [];
   for (const prim of mesh.listPrimitives()) {
@@ -95,8 +97,11 @@ for (const node of root.listNodes()) {
     const idx = prim.getIndices();
     const P = [];
     const N = [];
+    const K = []; // exact local-position key, so split (flat-shaded) vertices still join edges
     for (let i = 0; i < pos.getCount(); i++) {
-      const w = mul(m, pos.getElement(i, tmp));
+      const lp = pos.getElement(i, tmp);
+      K.push(`${lp[0]},${lp[1]},${lp[2]}`);
+      const w = mul(m, lp);
       P.push(w);
       for (let k = 0; k < 3; k++) { info.min[k] = Math.min(info.min[k], w[k]); info.max[k] = Math.max(info.max[k], w[k]); }
       if (nor) {
@@ -107,8 +112,26 @@ for (const node of root.listNodes()) {
     const count = idx ? idx.getCount() : pos.getCount();
     const I = (j) => (idx ? idx.getScalar(j) : j);
     for (let j = 0; j + 2 < count; j += 3) {
-      const a = P[I(j)], b = P[I(j + 1)], c = P[I(j + 2)];
+      const t = [I(j), I(j + 1), I(j + 2)];
+      const a = P[t[0]], b = P[t[1]], c = P[t[2]];
       info.volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+      for (let e = 0; e < 3; e++) {
+        const k1 = K[t[e]], k2 = K[t[(e + 1) % 3]];
+        const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      }
+      info.area += Math.hypot(
+        (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
+        (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
+        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+      // does the stored NORMAL agree with the winding-derived face normal?
+      if (N.length) {
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const fn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        let d = 0;
+        for (const i of t) d += fn[0] * N[i][0] + fn[1] * N[i][1] + fn[2] * N[i][2];
+        if (d > 0) info.agree++;
+      }
     }
     info.tris += Math.floor(count / 3);
     prims.push({ P, N });
@@ -127,6 +150,8 @@ for (const node of root.listNodes()) {
     }
   }
   info.normalDot = dn ? dsum / dn : NaN;
+  info.agree /= info.tris || 1;
+  for (const cnt of edges.values()) if (cnt === 1) info.openEdges++;
   info.centre = [0, 1, 2].map((k) => (info.min[k] + info.max[k]) / 2);
   for (let k = 0; k < 3; k++) { sceneMin[k] = Math.min(sceneMin[k], info.min[k]); sceneMax[k] = Math.max(sceneMax[k], info.max[k]); }
   totalTris += info.tris;
@@ -194,6 +219,7 @@ if (fs.existsSync(manifestPath)) manifest = JSON.parse(fs.readFileSync(manifestP
 const off = manifest?.offset_blender_frame;
 const toGltf = (v) => [v[0] + off[0], v[2] + off[2], -(v[1] + off[1])];
 const invByName = inventory ? new Map(inventory.objects.map((o) => [o.name, o])) : null;
+const srcName = (n) => (n === 'm:Iliocostalis colli muscle.l' ? 'Iliocostalis colli muscle' : n.slice(2));
 
 for (const base of NAMED) {
   for (const side of ['l', 'r']) {
@@ -234,9 +260,111 @@ if (manifest) {
 } else if (noSource) console.log('SKIP  manifest comparison');
 else fail(`${manifestPath} missing (use --no-source to skip)`);
 
-// ---- informational: winding across the whole file -------------------------
-const negVol = names.filter((n) => nodes.get(n).volume <= 0);
-console.log(`INFO  nodes with signed volume <= 0 (open/sheet-like meshes): ${negVol.length} ${negVol.join(' | ')}`);
+// ---- winding of every node ------------------------------------------------
+// Rule: signed volume > 0 (outward winding) for every node, and the stored
+// NORMALs agree with the winding on >= 90 % of triangles. Signed volume is
+// exact for closed meshes; for open ones it is only indicative, so the only
+// nodes allowed to fail it are listed here, and each must really be open.
+// The centroid test (mean dot(n, v - c)) is NOT used globally: it is wrong for
+// closed shells that wrap the body (e.g. External abdominal oblique muscle:
+// closed, volume +257 cm^3, mean dot -0.0009).
+const VOLUME_EXCEPTIONS = {
+  // SOLIDIFY'd sheet with no rim: 31 boundary edges, volume -2.07 cm^3 on both
+  // sides, normals agree with winding on 100 % of triangles. Source data, not a
+  // mirroring defect (both sides identical).
+  'm:Superficial transverse metatarsal ligament.l': 'open sheet',
+  'm:Superficial transverse metatarsal ligament.r': 'open sheet',
+};
+const MIN_AGREE = 0.9; // worst observed 0.9504 (b:Vertebra T8, 117 non-manifold edges in the source mesh)
+{
+  const badVol = names.filter((n) => !(nodes.get(n).volume > 0) && !(n in VOLUME_EXCEPTIONS));
+  check(badVol.length === 0, `every node has signed volume > 0 except ${Object.keys(VOLUME_EXCEPTIONS).length} listed open sheets (bad: ${badVol.join(' | ')})`);
+  for (const n of Object.keys(VOLUME_EXCEPTIONS)) {
+    const i = nodes.get(n);
+    check(i && i.openEdges > 0, `volume exception ${n} is really an open mesh (${i?.openEdges} boundary edges, volume ${((i?.volume ?? 0) * 1e6).toFixed(2)} cm^3)`);
+  }
+  const badAgree = names.filter((n) => !(nodes.get(n).agree >= MIN_AGREE));
+  const worst = names.reduce((w, n) => (nodes.get(n).agree < nodes.get(w).agree ? n : w), names[0]);
+  check(badAgree.length === 0, `NORMAL agrees with winding on >= ${MIN_AGREE * 100}% of triangles on every node (worst ${nodes.get(worst).agree.toFixed(4)} ${worst}; bad: ${badAgree.join(' | ')})`);
+  const open = names.filter((n) => nodes.get(n).openEdges > 0);
+  console.log(`INFO  ${names.length - open.length} closed / ${open.length} open meshes (boundary edges by exact position)`);
+}
+
+// ---- left/right pairs (m: and b:) ------------------------------------------
+// A wrong mirror flip shows up as opposite-signed volumes in a pair. Where both
+// sides share one source mesh (inventory data_name) the volumes must be equal
+// up to position noise: |dV| <= max(0.1% of V, area * q), q = 14-bit position
+// quantisation step of that mesh (largest bbox extent / 16383). The area term
+// only matters for thin sheets (retinacula, tarsal plates), where a q-sized
+// shift of the surface is a visible fraction of the enclosed volume.
+{
+  const pairs = names.filter((n) => n.endsWith('.l') && nodes.has(n.slice(0, -2) + '.r'));
+  const signBad = [], magBad = [];
+  let shared = 0;
+  for (const l of pairs) {
+    const r = l.slice(0, -2) + '.r';
+    const vl = nodes.get(l).volume, vr = nodes.get(r).volume;
+    if (Math.sign(vl) !== Math.sign(vr)) signBad.push(l);
+    const sl = invByName?.get(srcName(l)), sr = invByName?.get(srcName(r));
+    if (sl && sr && sl.data_name === sr.data_name) {
+      shared++;
+      const L = nodes.get(l), R = nodes.get(r);
+      const q = Math.max(...[0, 1, 2].map((k) => L.max[k] - L.min[k])) / 16383;
+      const dv = Math.abs(vl - vr);
+      const tol = Math.max(1e-3 * Math.max(Math.abs(vl), Math.abs(vr)), ((L.area + R.area) / 2) * q);
+      if (dv > tol) magBad.push(l);
+      else if (dv > 1e-3 * Math.max(Math.abs(vl), Math.abs(vr)))
+        console.log(`INFO  ${l.slice(0, -2)} L/R volume differs ${(100 * dv / Math.abs(vl)).toFixed(2)}% = ${(dv / (((L.area + R.area) / 2) * q)).toFixed(2)} x area*q (thin sheet)`);
+    }
+  }
+  check(signBad.length === 0, `all ${pairs.length} .l/.r pairs have the same volume sign (bad: ${signBad.join(' | ')})`);
+  if (invByName) check(magBad.length === 0, `${shared} pairs sharing a source mesh have equal signed volume within max(0.1%, area*q) (bad: ${magBad.join(' | ')})`);
+}
+
+// ---- name sets and bboxes vs the independent inventory ---------------------
+if (invByName && off) {
+  const exp = new Set();
+  for (const o of inventory.objects) {
+    if (o.type !== 'MESH') continue;
+    if (o.collections.includes('Muscles')) exp.add(`m:${o.name === 'Iliocostalis colli muscle' ? 'Iliocostalis colli muscle.l' : o.name}`);
+    if (o.collections.includes('1: Skeletal system') && o.faces > 0 && !/\.(g|j|i)$/.test(o.name)) exp.add(`b:${o.name}`);
+  }
+  const extra = names.filter((n) => !exp.has(n));
+  const lacking = [...exp].filter((n) => !nodes.has(n));
+  check(extra.length === 0 && lacking.length === 0,
+    `glb m:/b: name sets equal the inventory selection (${exp.size} expected; extra: ${extra.join(' | ')}; missing: ${lacking.join(' | ')})`);
+
+  // Every node whose source object has no modifiers must match the source
+  // matrix_world bbox (inventory, independent of the export script). The
+  // inventory bbox is matrix_world @ bound_box: tight when matrix_world is
+  // axis-aligned, and it includes loose vertices that glTF does not export.
+  const BBOX_EXCEPTIONS = {
+    // loose vertices: the export's all-vertex bbox and its triangle-vertex bbox
+    // differed by 18.6 mm before the manifest fix; glb must lie inside it.
+    'b:Body of sternum': 'loose vertices outside the triangles',
+  };
+  let compared = 0, skipped = 0, worst = 0, worstName = '';
+  const bad = [];
+  for (const n of names) {
+    const src = invByName.get(srcName(n));
+    if (src.modifiers.length) { skipped++; continue; }
+    compared++;
+    const a = toGltf(src.world_bbox_min), b = toGltf(src.world_bbox_max);
+    const lo = [0, 1, 2].map((k) => Math.min(a[k], b[k])), hi = [0, 1, 2].map((k) => Math.max(a[k], b[k]));
+    const i = nodes.get(n);
+    if (n in BBOX_EXCEPTIONS) {
+      const inside = [0, 1, 2].every((k) => i.min[k] >= lo[k] - TOL && i.max[k] <= hi[k] + TOL);
+      check(inside, `bbox exception ${n} (${BBOX_EXCEPTIONS[n]}) lies inside the source bbox`);
+      continue;
+    }
+    const err = Math.max(...[0, 1, 2].map((k) => Math.max(Math.abs(lo[k] - i.min[k]), Math.abs(hi[k] - i.max[k]))));
+    if (err > worst) { worst = err; worstName = n; }
+    if (err > TOL) bad.push(`${n} (${(err * 1000).toFixed(2)} mm)`);
+  }
+  check(bad.length === 0,
+    `${compared} unmodified nodes match the inventory matrix_world bbox within 2 mm (worst ${(worst * 1000).toFixed(3)} mm ${worstName}; ${skipped} with modifiers not compared; bad: ${bad.join(' | ')})`);
+} else if (noSource) console.log('SKIP  inventory name-set and bbox comparison');
+else fail(`${inventoryPath} missing (use --no-source to skip)`);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nall checks passed');
 process.exit(failures ? 1 : 0);
