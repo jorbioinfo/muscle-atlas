@@ -19,6 +19,20 @@ const CLIMBING = [
   'latissimus-dorsi', 'supraspinatus', 'infraspinatus', 'teres-minor', 'subscapularis',
   'serratus-anterior', 'rhomboid-major', 'rhomboid-minor', 'trapezius',
 ];
+// asset-findings §4: the 24 non-belly names in the source Muscles collection.
+const CONNECTIVE_NAMES = [
+  'Calcaneal tendon', 'Common tendinous ring', 'Epicranial aponeurosis', 'Extensor retinaculum of wrist',
+  'Flexor retinaculum of ankle', 'Flexor retinaculum of wrist', 'Iliotibial tract', 'Inferior extensor retinaculum of ankle',
+  'Inferior fibular retinaculum', 'Inferior tarsus', 'Inguinal ligament', 'Intermediate tendon of digastric muscle',
+  'Lateral patellar retinaculum', 'Linea alba', 'Medial patellar retinaculum', 'Plantar aponeurosis',
+  'Superficial transverse metacarpal ligament', 'Superficial transverse metatarsal ligament',
+  'Superior extensor retinaculum of ankle', 'Superior fibular retinaculum', 'Superior tarsus',
+  'Tendinous arch of levator ani', 'Tendon of extensor digitorum longus', 'Trochlea of superior oblique muscle',
+];
+// Whole muscles that genuinely have no TA2 row (none at present).
+const NO_TA2_ALLOWED = new Set<string>([]);
+const MIN_LAYERS = 3;
+const MAX_LAYERS = 7;
 
 const errors: string[] = [];
 const err = (msg: string) => errors.push(msg);
@@ -31,9 +45,18 @@ await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.read(GLB);
 const glbMuscleNodes = new Set<string>();
+let nameMismatches = 0;
 for (const node of doc.getRoot().listNodes()) {
   const src = (node.getExtras() as { src?: unknown }).src;
-  if (typeof src === 'string' && src.startsWith('m:')) glbMuscleNodes.add(src);
+  if (typeof src !== 'string') {
+    err(`glb node '${node.getName()}' has no extras.src`);
+    continue;
+  }
+  if (node.getName() !== src) {
+    nameMismatches++;
+    err(`glb node name '${node.getName()}' differs from extras.src '${src}'`);
+  }
+  if (src.startsWith('m:')) glbMuscleNodes.add(src);
 }
 
 // ---- id rule ----------------------------------------------------------------
@@ -64,13 +87,16 @@ for (const m of muscles) {
   if (!Number.isInteger(m.layer) || m.layer < 1) err(`${tag}: bad layer ${String(m.layer)}`);
   if (!groupIds.has(m.group)) err(`${tag}: unknown group '${m.group}'`);
   if (m.nameZh !== null && (typeof m.nameZh !== 'string' || m.nameZh.trim() === '')) err(`${tag}: nameZh must be null or non-empty`);
-  if (m.standardId !== undefined && !/^TA2:\d+$/.test(m.standardId)) err(`${tag}: bad standardId ${m.standardId}`);
+  if (m.standardId === undefined) {
+    if (!NO_TA2_ALLOWED.has(m.id)) err(`${tag}: standardId missing (add to NO_TA2_ALLOWED only if TA2 has no row)`);
+  } else if (!/^TA2:\d+$/.test(m.standardId)) err(`${tag}: bad standardId ${m.standardId}`);
 
   for (const key of Object.keys(m.meshes)) if (!SIDES.includes(key as Side)) err(`${tag}: bad side key ${key}`);
   if (m.meshes.L && !m.meshes.R) err(`${tag}: has L but no R`);
   if (m.meshes.R && !m.meshes.L) err(`${tag}: has R but no L`);
   let count = 0;
   for (const side of SIDES) {
+    if (m.meshes[side]?.length === 0) err(`${tag}: empty mesh array for ${side}`);
     for (const node of m.meshes[side] ?? []) {
       count++;
       if (!glbMuscleNodes.has(node)) err(`${tag}: mesh '${node}' not in glb`);
@@ -82,9 +108,15 @@ for (const m of muscles) {
   }
   if (count === 0) err(`${tag}: no meshes`);
 
+  const partOwner = new Map<string, string>();
   for (const part of m.parts ?? []) {
+    if (!SIDES.some((s) => (part.meshes[s] ?? []).length > 0)) err(`${tag}: part '${part.nameEn}' has no meshes`);
     for (const side of SIDES) {
+      if (part.meshes[side]?.length === 0) err(`${tag}: part '${part.nameEn}' has empty mesh array for ${side}`);
       for (const node of part.meshes[side] ?? []) {
+        const prevPart = partOwner.get(node);
+        if (prevPart) err(`${tag}: mesh '${node}' is in parts '${prevPart}' and '${part.nameEn}'`);
+        partOwner.set(node, part.nameEn);
         if (!(m.meshes[side] ?? []).includes(node)) err(`${tag}: part '${part.nameEn}' mesh '${node}' (${side}) not in muscle meshes`);
       }
     }
@@ -92,6 +124,19 @@ for (const m of muscles) {
 }
 
 for (const node of glbMuscleNodes) if (!owner.has(node)) err(`glb node '${node}' belongs to no muscle`);
+
+// ---- the 24 connective source names: a connective entry's mesh, or a part of a muscle
+const baseOf = (node: string) => node.slice(2).replace(/\.[lr]$/, '');
+for (const name of CONNECTIVE_NAMES) {
+  const nodes = [...glbMuscleNodes].filter((n) => baseOf(n) === name);
+  if (nodes.length === 0) err(`connective '${name}': no glb nodes`);
+  for (const node of nodes) {
+    const m = muscles.find((x) => x.id === owner.get(node));
+    if (!m) continue;
+    const asPart = (m.parts ?? []).some((p) => SIDES.some((s) => (p.meshes[s] ?? []).includes(node)));
+    if (m.kind !== 'connective' && !asPart) err(`connective '${name}': ${node} is in muscle ${m.id} but not as a part`);
+  }
+}
 
 // ---- groups -----------------------------------------------------------------
 const seenGroups = new Set<string>();
@@ -110,6 +155,7 @@ for (const region of REGIONS) {
   layersByRegion.set(region, layers);
   if (layers.length === 0) continue;
   if (layers.some((l, i) => l !== i + 1)) err(`region ${region}: layers not consecutive from 1: ${layers.join(',')}`);
+  if (layers.length < MIN_LAYERS || layers.length > MAX_LAYERS) err(`region ${region}: ${layers.length} layers, want ${MIN_LAYERS}-${MAX_LAYERS}`);
 }
 
 // ---- climbing muscles have individual release -------------------------------
@@ -151,7 +197,7 @@ try {
 const connective = muscles.filter((m) => m.kind === 'connective').length;
 const nullZh = muscles.filter((m) => m.nameZh === null).length;
 console.log(`muscles: ${muscles.length} entries (${muscles.length - connective} muscle, ${connective} connective), ${groups.length} groups`);
-console.log(`glb m: nodes: ${glbMuscleNodes.size}, assigned: ${owner.size}`);
+console.log(`glb m: nodes: ${glbMuscleNodes.size}, assigned: ${owner.size}; node name vs extras.src mismatches: ${nameMismatches}`);
 console.log(`nameZh null: ${nullZh}`);
 for (const region of REGIONS) {
   const counts = (layersByRegion.get(region) ?? []).map((l) => `${l}:${muscles.filter((m) => m.region === region && m.layer === l).length}`);

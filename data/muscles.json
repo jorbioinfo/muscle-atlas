@@ -313,7 +313,7 @@
     "kind": "muscle",
     "group": "facial-expression",
     "region": "head-neck",
-    "layer": 2,
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Mentalis muscle.l"
@@ -744,7 +744,7 @@
     "kind": "muscle",
     "group": "sternocleidomastoid",
     "region": "head-neck",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Sternocleidomastoid muscle.l"
@@ -816,7 +816,7 @@
     "kind": "muscle",
     "group": "hyoid",
     "region": "head-neck",
-    "layer": 2,
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Sternohyoid muscle.l"
@@ -834,7 +834,7 @@
     "kind": "muscle",
     "group": "hyoid",
     "region": "head-neck",
-    "layer": 2,
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Omohyoid muscle.l"
@@ -930,7 +930,7 @@
     "kind": "muscle",
     "group": "hyoid",
     "region": "head-neck",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Sternothyroid muscle.l"
@@ -948,7 +948,7 @@
     "kind": "muscle",
     "group": "hyoid",
     "region": "head-neck",
-    "layer": 3,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Thyrohyoid muscle.l"
@@ -1038,7 +1038,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Superior pharyngeal constrictor.l"
@@ -1056,7 +1056,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Middle pharyngeal constrictor.l"
@@ -1074,7 +1074,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Inferior pharyngeal constrictor.l"
@@ -1092,7 +1092,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Stylopharyngeus muscle.l"
@@ -1110,7 +1110,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Palatopharyngeus muscle.l"
@@ -1128,7 +1128,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Straight part of cricothyroid muscle.l",
@@ -1174,7 +1174,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Posterior crico-arytenoid muscle.l"
@@ -1192,7 +1192,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Lateral crico-arytenoid muscle.l"
@@ -1210,7 +1210,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "M": [
         "m:Transverse arytenoid muscle"
@@ -1225,7 +1225,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Ary-epiglottic part of oblique arytenoid muscle.l"
@@ -1257,7 +1257,7 @@
     "kind": "muscle",
     "group": "throat",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:External part of thyro-arytenoid muscle.l",
@@ -1303,7 +1303,7 @@
     "kind": "muscle",
     "group": "deep-neck-flexors",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Longus colli muscle.l"
@@ -1321,7 +1321,7 @@
     "kind": "muscle",
     "group": "deep-neck-flexors",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Longus capitis muscle.l"
@@ -1339,7 +1339,7 @@
     "kind": "muscle",
     "group": "deep-neck-flexors",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Rectus anterior capitis muscle.l"
@@ -1357,7 +1357,7 @@
     "kind": "muscle",
     "group": "deep-neck-flexors",
     "region": "head-neck",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Rectus lateralis capitis muscle.l"
@@ -1507,7 +1507,7 @@
     "kind": "muscle",
     "group": "scapular-stabilisers",
     "region": "trunk",
-    "layer": 2,
+    "layer": 3,
     "meshes": {
       "L": [
         "m:Serratus anterior muscle.l"
@@ -1811,7 +1811,7 @@
     "kind": "muscle",
     "group": "respiratory",
     "region": "trunk",
-    "layer": 3,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:External intercostal muscles.l"
@@ -1829,7 +1829,7 @@
     "kind": "muscle",
     "group": "respiratory",
     "region": "trunk",
-    "layer": 4,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Internal intercostal muscles.l"
@@ -1847,7 +1847,7 @@
     "kind": "muscle",
     "group": "respiratory",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Innermost intercostal muscles.l"
@@ -1865,7 +1865,7 @@
     "kind": "muscle",
     "group": "respiratory",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Transversus thoracis muscle.l"
@@ -1883,7 +1883,7 @@
     "kind": "muscle",
     "group": "respiratory",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "M": [
         "m:Diaphragm"
@@ -2204,7 +2204,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Multifidus lumborum muscle.l"
@@ -2222,7 +2222,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Multifidus thoracis muscle.l"
@@ -2240,7 +2240,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Multifidus colli muscle.l"
@@ -2258,7 +2258,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Rotatores.l"
@@ -2276,7 +2276,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Interspinales lumborum muscles.l"
@@ -2294,7 +2294,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Interspinales thoracis muscles.l"
@@ -2312,7 +2312,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 7,
     "meshes": {
       "L": [
         "m:Interspinales colli muscles.l"
@@ -2366,7 +2366,7 @@
     "kind": "muscle",
     "group": "deep-back",
     "region": "trunk",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Dorsal parts of lateral intertransversarii lumborum muscles.l",
@@ -2612,7 +2612,7 @@
     "actions": "在手臂往側邊抬起的起始階段與三角肌一起出力，並把肱骨頭穩定在肩關節窩內。",
     "release": {
       "stretch": "手臂繞到背後，手背貼著下背，用另一手輕拉這隻手的手肘往身體中間；或把手臂橫過胸前，用另一手輕壓手肘。動作放輕，維持 20–30 秒。",
-      "pressure": "它在肩胛骨上方的凹槽裡、斜方肌的下面。用另一手的手指，或靠牆用按摩球，在肩胛骨上緣上方的凹窩輕到中度壓，每個痠點 30–60 秒。",
+      "pressure": "它在肩胛棘上方的凹槽（棘上窩）裡、斜方肌的下面。用另一手的手指，或靠牆用按摩球，在肩胛棘（肩胛骨背面可摸到的橫向骨稜）上方的凹窩（棘上窩）輕到中度壓，每個痠點 30–60 秒。",
       "caution": "肩膀前外側（肩峰下方，肌腱經過的地方）會痛時不要直接按壓；抬手時有卡住、明顯無力或晚上痛醒，應找專業人員評估。"
     }
   },
@@ -2773,7 +2773,7 @@
     "release": {
       "stretch": "手肘完全伸直，手掌朝下按在桌面或牆上，身體慢慢往後移，讓手肘伸到底，上臂前側靠近手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
       "pressure": "它在上臂下半段、肱二頭肌的下面，從肱二頭肌的外側邊緣最容易摸到。用拇指從上臂外側往深處慢慢壓，或把上臂外側放在按摩球上滾，每個痠點 30–60 秒。",
-      "caution": "上臂內側的凹溝有神經和動脈經過，不要在內側深壓；肘窩不要用力壓。出現麻、刺感就停止。"
+      "caution": "上臂內側的凹溝有神經和動脈經過，不要在內側深壓；上臂外側下段（肱肌與肱橈肌之間）有橈神經經過，不要用力深壓。肘窩不要用力壓。出現麻、刺感就停止。"
     }
   },
   {
@@ -3049,7 +3049,7 @@
     "release": {
       "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指和手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。",
       "pressure": "它位在前臂內側中段，淺層屈肌的下面。用拇指或按摩球在前臂內側中間一帶慢慢壓，找到痠點停 30–60 秒；或把前臂放在桌上，用球從手腕往手肘方向來回滾 1–2 分鐘。",
-      "caution": "手肘內側（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側骨頭突起處或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
     }
   },
   {
@@ -3073,7 +3073,7 @@
     "release": {
       "stretch": "手臂向前伸直、掌心朝上，用另一手把四根手指連同手腕一起往下（手背方向）慢慢扳，前臂內側有拉感即可；維持 20–30 秒，做 2–3 次。可再把手指逐一拉直，重點放在指尖也要伸直。",
       "pressure": "它在前臂內側較深的位置，貼著尺骨（小指側的骨頭）。用另一手拇指或按摩球，在前臂內側、靠小指那一側的上半段慢慢往深處壓，找到痠點停 30–60 秒；也可以把前臂放在桌上用球從手腕往手肘方向慢慢滾 1–2 分鐘。",
-      "caution": "手肘內側（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側骨頭突起處或手腕肌腱附著處本身會痛時，不要直接按壓痛點。"
+      "caution": "手肘前方凹窩（肘窩）與手腕掌側有神經、血管經過，不要深壓；手指或手掌出現麻、刺感就立刻停止。手肘內側的骨頭突起（肱骨內上髁）或手腕肌腱附著處本身會痛時，不要直接按壓痛點。前臂內側靠小指那一側（尺側屈腕肌下方）有尺神經經過，壓的時候小指或無名指發麻就換位置。"
     }
   },
   {
@@ -3129,7 +3129,7 @@
         "m:Brachioradialis muscle.r"
       ]
     },
-    "actions": "彎曲手肘，在掌心朝下或拇指朝上時特別有力；也協助前臂從掌心朝上或朝下轉回中間位置。攀岩時掌心朝下拉點、側拉都會用到。",
+    "actions": "彎曲手肘，在拇指朝上（半旋前）時最有力；也協助前臂從掌心朝上或朝下轉回中間位置。攀岩時掌心朝下拉點、側拉都會用到。",
     "release": {
       "stretch": "手臂向前伸直、掌心朝下，手腕往下彎並輕輕握拳，再讓前臂往內轉（拇指朝下），前臂外側靠手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
       "pressure": "前臂外側、手肘下方那塊最隆起的肌肉就是它。用拇指、按摩球或滾筒，沿前臂外側從手肘往手腕方向慢慢壓或滾，每個痠點 30–60 秒。",
@@ -3478,7 +3478,7 @@
     "kind": "muscle",
     "group": "hand-intrinsics",
     "region": "upper-limb",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Palmar interossei muscles.l"
@@ -3803,8 +3803,8 @@
     "standardId": "TA2:2595",
     "kind": "muscle",
     "group": "hip-flexors",
-    "region": "lower-limb",
-    "layer": 2,
+    "region": "trunk",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Psoas major.l"
@@ -3821,8 +3821,8 @@
     "standardId": "TA2:2594",
     "kind": "muscle",
     "group": "hip-flexors",
-    "region": "lower-limb",
-    "layer": 2,
+    "region": "trunk",
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Iliacus muscle.l"
@@ -4372,7 +4372,7 @@
     "parts": [
       {
         "nameEn": "Extensor digitorum longus",
-        "nameZh": "伸趾長肌肌腹",
+        "nameZh": "伸趾長肌",
         "meshes": {
           "L": [
             "m:Extensor digitorum longus.l"
@@ -4476,7 +4476,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Abductor hallucis.l"
@@ -4494,7 +4494,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Flexor digitorum brevis.l"
@@ -4512,7 +4512,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 1,
+    "layer": 2,
     "meshes": {
       "L": [
         "m:Abductor digiti minimi of foot.l"
@@ -4530,7 +4530,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 2,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Quadratus plantae muscle.l"
@@ -4548,7 +4548,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 2,
+    "layer": 4,
     "meshes": {
       "L": [
         "m:Lumbrical muscles of foot.l"
@@ -4566,7 +4566,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 3,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Flexor digiti minimi of foot.l"
@@ -4584,7 +4584,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 3,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:(Opponens digiti minimi muscle of foot).l"
@@ -4602,7 +4602,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 5,
+    "layer": 6,
     "meshes": {
       "L": [
         "m:Plantar interossei muscles.l"
@@ -4674,7 +4674,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 3,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Medial head of flexor hallucis brevis.l",
@@ -4720,7 +4720,7 @@
     "kind": "muscle",
     "group": "foot-intrinsics",
     "region": "lower-limb",
-    "layer": 4,
+    "layer": 5,
     "meshes": {
       "L": [
         "m:Oblique head of adductor hallucis.l",

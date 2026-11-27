@@ -28,6 +28,7 @@ export function buildCatalog(muscles: Muscle[], groups: Group[]): Catalog {
           if (!hit || hit.muscle !== m || hit.side !== side) {
             throw new Error(`part mesh ${node} (${side}) of ${m.id} is not in its meshes`);
           }
+          if (hit.part) throw new Error(`mesh ${node} of ${m.id} is listed in two parts`);
           hit.part = { nameEn: part.nameEn, nameZh: part.nameZh };
         }
       }

@@ -85,6 +85,20 @@ describe('buildCatalog', () => {
       const bad: Muscle = { ...muscles[1]!, parts: [{ nameEn: 'X', nameZh: null, meshes: { L: ['m:Other.l'] } }] };
       expect(() => buildCatalog([bad], groups)).toThrow(/m:Other\.l/);
     });
+    it('rejects a mesh listed in two parts', () => {
+      const twoParts: Muscle = {
+        ...muscles[1]!,
+        parts: [
+          { nameEn: 'P1', nameZh: null, meshes: { L: ['m:Head one of B.l'] } },
+          { nameEn: 'P2', nameZh: null, meshes: { L: ['m:Head one of B.l'] } },
+        ],
+      };
+      expect(() => buildCatalog([twoParts], groups)).toThrow(/m:Head one of B\.l/);
+    });
+    it('rejects duplicate ids', () => {
+      const again: Muscle = { ...muscles[2]!, meshes: { L: ['m:Other.l'], R: ['m:Other.r'] } };
+      expect(() => buildCatalog([muscles[2]!, again], groups)).toThrow(/duplicate muscle id c/);
+    });
     it('rejects a mesh claimed by two muscles', () => {
       const dup: Muscle = { ...muscles[2]!, id: 'c2', meshes: { L: ['m:C.l'] } };
       expect(() => buildCatalog([muscles[2]!, dup], groups)).toThrow(/m:C\.l/);
