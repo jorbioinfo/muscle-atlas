@@ -61,6 +61,19 @@ describe('resolveHighlight', () => {
     expect(r.unknown.sort()).toEqual(['a:M', 'mid:L']);
     expect(r.intensities.size).toBe(0);
   });
+  it('resolves group, unsided and sided keys hitting one muscle at once', () => {
+    const r = run({ 'group:g1': 0.1, a: 0.5, 'a:L': 0.9 });
+    expect(r.intensities.get('a:L')).toBe(0.9);
+    expect(r.intensities.get('a:R')).toBe(0.5);
+    expect(r.intensities.get('b:L')).toBe(0.1);
+    expect(r.intensities.get('b:R')).toBe(0.1);
+  });
+  it('puts __proto__ and constructor keys in unknown', () => {
+    const targets = Object.fromEntries([['__proto__', 0.5], ['constructor', 0.5], ['group:constructor', 0.5]]);
+    const r = run(targets);
+    expect(r.unknown.sort()).toEqual(['__proto__', 'constructor', 'group:constructor']);
+    expect(r.intensities.size).toBe(0);
+  });
   it('clamps intensity to 0..1', () => {
     const r = run({ a: 1.7, 'b:L': -0.2 });
     expect(r.intensities.get('a:L')).toBe(1);
@@ -88,13 +101,13 @@ describe('parseHighlightFile', () => {
     expect(() => parseHighlightFile('{"version":2,"targets":{}}')).toThrow('version');
   });
   it('rejects non-numeric values and names the key', () => {
-    expect(() => parseHighlightFile('{"version":1,"targets":{"a":"high"}}')).toThrow('a');
-    expect(() => parseHighlightFile('{"version":1,"targets":{"zz":null}}')).toThrow('zz');
+    expect(() => parseHighlightFile('{"version":1,"targets":{"a":"high"}}')).toThrow('「a」');
+    expect(() => parseHighlightFile('{"version":1,"targets":{"zz":null}}')).toThrow('「zz」');
   });
   it('rejects NaN / Infinity values', () => {
     const f = { version: 1, targets: { a: NaN } } as HighlightFile;
-    expect(() => parseHighlightFile(JSON.stringify(f))).toThrow('a'); // NaN serialises to null
-    expect(() => parseHighlightFile('{"version":1,"targets":{"inf":1e999}}')).toThrow('inf');
+    expect(() => parseHighlightFile(JSON.stringify(f))).toThrow('「a」'); // NaN serialises to null
+    expect(() => parseHighlightFile('{"version":1,"targets":{"inf":1e999}}')).toThrow('「inf」');
   });
 });
 

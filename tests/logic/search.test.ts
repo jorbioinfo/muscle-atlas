@@ -53,6 +53,13 @@ describe('searchMuscles', () => {
   it('lists each muscle at most once', () => {
     expect(ids('biceps')).toEqual(['biceps']);
   });
+  it('treats a negative limit as 0', () => {
+    expect(ids('flexor', -1)).toEqual([]);
+  });
+  it('ranks an id prefix as starts-with', () => {
+    const c = buildCatalog([mk('x1', 'Has qq inside', null), mk('qq-id', 'Other', null)], groups);
+    expect(searchMuscles('qq', c).map((m) => m.id)).toEqual(['qq-id', 'x1']);
+  });
   it('respects limit (default 8)', () => {
     expect(ids('flexor', 2)).toHaveLength(2);
     const many = buildCatalog(Array.from({ length: 12 }, (_, i) => mk(`m${i}`, `Same ${i}`, null)), groups);

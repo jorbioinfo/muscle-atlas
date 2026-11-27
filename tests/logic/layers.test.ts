@@ -25,6 +25,15 @@ describe('layerOpacity', () => {
   });
 });
 
+describe('layerOpacity non-finite', () => {
+  it('treats NaN/Infinity as 0', () => {
+    expect(layerOpacity(NaN, 0)).toBe(1);
+    expect(layerOpacity(0, NaN)).toBe(1);
+    expect(layerOpacity(NaN, NaN)).toBe(1);
+    expect(layerOpacity(0, Infinity)).toBe(1);
+  });
+});
+
 describe('isPickable', () => {
   it('requires opacity above 0.5', () => {
     expect(isPickable(0.5)).toBe(false);
