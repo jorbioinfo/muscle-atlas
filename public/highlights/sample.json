@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "title": "抱石後（範例）",
+  "targets": {
+    "group:forearm-flexors": 0.9,
+    "latissimus-dorsi": 0.7,
+    "brachialis": 0.6,
+    "infraspinatus:L": 0.4
+  }
+}
