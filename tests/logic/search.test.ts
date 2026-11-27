@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '../../src/data/catalog.ts';
 import type { Group, Muscle } from '../../src/data/types.ts';
+import { loadCatalog } from '../../src/data/load.ts';
 import { searchMuscles } from '../../src/logic/search.ts';
 
 const groups: Group[] = [{ id: 'g', nameZh: '群', actions: '', release: null }];
@@ -16,9 +17,49 @@ const muscles: Muscle[] = [
   mk('biceps', 'Biceps', '二頭肌', {
     parts: [{ nameEn: 'Long head', nameZh: '長頭', meshes: { L: ['biceps.l'], R: ['biceps.r'] } }],
   }),
+  mk('lat', 'Latissimus dorsi', '背闊肌', { aliases: ['闊背肌'] }),
+  mk('sheet', 'Plantar aponeurosis', '足底腱膜', { aliases: ['足底筋膜'] }),
+  mk('it-tract', 'Iliotibial tract', '髂脛束', { aliases: ['IT band'] }),
+  mk('leg', 'Leg thing', '股甲肌'),
+  mk('arm', 'Arm thing', '肱甲肌', { aliases: ['甲肌'] }),
 ];
 const cat = buildCatalog(muscles, groups);
 const ids = (q: string, limit?: number) => searchMuscles(q, cat, limit).map((m) => m.id);
+
+describe('searchMuscles: aliases (search only)', () => {
+  it('finds a muscle by a colloquial alias', () => {
+    expect(ids('闊背')).toEqual(['lat']);
+    expect(ids('足底筋膜')).toEqual(['sheet']);
+    expect(ids('it band')).toEqual(['it-tract']); // case-insensitive like names
+  });
+  it('ranks an alias prefix with the name prefixes, before mere substrings', () => {
+    // '甲肌' is a prefix of arm's alias and only inside the leg muscle's name
+    expect(ids('甲肌')).toEqual(['arm', 'leg']);
+  });
+  it('an alias is never what a search result shows', async () => {
+    const { searchRows } = await import('../../src/ui/search-view.ts');
+    const [row] = searchRows('闊背肌', cat);
+    expect(row).toMatchObject({ id: 'lat', primary: '背闊肌', secondary: 'Latissimus dorsi' });
+  });
+});
+
+describe('searchMuscles: the real catalog\'s colloquial terms', () => {
+  const real = loadCatalog();
+  const first = (q: string) => searchMuscles(q, real)[0]?.id;
+  it.each([
+    ['足底筋膜', 'plantar-aponeurosis'],
+    ['足底腱膜', 'plantar-aponeurosis'],
+    ['闊背肌', 'latissimus-dorsi'],
+    ['阿基里斯腱', 'calcaneal-tendon'],
+    ['IT band', 'iliotibial-tract'],
+    ['髂脛束', 'iliotibial-tract'],
+    ['二頭肌', 'biceps-brachii'],
+    ['三頭肌', 'triceps-brachii'],
+  ])('%s finds %s first', (q, id) => expect(first(q)).toBe(id));
+  it('二頭肌 still lists the thigh muscle too', () => {
+    expect(searchMuscles('二頭肌', real).map((m) => m.id)).toContain('biceps-femoris');
+  });
+});
 
 describe('searchMuscles', () => {
   it('finds by Chinese name', () => {

@@ -22,6 +22,8 @@ export interface Muscle {
   id: string; // e.g. 'flexor-digitorum-profundus' (no side)
   nameEn: string; // TA2 English name, verbatim
   nameZh: string | null; // null when no reliable Taiwan term
+  /** Search-only colloquial Taiwan terms (足底筋膜, 闊背肌…); never shown as a label. */
+  aliases?: string[];
   standardId?: string; // 'TA2:<TA2ID>'
   kind: 'muscle' | 'connective';
   group: string; // Group.id, exactly one

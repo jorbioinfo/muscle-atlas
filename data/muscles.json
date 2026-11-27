@@ -986,7 +986,7 @@
   {
     "id": "mylohyoid",
     "nameEn": "Mylohyoid muscle",
-    "nameZh": null,
+    "nameZh": "下頜舌骨肌",
     "standardId": "TA2:2165",
     "kind": "muscle",
     "group": "hyoid",
@@ -1511,7 +1511,7 @@
     "actions": "和大菱形肌一起把肩胛骨往脊椎方向拉並固定肩胛骨；位置較高，在肩胛骨內側邊緣的上端。",
     "release": {
       "stretch": "雙手在胸前交握往前推，背部拱起，讓兩邊肩胛骨往外分開；可以稍微低頭，拉到上背較高的位置。維持 20–30 秒，做 2–3 次。",
-      "pressure": "靠牆或躺在地上，把按摩球放在肩胛骨內上角與脊椎之間（大約頸部和背部交界下方），小範圍移動，每點 30–90 秒。",
+      "pressure": "靠牆或躺在地上，把按摩球放在脊椎與肩胛骨內側邊緣之間，高度對準肩胛棘（肩胛骨背面上方那條橫向的骨脊）靠脊椎的那一端，小範圍移動找痠點，每點 30–90 秒。",
       "caution": "球放在脊椎旁邊的肌肉上，不要直接壓在脊椎骨上；出現麻、刺感就立刻停止。"
     }
   },
@@ -1561,6 +1561,9 @@
     "id": "latissimus-dorsi",
     "nameEn": "Latissimus dorsi muscle",
     "nameZh": "背闊肌",
+    "aliases": [
+      "闊背肌"
+    ],
     "standardId": "TA2:2231",
     "kind": "muscle",
     "group": "lats-teres-major",
@@ -2750,6 +2753,9 @@
     "id": "biceps-brachii",
     "nameEn": "Biceps brachii muscle",
     "nameZh": "肱二頭肌",
+    "aliases": [
+      "二頭肌"
+    ],
     "standardId": "TA2:2464",
     "kind": "muscle",
     "group": "arm-flexors",
@@ -2838,6 +2844,9 @@
     "id": "triceps-brachii",
     "nameEn": "Triceps brachii muscle",
     "nameZh": "肱三頭肌",
+    "aliases": [
+      "三頭肌"
+    ],
     "standardId": "TA2:2471",
     "kind": "muscle",
     "group": "triceps",
@@ -3173,7 +3182,7 @@
     },
     "actions": "彎曲手肘，在拇指朝上（半旋前）時最有力；也協助前臂從掌心朝上或朝下轉回中間位置。攀岩時掌心朝下拉點、側拉都會用到。",
     "release": {
-      "stretch": "手臂向前伸直、掌心朝下，手腕往下彎並輕輕握拳，再讓前臂往內轉（拇指朝下），前臂外側靠手肘處有拉感即可；維持 20–30 秒，做 2–3 次。",
+      "stretch": "手臂向前伸直、手肘打直，前臂往內轉到底（拇指轉向下、掌心朝外），再把手腕往下彎並稍微往小指那一側偏，可用另一手輕輕加壓。拉感在前臂靠拇指那一側、從手肘外側往下的那條肌肉上；維持 20–30 秒，做 2–3 次。",
       "pressure": "前臂外側、手肘下方那塊最隆起的肌肉就是它。用拇指、按摩球或滾筒，以中等力道從手肘外側骨頭突起下方約兩指寬處開始，沿前臂外側往下壓或滾，到前臂中段（肌肉變成肌腱的地方）就停，每個痠點 30–60 秒。",
       "caution": "手肘外側骨頭突起處（肌腱附著的地方）會痛時，不要直接壓在痛點上；手肘外側下方和前臂下段靠拇指那一側都有橈神經的分支經過，不要深壓；出現麻或刺痛就立刻停止。"
     }
@@ -3410,7 +3419,7 @@
   {
     "id": "opponens-pollicis",
     "nameEn": "Opponens pollicis muscle",
-    "nameZh": null,
+    "nameZh": "拇指對掌肌",
     "standardId": "TA2:2525",
     "kind": "muscle",
     "group": "hand-intrinsics",
@@ -3464,7 +3473,7 @@
   {
     "id": "opponens-digiti-minimi-muscle-of-hand",
     "nameEn": "Opponens digiti minimi muscle of hand",
-    "nameZh": null,
+    "nameZh": "小指對掌肌",
     "standardId": "TA2:2531",
     "kind": "muscle",
     "group": "hand-intrinsics",
@@ -3629,7 +3638,7 @@
   {
     "id": "flexor-retinaculum-of-wrist",
     "nameEn": "Flexor retinaculum of wrist",
-    "nameZh": "屈肌支持帶",
+    "nameZh": "屈肌支持帶（腕）",
     "standardId": "TA2:2550",
     "kind": "connective",
     "group": "retinacula-ligaments",
@@ -3905,6 +3914,9 @@
     "id": "iliotibial-tract",
     "nameEn": "Iliotibial tract",
     "nameZh": "髂脛束",
+    "aliases": [
+      "IT band"
+    ],
     "standardId": "TA2:2690",
     "kind": "connective",
     "group": "tfl-it-band",
@@ -4292,6 +4304,9 @@
     "id": "calcaneal-tendon",
     "nameEn": "Calcaneal tendon",
     "nameZh": "跟腱",
+    "aliases": [
+      "阿基里斯腱"
+    ],
     "standardId": "TA2:2662",
     "kind": "connective",
     "group": "calf",
@@ -4824,7 +4839,10 @@
   {
     "id": "plantar-aponeurosis",
     "nameEn": "Plantar aponeurosis",
-    "nameZh": null,
+    "nameZh": "足底腱膜",
+    "aliases": [
+      "足底筋膜"
+    ],
     "standardId": "TA2:2718",
     "kind": "connective",
     "group": "foot-intrinsics",
@@ -4843,7 +4861,7 @@
   {
     "id": "flexor-retinaculum-of-ankle",
     "nameEn": "Flexor retinaculum of ankle",
-    "nameZh": "屈肌支持帶",
+    "nameZh": "屈肌支持帶（踝）",
     "standardId": "TA2:2714",
     "kind": "connective",
     "group": "retinacula-ligaments",

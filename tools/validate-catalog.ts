@@ -163,6 +163,51 @@ for (const region of REGIONS) {
   if (layers.length < MIN_LAYERS || layers.length > MAX_LAYERS) err(`region ${region}: ${layers.length} layers, want ${MIN_LAYERS}-${MAX_LAYERS}`);
 }
 
+// ---- individual release: both halves present (a card must never show an empty 伸展 / 按壓) ----
+for (const m of muscles) {
+  if (m.release === undefined) continue;
+  if (typeof m.release?.stretch !== 'string' || !m.release.stretch.trim()) err(`${m.id}: release.stretch is empty`);
+  if (typeof m.release?.pressure !== 'string' || !m.release.pressure.trim()) err(`${m.id}: release.pressure is empty`);
+  if (m.release.caution !== undefined && (typeof m.release.caution !== 'string' || !m.release.caution.trim())) {
+    err(`${m.id}: release.caution must be omitted or non-empty`);
+  }
+}
+
+// ---- names within a group must differ (search rows and the highlight list tell entries apart by group) ----
+const nameInGroup = new Map<string, string>();
+for (const m of muscles) {
+  if (!m.nameZh) continue;
+  const key = `${m.group}\u0000${m.nameZh}`;
+  if (nameInGroup.has(key)) err(`${m.id}: nameZh '${m.nameZh}' is also ${nameInGroup.get(key)} in group ${m.group}`);
+  nameInGroup.set(key, m.id);
+}
+
+// ---- aliases: search-only colloquial terms, never shown ---------------------------------------
+const labelOwner = new Map<string, string>(); // every name already on screen somewhere → entry id
+for (const m of muscles) {
+  for (const n of [m.nameZh, m.nameEn, ...(m.parts ?? []).flatMap((p) => [p.nameZh, p.nameEn])]) {
+    if (n) labelOwner.set(n.toLowerCase(), m.id);
+  }
+}
+const aliasOwner = new Map<string, string>();
+for (const m of muscles) {
+  if (m.aliases === undefined) continue;
+  if (!Array.isArray(m.aliases) || !m.aliases.length) {
+    err(`${m.id}: aliases must be a non-empty array when present`);
+    continue;
+  }
+  for (const a of m.aliases) {
+    if (typeof a !== 'string' || !a.trim() || a !== a.trim()) {
+      err(`${m.id}: alias ${JSON.stringify(a)} must be a non-empty trimmed string`);
+      continue;
+    }
+    const key = a.toLowerCase();
+    if (labelOwner.has(key)) err(`${m.id}: alias '${a}' duplicates the name of ${labelOwner.get(key)}`);
+    if (aliasOwner.has(key)) err(`${m.id}: alias '${a}' is already an alias of ${aliasOwner.get(key)}`);
+    aliasOwner.set(key, m.id);
+  }
+}
+
 // ---- floor: a bone-adjacent muscle that never fades (measured by tools/audit-cover.mjs) ---
 for (const m of muscles) {
   if (!('floor' in m)) continue;
