@@ -1,12 +1,23 @@
 import * as THREE from 'three';
 import { loadCatalog } from './data/load.ts';
 import type { Side } from './data/types.ts';
+import { resolveHighlight, type HighlightFile } from './logic/highlight.ts';
 import { applyState } from './scene/apply.ts';
 import { loadBody, type BodyModel } from './scene/model.ts';
 import { createPicker, type Picker } from './scene/picking.ts';
 import { createViewer, type Viewer } from './scene/viewer.ts';
-import { getState, setState, subscribe } from './state.ts';
+import { getState, setState, subscribe, type VisualState } from './state.ts';
 import { createCard, type Card } from './ui/card.ts';
+import { createHeatList } from './ui/heat-list.ts';
+import {
+  heatRows,
+  isValidHighlightName,
+  readHighlightResponse,
+  unknownNote,
+  validateHighlight,
+  type HeatRow,
+} from './ui/heat-view.ts';
+import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
 import { createSlider, type Slider } from './ui/slider.ts';
 import { createTooltip, tooltipLabel } from './ui/tooltip.ts';
@@ -19,8 +30,10 @@ const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
 const peelEl = document.querySelector<HTMLDivElement>('#peel')!;
 const searchEl = document.querySelector<HTMLDivElement>('#search')!;
 const cardEl = document.querySelector<HTMLElement>('#card')!;
+const heatEl = document.querySelector<HTMLElement>('#heat')!;
+const noticeEl = document.querySelector<HTMLElement>('#notice')!;
 const creditEl = document.querySelector<HTMLElement>('#credit')!;
-const uiEls = [peelEl, searchEl, cardEl, creditEl];
+const uiEls = [peelEl, searchEl, cardEl, heatEl, noticeEl, creditEl];
 
 let viewer: Viewer | null = null;
 let model: BodyModel | null = null;
@@ -111,6 +124,8 @@ async function start() {
     v.frame(new THREE.Box3().setFromObject(m.root));
 
     // --- slider: user drags set it directly; a search pick glides it ------------------------
+    /** Slider position before a highlight-list pick revealed a muscle; restored on going back. */
+    let revealed: { from: number } | null = null;
     let glide = 0;
     const stopGlide = () => {
       if (glide) cancelAnimationFrame(glide);
@@ -121,6 +136,7 @@ async function start() {
       peelEl,
       (value) => {
         stopGlide();
+        revealed = null; // the user took the slider: never move it back on their behalf
         setState({ slider: value });
       },
       getState().slider,
@@ -151,6 +167,8 @@ async function start() {
       if (!getState().selected.length) return; // nothing to release: never move the camera
       setState({ selected: [], solo: false });
       v.clearFocus();
+      if (revealed && getState().heat) glideSlider(revealed.from);
+      revealed = null;
     }
     function selectKeys(keys: string[]) {
       if (!keys.length) return;
@@ -161,8 +179,18 @@ async function start() {
     function selectMuscle(muscleId: string) {
       const muscle = catalog.byId(muscleId);
       if (!muscle) return;
+      revealed = null;
       glideSlider(catalog.depthOf(muscle));
       selectKeys(keysOf(muscleId));
+    }
+    /** From the highlight list: the row's side(s), revealed like a search pick, undone on 「‹ 清單」. */
+    function selectRow(row: HeatRow) {
+      const muscle = catalog.byId(row.muscleId);
+      if (!muscle) return;
+      const from = revealed?.from ?? getState().slider;
+      glideSlider(catalog.depthOf(muscle));
+      revealed = { from };
+      selectKeys(row.keys);
     }
 
     const tooltip = createTooltip();
@@ -189,6 +217,81 @@ async function start() {
       close: deselect,
     });
     cleanups.push(createSearch(searchEl, catalog, selectMuscle));
+    const notice = createNotice(noticeEl);
+    cleanups.push(() => notice.dispose());
+
+    // --- highlight ("heat map") --------------------------------------------------------------
+    function dropUrlParam() {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has('highlight')) return;
+      url.searchParams.delete('highlight');
+      window.history.replaceState(window.history.state, '', url);
+    }
+    function setHighlight(file: HighlightFile | null) {
+      if (!file) {
+        deselect();
+        revealed = null;
+        if (getState().heat) setState({ heat: null });
+        heatList.set(null);
+        dropUrlParam();
+        return;
+      }
+      const resolved = resolveHighlight(file, catalog);
+      const note = unknownNote(resolved);
+      if (!resolved.intensities.size) {
+        notice.show(note ?? '亮起檔案中沒有可標示的肌肉'); // nothing to light: leave the model as it is
+        return;
+      }
+      deselect();
+      revealed = null;
+      heatList.set({ title: file.title ?? '亮起的肌肉', rows: heatRows(resolved, catalog), note });
+      setState({ heat: resolved.intensities });
+    }
+    const heatList = createHeatList(heatEl, { pick: selectRow, clear: () => setHighlight(null) });
+
+    async function loadHighlightParam() {
+      const name = new URLSearchParams(window.location.search).get('highlight');
+      if (name === null) return;
+      if (!isValidHighlightName(name)) {
+        notice.show('亮起檔名只能包含英文字母、數字、連字號（-）與底線（_）');
+        return;
+      }
+      let res: Response;
+      try {
+        res = await fetch(`${import.meta.env.BASE_URL}highlights/${name}.json`, { cache: 'no-store' });
+      } catch {
+        if (!disposed) notice.show(`無法讀取亮起檔案：${name}.json`);
+        return;
+      }
+      const text = await res.text().catch(() => '');
+      if (disposed) return;
+      try {
+        const file = readHighlightResponse(
+          { ok: res.ok, status: res.status, contentType: res.headers.get('content-type') ?? '', text },
+          name,
+        );
+        setHighlight(file);
+      } catch (err) {
+        notice.show(err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    /** The single entry point for future analysis results: a highlight file object, or null to clear. */
+    const api = {
+      highlight(file: HighlightFile | null): void {
+        if (file === null) {
+          setHighlight(null);
+          return;
+        }
+        try {
+          setHighlight(validateHighlight(file));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          notice.show(msg);
+          console.warn('[atlas] highlight rejected:', msg);
+        }
+      },
+    };
 
     // Compile every program variant up front (opaque, blended fade, depth pre-pass, id pass) so
     // neither the first frame, the first slider move nor the first hover hitches.
@@ -198,17 +301,27 @@ async function start() {
     picker.warmUp();
 
     let shownSolo: boolean | null = null;
+    let shownList: boolean | null = null;
+    const syncPanels = (s: VisualState) => {
+      card.show(s.selected); // no-op unless the selection changed
+      if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
+      const list = !!s.heat && !s.selected.length;
+      if (list !== shownList) heatList.setOpen((shownList = list));
+      card.setReturn(!!s.heat);
+    };
     cleanups.push(
       subscribe((s) => {
         applyState(m, catalog, s);
         v.requestRender();
-        card.show(s.selected); // no-op unless the selection changed
-        if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
+        syncPanels(s);
       }),
     );
     applyState(m, catalog, getState());
-    card.show(getState().selected);
-    card.setSolo((shownSolo = getState().solo));
+    syncPanels(getState());
+
+    Object.assign(window, { muscleAtlas: api });
+    cleanups.push(() => Reflect.deleteProperty(window, 'muscleAtlas'));
+    void loadHighlightParam();
 
     uiEls.forEach((e) => (e.hidden = false));
     hideOverlay();
@@ -233,12 +346,15 @@ async function start() {
 function teardown() {
   disposed = true;
   cleanups.splice(0).forEach((fn) => fn());
+  // The store outlives a hot reload; drop what only the torn-down UI could show or undo.
+  setState({ hovered: null, selected: [], solo: false, heat: null });
   picker?.dispose();
   model?.dispose();
   viewer?.dispose();
   for (const e of uiEls) {
     e.hidden = true;
     if (e !== creditEl) e.replaceChildren();
+    e.classList.remove('is-open');
   }
   // The old context was force-lost; the next module instance needs a fresh canvas.
   const fresh = canvas.cloneNode(false) as HTMLCanvasElement;

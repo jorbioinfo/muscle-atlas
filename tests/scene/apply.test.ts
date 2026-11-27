@@ -103,3 +103,90 @@ describe('applyState on a model', () => {
     expect(entry('outer:L').belly.emissive.getHex()).toBe(0);
   });
 });
+
+import { HEAT_GHOST_OPACITY, heatColor, heatLook } from '../../src/scene/apply.ts';
+import * as THREE from 'three';
+
+describe('heatColor', () => {
+  const hsl = (t: number) => {
+    const o = { h: 0, s: 0, l: 0 };
+    heatColor(t, new THREE.Color()).getHSL(o, THREE.SRGBColorSpace); // as displayed
+    return o;
+  };
+  it('runs from warm yellow to red', () => {
+    expect(hsl(0).h * 360).toBeGreaterThan(38);
+    expect(hsl(0).h * 360).toBeLessThan(55);
+    expect(hsl(1).h * 360).toBeLessThan(10);
+    expect(hsl(0.5).h * 360).toBeGreaterThan(18); // orange in the middle
+    expect(hsl(0.5).h * 360).toBeLessThan(35);
+  });
+  it('is monotonic: hue never rises as intensity grows', () => {
+    let prev = Infinity;
+    for (let i = 0; i <= 100; i++) {
+      const h = hsl(i / 100).h;
+      expect(h).toBeLessThanOrEqual(prev + 1e-9);
+      prev = h;
+    }
+  });
+  it('stays saturated and clamps out-of-range input', () => {
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) expect(hsl(t).s).toBeGreaterThan(0.6);
+    expect(heatColor(-1, new THREE.Color()).getHex()).toBe(heatColor(0, new THREE.Color()).getHex());
+    expect(heatColor(2, new THREE.Color()).getHex()).toBe(heatColor(1, new THREE.Color()).getHex());
+  });
+});
+
+describe('heat in visualFor / heatLook', () => {
+  const heat = new Map([['lit:L', 0.8]]);
+  it('ghosts un-highlighted entries: faint and never pickable', () => {
+    const v = visualFor('other:L', 0, st({ heat }));
+    expect(v.opacity).toBe(HEAT_GHOST_OPACITY);
+    expect(v.visible).toBe(true);
+    expect(v.pickable).toBe(false);
+    expect(heatLook('other:L', st({ heat }))).toEqual({ heat: null, ghost: true });
+  });
+  it('highlighted entries keep the normal layer rule, so the slider still peels them', () => {
+    expect(visualFor('lit:L', 0, st({ heat }))).toMatchObject({ opacity: 1, pickable: true });
+    expect(visualFor('lit:L', 0, st({ heat, slider: 0.5 }))).toMatchObject({ visible: false, pickable: false });
+    expect(heatLook('lit:L', st({ heat }))).toEqual({ heat: 0.8, ghost: false });
+  });
+  it('a ghost peeled by the slider disappears entirely', () => {
+    expect(visualFor('other:L', 0, st({ heat, slider: 0.5 })).visible).toBe(false);
+  });
+  it('a selected un-highlighted entry (picked from search) is shown normally', () => {
+    const s = st({ heat, selected: ['other:L'] });
+    expect(visualFor('other:L', 0, s)).toMatchObject({ opacity: 1, pickable: true });
+    expect(heatLook('other:L', s)).toEqual({ heat: null, ghost: false });
+  });
+  it('no heat: nothing is ghosted', () => {
+    expect(heatLook('other:L', base)).toEqual({ heat: null, ghost: false });
+  });
+  it('applyState colours highlighted belly and tendon, ghosts the rest', () => {
+    const catalog = fixtureCatalog();
+    const model = buildModel(fixtureScene(), catalog);
+    const e = (k: string) => model.entries.find((x) => x.key === k)!;
+    applyState(model, catalog, st({ heat: new Map([['inner:L', 1]]) }));
+    const red = heatColor(1, new THREE.Color());
+    expect(e('inner:L').belly.color.getHex()).toBe(red.getHex());
+    expect(e('inner:L').belly.transparent).toBe(false);
+    const hTendon = { h: 0, s: 0, l: 0 };
+    e('outer:L').tendon.color.getHSL(hTendon); // ghost: low saturation, semi-transparent
+    expect(e('outer:L').belly.opacity).toBe(HEAT_GHOST_OPACITY);
+    expect(e('outer:L').belly.transparent).toBe(true);
+    const hGhost = { h: 0, s: 0, l: 0 };
+    e('outer:L').belly.color.getHSL(hGhost);
+    expect(hGhost.s).toBeLessThan(0.15);
+    applyState(model, catalog, base);
+    expect(e('inner:L').belly.color.getHex()).toBe(0xa8443a);
+    expect(e('outer:L').belly.opacity).toBe(1);
+  });
+  it('tints highlighted tendons with the heat colour too', () => {
+    const catalog = fixtureCatalog();
+    const model = buildModel(fixtureScene(), catalog);
+    const outer = model.entries.find((x) => x.key === 'outer:L')!;
+    applyState(model, catalog, st({ heat: new Map([['outer:L', 1]]) }));
+    const o = { h: 0, s: 0, l: 0 };
+    outer.tendon.color.getHSL(o);
+    expect(o.h * 360).toBeLessThan(20);
+    expect(o.s).toBeGreaterThan(0.4);
+  });
+});

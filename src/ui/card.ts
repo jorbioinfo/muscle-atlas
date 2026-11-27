@@ -5,6 +5,8 @@ export interface Card {
   /** One state key, the selection's keys (all of one muscle), or null to close. */
   show(key: string | readonly string[] | null): void;
   setSolo(on: boolean): void;
+  /** While a highlight list exists, closing the card means going back to it. */
+  setReturn(on: boolean): void;
 }
 
 const CLOSE_ICON =
@@ -34,12 +36,29 @@ export function createCard(
   let shown = '';
   let solo = false;
   let soloBtn: HTMLButtonElement | null = null;
+  let returnMode = false;
+  let current: { m: Muscle; sides: Side[] } | null = null;
+
+  function makeClose() {
+    const b = el('button', returnMode ? 'back-btn' : 'icon-btn');
+    b.type = 'button';
+    if (returnMode) {
+      b.textContent = '‹ 清單';
+      b.setAttribute('aria-label', '返回清單');
+    } else {
+      b.innerHTML = CLOSE_ICON;
+      b.setAttribute('aria-label', '關閉');
+    }
+    b.addEventListener('click', () => on.close());
+    return b;
+  }
 
   const syncSolo = () => {
     soloBtn?.setAttribute('aria-pressed', String(solo));
   };
 
   function render(m: Muscle, sides: Side[]) {
+    current = { m, sides };
     const v = cardView(m, sides, catalog);
 
     const head = el('header', 'card-head');
@@ -52,12 +71,10 @@ export function createCard(
       sub.lang = 'en';
       titles.append(sub);
     }
-    const close = el('button', 'icon-btn');
-    close.type = 'button';
-    close.setAttribute('aria-label', '關閉');
-    close.innerHTML = CLOSE_ICON;
-    close.addEventListener('click', () => on.close());
-    head.append(titles, close);
+    // 「‹ 清單」 sits above the title, away from the list's 「清除」 that appears in its place.
+    if (returnMode) titles.prepend(makeClose());
+    head.append(titles);
+    if (!returnMode) head.append(makeClose());
 
     const meta = el('div', 'card-meta');
     const metaText = el('div', 'card-meta-text');
@@ -108,6 +125,11 @@ export function createCard(
     setSolo(next) {
       solo = next;
       syncSolo();
+    },
+    setReturn(next) {
+      if (next === returnMode) return;
+      returnMode = next;
+      if (current) render(current.m, current.sides);
     },
   };
 }
