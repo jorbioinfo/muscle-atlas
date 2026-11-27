@@ -176,7 +176,9 @@ describe('heat in visualFor / heatLook', () => {
     expect(e('outer:L').belly.transparent).toBe(true);
     const hGhost = { h: 0, s: 0, l: 0 };
     e('outer:L').belly.color.getHSL(hGhost);
-    expect(hGhost.s).toBeLessThan(0.15);
+    expect(hGhost.s).toBeLessThanOrEqual(0.16); // quiet …
+    expect(hGhost.s).toBeGreaterThan(0.05); // … but still a warm muscle hue, never tendon-white
+    expect(hGhost.h * 360).toBeLessThan(20);
     applyState(model, catalog, base);
     expect(e('inner:L').belly.color.getHex()).toBe(MUSCLE_COLOR.getHex());
     expect(e('outer:L').belly.opacity).toBe(1);

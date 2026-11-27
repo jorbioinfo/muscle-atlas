@@ -13,8 +13,11 @@ export interface HeatList {
   set(data: HeatListData | null): void;
   /** Shows or hides the list (it gives way to the card while a muscle is selected). */
   setOpen(open: boolean): void;
-  /** Moves keyboard focus back to the row last picked (if the list still shows it). */
-  focusPicked(): boolean;
+  /**
+   * Moves keyboard focus back into the list: to the row last picked, or — when the list was
+   * replaced meanwhile (a new highlight) — to its first row.
+   */
+  focusRow(): boolean;
 }
 
 const tmp = new THREE.Color();
@@ -98,10 +101,11 @@ export function createHeatList(
       wantOpen = open;
       sync();
     },
-    focusPicked() {
-      if (!picked?.isConnected || !root.classList.contains('is-open')) return false;
-      picked.focus();
-      return true;
+    focusRow() {
+      if (!root.classList.contains('is-open')) return false;
+      const row = picked?.isConnected ? picked : root.querySelector<HTMLButtonElement>('.heat-row');
+      row?.focus();
+      return !!row;
     },
   };
 }

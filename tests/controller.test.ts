@@ -126,7 +126,7 @@ describe('controller: highlight', () => {
     const { ctrl, s } = setup();
     ctrl.setHeat(heat());
     ctrl.selectRow({ muscleId: 'fdp', keys: ['fdp:L'] });
-    s().solo = true;
+    ctrl.setSolo(true); // the card's 「只看這條」
     expect(visualFor('lat:L', 0, s()).visible).toBe(false);
     expect(visualFor('fdp:L', 0.5, s()).opacity).toBe(1);
     ctrl.clearHeat();
@@ -144,6 +144,29 @@ describe('controller: highlight', () => {
 });
 
 describe('createLatest', () => {
+  const deferred = <T,>() => {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((r) => (resolve = r));
+    return { promise, resolve };
+  };
+  it('run: a slow result is dropped when another request began meanwhile (the ?highlight race)', async () => {
+    const latest = createLatest();
+    const applied: string[] = [];
+    const slow = deferred<string>();
+    const url = latest.run(() => slow.promise, (v) => applied.push(v)); // the URL fetch starts
+    latest.begin(); // muscleAtlas.highlight(...) is called while it is in flight
+    applied.push('api');
+    slow.resolve('url');
+    expect(await url).toBe(false);
+    expect(applied).toEqual(['api']);
+  });
+  it('run: applies the result when nothing else began', async () => {
+    const latest = createLatest();
+    const applied: string[] = [];
+    expect(await latest.run(async () => 'url', (v) => applied.push(v))).toBe(true);
+    expect(applied).toEqual(['url']);
+  });
+
   it('only the most recent request stays current', () => {
     const latest = createLatest();
     const a = latest.begin();

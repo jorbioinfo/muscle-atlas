@@ -195,7 +195,7 @@ async function start() {
     });
 
     const card: Card = createCard(cardEl, catalog, {
-      solo: (on) => setState({ solo: on }),
+      solo: (on) => ctrl.setSolo(on),
       close: () => ctrl.deselect(),
     });
     cleanups.push(createSearch(searchEl, catalog, (id) => ctrl.selectMuscle(id)));
@@ -244,25 +244,34 @@ async function start() {
         return;
       }
       // A highlight() call made while this fetch is in flight wins over the late result.
-      const current = highlightRequests.begin();
-      let res: Response;
-      try {
-        res = await fetch(`${import.meta.env.BASE_URL}highlights/${name}.json`, { cache: 'no-store' });
-      } catch {
-        if (!disposed && current()) notice.show(`無法讀取亮起檔案：${name}.json`);
-        return;
-      }
-      const text = await res.text().catch(() => '');
-      if (disposed || !current()) return;
-      try {
-        const file = readHighlightResponse(
-          { ok: res.ok, status: res.status, contentType: res.headers.get('content-type') ?? '', text },
-          name,
-        );
-        setHighlight(file);
-      } catch (err) {
-        notice.show(err instanceof Error ? err.message : String(err));
-      }
+      await highlightRequests.run(
+        async () => {
+          try {
+            const res = await fetch(`${import.meta.env.BASE_URL}highlights/${name}.json`, { cache: 'no-store' });
+            const text = await res.text().catch(() => '');
+            return { res, text };
+          } catch {
+            return null;
+          }
+        },
+        (got) => {
+          if (disposed) return;
+          if (!got) {
+            notice.show(`無法讀取亮起檔案：${name}.json`);
+            return;
+          }
+          const { res, text } = got;
+          try {
+            const file = readHighlightResponse(
+              { ok: res.ok, status: res.status, contentType: res.headers.get('content-type') ?? '', text },
+              name,
+            );
+            setHighlight(file);
+          } catch (err) {
+            notice.show(err instanceof Error ? err.message : String(err));
+          }
+        },
+      );
     }
 
     /** The single entry point for future analysis results: a highlight file object, or null to clear. */
@@ -299,8 +308,9 @@ async function start() {
       if (list !== shownList) {
         const wasInCard = cardEl.contains(document.activeElement);
         heatList.setOpen((shownList = list));
-        // Back from a card opened from the list: focus returns to the row that opened it.
-        if (list && wasInCard) heatList.focusPicked();
+        // Back from a card opened from the list (or the list replaced under it by a new
+        // highlight): focus stays in the panel, on the row that opened the card when it still exists.
+        if (list && wasInCard) heatList.focusRow();
       }
       card.setReturn(!!s.heat);
     };

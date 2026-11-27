@@ -29,6 +29,19 @@ const FRAGMENT_FX = /* glsl */ `
 #include <opaque_fragment>
 `;
 
+const HOOK = '#include <opaque_fragment>';
+
+/**
+ * Pure: the fragment shader with the fx code spliced in before three's final output chunk, or
+ * null when that chunk is missing (a future three release may rename it).
+ */
+export function patchFragment(src: string): string | null {
+  if (!src.includes(HOOK)) return null;
+  return FRAGMENT_HEAD + src.replace(HOOK, FRAGMENT_FX);
+}
+
+let warned = false;
+
 export function fxOf(mat: THREE.Material): Fx {
   return mat.userData.fx as Fx;
 }
@@ -41,7 +54,12 @@ export function installFx(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMa
     shader.uniforms.fxRim = fx.rim;
     shader.uniforms.fxRimColor = fx.rimColor;
     shader.uniforms.fxGhost = fx.ghost;
-    shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace('#include <opaque_fragment>', FRAGMENT_FX);
+    const patched = patchFragment(shader.fragmentShader);
+    if (patched) shader.fragmentShader = patched;
+    else if (!warned) {
+      warned = true; // once: every material shares the same shader source
+      console.warn('[atlas] shader chunk "opaque_fragment" not found: selection rim and ghost look are off');
+    }
   };
   // Same hook text for every clone → one program per variant, shared by all entries.
   mat.customProgramCacheKey = () => 'atlas-fx-1';

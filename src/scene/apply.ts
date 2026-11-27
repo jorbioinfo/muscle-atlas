@@ -71,7 +71,10 @@ const DIM_SATURATION = 0.14; // fraction of the original saturation kept when di
 const DIM_LIGHTNESS = 1.0;
 const SELECT_LIFT = 0.06; // the selection is lifted a touch above its surroundings
 
-const GHOST_SATURATION = 0.1;
+// Ghosts keep a faint trace of their own hue (a muscle ghost stays dusty rose, never tendon-white),
+// at the same quiet lightness and opacity.
+const GHOST_SATURATION = 0.3;
+const GHOST_MAX_SATURATION = 0.16;
 const GHOST_LIGHTNESS = 1.15;
 const GHOST_MIN_LIGHTNESS = 0.5; // pale enough that the faint shell still outlines the body
 const HEAT_TENDON_MIX = 0.35; // how far a lit tendon leans back toward the tendon colour
@@ -100,7 +103,10 @@ function setLook(mat: THREE.MeshStandardMaterial, v: NodeVisual, color: THREE.Co
   const c = color;
   if (v.dimmed || ghost) {
     c.getHSL(hsl);
-    if (ghost) mat.color.setHSL(hsl.h, hsl.s * GHOST_SATURATION, Math.min(1, Math.max(GHOST_MIN_LIGHTNESS, hsl.l * GHOST_LIGHTNESS)));
+    if (ghost) {
+      const sat = Math.min(GHOST_MAX_SATURATION, hsl.s * GHOST_SATURATION);
+      mat.color.setHSL(hsl.h, sat, Math.min(1, Math.max(GHOST_MIN_LIGHTNESS, hsl.l * GHOST_LIGHTNESS)));
+    }
     else mat.color.setHSL(hsl.h, hsl.s * DIM_SATURATION, hsl.l * DIM_LIGHTNESS);
   } else {
     mat.color.copy(c);
@@ -157,12 +163,18 @@ function applyEntry(entry: MuscleEntry, v: NodeVisual, heat: { heat: number | nu
 }
 
 // While a highlight is on, bones step back into shadow so the lit muscles carry the picture.
-const HEAT_BONE_LIGHTNESS = 0.7;
+// Lightness and saturation are scaled in HSL, so the bones stay bone-like rather than muddy.
+const HEAT_BONE_LIGHTNESS = 0.82;
+const HEAT_BONE_SATURATION = 0.6;
 const boneTmp = new THREE.Color();
+const boneHsl = { h: 0, s: 0, l: 0 };
 
 export function applyState(model: BodyModel, catalog: Catalog, state: VisualState): void {
   boneTmp.copy(BONE_COLOR);
-  if (state.heat) boneTmp.multiplyScalar(HEAT_BONE_LIGHTNESS);
+  if (state.heat) {
+    boneTmp.getHSL(boneHsl);
+    boneTmp.setHSL(boneHsl.h, boneHsl.s * HEAT_BONE_SATURATION, boneHsl.l * HEAT_BONE_LIGHTNESS);
+  }
   if (!model.bone.color.equals(boneTmp)) model.bone.color.copy(boneTmp);
   for (const entry of model.entries) {
     applyEntry(entry, visualFor(entry.key, catalog.depthOf(entry.muscle), state), heatLook(entry.key, state));

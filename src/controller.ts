@@ -29,6 +29,8 @@ export interface Controller {
   selectMuscle(muscleId: string): void;
   /** Highlight-list pick: the row's side(s), revealed like a search pick, undone on deselect. */
   selectRow(row: { muscleId: string; keys: string[] }): void;
+  /** The card's 「只看這條」 toggle. */
+  setSolo(on: boolean): void;
   /** Clears the selection (card close, 「‹ 清單」, Esc, click on empty space). */
   deselect(): void;
   /** Starts (or replaces) a highlight with the given lit intensities. */
@@ -76,6 +78,9 @@ export function createController(d: ControllerDeps): Controller {
       revealed = { from };
       selectKeys(row.keys);
     },
+    setSolo(on) {
+      d.setState({ solo: on });
+    },
     deselect,
     setHeat(intensities) {
       deselect();
@@ -97,12 +102,26 @@ export function createController(d: ControllerDeps): Controller {
  * Latest-wins request tokens: `begin()` starts a request and returns a check that stays true only
  * until another request begins. A slow `?highlight=` fetch thus never overrides a later call.
  */
-export function createLatest(): { begin(): () => boolean } {
+export interface Latest {
+  begin(): () => boolean;
+  /** Begins a request, awaits `work`, and hands its result to `apply` only if it is still the latest. */
+  run<T>(work: () => Promise<T>, apply: (result: T) => void): Promise<boolean>;
+}
+
+export function createLatest(): Latest {
   let current = 0;
+  const begin = () => {
+    const mine = ++current;
+    return () => mine === current;
+  };
   return {
-    begin() {
-      const mine = ++current;
-      return () => mine === current;
+    begin,
+    async run(work, apply) {
+      const isCurrent = begin();
+      const result = await work();
+      if (!isCurrent()) return false;
+      apply(result);
+      return true;
     },
   };
 }
