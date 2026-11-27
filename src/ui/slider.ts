@@ -4,6 +4,30 @@ export interface Slider {
   set(value01: number): void;
 }
 
+/** Keyboard steps: the fine `step` is for pointer dragging; one key press moves a visible amount. */
+export const KEY_STEP = 0.02;
+export const PAGE_STEP = 0.1;
+
+const KEY_DELTAS = new Map<string, number>([
+  ['ArrowRight', KEY_STEP],
+  ['ArrowUp', KEY_STEP],
+  ['ArrowLeft', -KEY_STEP],
+  ['ArrowDown', -KEY_STEP],
+  ['PageUp', PAGE_STEP],
+  ['PageDown', -PAGE_STEP],
+]);
+
+/**
+ * Pure: the value after pressing `key` on the slider at `value`, or null for keys left to the
+ * browser (Home/End and everything else). Arrows move KEY_STEP (Right/Up deeper), PageUp/PageDown
+ * PAGE_STEP, clamped to 0–1 and rounded to the 0.001 step.
+ */
+export function keyStepValue(key: string, value: number): number | null {
+  const delta = KEY_DELTAS.get(key);
+  if (delta === undefined) return null;
+  return Math.round(Math.min(1, Math.max(0, value + delta)) * 1000) / 1000;
+}
+
 export function createSlider(el: HTMLElement, onChange: (value01: number) => void, initial = 0): Slider {
   el.classList.add('peel');
   const shallow = document.createElement('span');
@@ -27,6 +51,14 @@ export function createSlider(el: HTMLElement, onChange: (value01: number) => voi
     onChange(v);
   };
   input.addEventListener('input', sync);
+  input.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const next = keyStepValue(e.key, Number(input.value));
+    if (next === null) return;
+    e.preventDefault(); // the native step (0.001) would barely move
+    input.value = String(next);
+    sync();
+  });
 
   el.replaceChildren(shallow, input, deep);
   input.style.setProperty('--fill', `${initial * 100}%`);

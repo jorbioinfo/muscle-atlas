@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { sensiblePolar } from './facing.ts';
+import { sensiblePolar, unwrapAngle } from './facing.ts';
 
 export interface Viewer {
   scene: THREE.Scene;
@@ -9,9 +9,9 @@ export interface Viewer {
   controls: OrbitControls;
   renderer: THREE.WebGLRenderer;
   /**
-   * Eases the camera onto `box`. With `azimuth` (radians, THREE.Spherical theta, written next to the
-   * current one so the turn goes the short way) the orbit also turns round to it, elevation kept
-   * within a sensible band. Jumps instead of easing under prefers-reduced-motion.
+   * Eases the camera onto `box`. With `azimuth` (radians, THREE.Spherical theta) the orbit also
+   * turns round to it the short way from where the move starts, elevation kept within a sensible
+   * band. Jumps instead of easing under prefers-reduced-motion.
    */
   focusOn(box: THREE.Box3, opts?: { azimuth?: number | null }): void;
   requestRender(): void;
@@ -21,6 +21,11 @@ export interface Viewer {
    * Like `frame`, but arrives with one slow push-in (skipped by any input, or when `instant`).
    */
   intro(box: THREE.Box3, instant: boolean): void;
+  /**
+   * Eases back to the whole-body view `frame` sets up (jumps under prefers-reduced-motion),
+   * replacing any camera move still running and ending an active focus.
+   */
+  home(box: THREE.Box3): void;
   /** Ends an active focus: restores the default zoom limit (the close-up limit only fits the focused part). No-op without one. */
   clearFocus(): void;
   /** Releases the renderer, its WebGL context, controls and listeners. */
@@ -285,31 +290,59 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     const to = from.clone();
     to.radius = dist;
     if (opts.azimuth != null) {
-      to.theta = opts.azimuth;
+      // The azimuth was worked out from a view read before an async probe: unwrap it against the
+      // azimuth this move actually starts from, so the turn is never longer than half round.
+      to.theta = unwrapAngle(opts.azimuth, from.theta);
       to.phi = sensiblePolar(from.phi);
     }
     startTween({ t0: performance.now(), fromT: controls.target.clone(), toT, from, to });
+  }
+
+  /** The whole-body view: from the front, slightly angled, the body height filling the vertical FOV. */
+  function wholeBodyView(box: THREE.Box3) {
+    const size = box.getSize(new THREE.Vector3());
+    const target = box.getCenter(new THREE.Vector3());
+    const halfH = (size.y / 2) * 1.12;
+    const dist = halfH / Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+    const dir = new THREE.Vector3(0.32, 0.12, 1).normalize();
+    return { target, position: target.clone().addScaledVector(dir, dist), dist };
   }
 
   function frameModel(box: THREE.Box3) {
     tween = null; // the whole-body view replaces any camera move still running
     introRunning = false;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const size = box.getSize(new THREE.Vector3());
     panBounds.copy(box).expandByScalar(0.1);
-    const target = box.getCenter(new THREE.Vector3());
-    // Fit the body height (the tall dimension) into the vertical FOV.
-    const halfH = (size.y / 2) * 1.12;
-    const dist = halfH / Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
-    const dir = new THREE.Vector3(0.32, 0.12, 1).normalize();
+    const { target, position, dist } = wholeBodyView(box);
     controls.target.copy(target);
-    camera.position.copy(target).addScaledVector(dir, dist);
+    camera.position.copy(position);
     controls.maxDistance = Math.max(dist * 1.6, sphere.radius * 3);
     focusCenter = null;
     controls.minDistance = DEFAULT_MIN_DISTANCE;
     controls.update();
     placeGround(ground, box);
     requestRender();
+  }
+
+  function home(box: THREE.Box3) {
+    if (box.isEmpty()) return;
+    tween = null; // replaces any camera move still running, as frame does
+    introRunning = false;
+    focusCenter = null;
+    const { target, position } = wholeBodyView(box);
+    const from = offsetOf(camera.position, controls.target);
+    const to = offsetOf(position, target);
+    to.theta = unwrapAngle(to.theta, from.theta);
+    // Hold a close-up limit until the move is done, so the first frame does not snap outwards.
+    controls.minDistance = Math.min(DEFAULT_MIN_DISTANCE, from.radius);
+    startTween({
+      t0: performance.now(),
+      fromT: controls.target.clone(),
+      toT: target,
+      from,
+      to,
+      onDone: () => (controls.minDistance = DEFAULT_MIN_DISTANCE),
+    });
   }
 
   function intro(box: THREE.Box3, instant: boolean) {
@@ -354,7 +387,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     renderer.forceContextLoss(); // free the GPU context now rather than at garbage collection
   }
 
-  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, clearFocus, dispose };
+  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, home, clearFocus, dispose };
 }
 
 /**

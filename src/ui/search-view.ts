@@ -36,3 +36,12 @@ export function isTypingTarget(
   if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
   return t.tagName === 'INPUT' && !NON_TEXT_INPUTS.has((t.type ?? 'text').toLowerCase());
 }
+
+/**
+ * Pure: whether a mouse press in the search box should select its whole text instead of placing
+ * the caret, so the next name typed replaces the last one. Only a plain primary single click on
+ * some text, and never while an IME composition is in progress (that would break it).
+ */
+export function selectAllOnPress(p: { composing: boolean; value: string; button: number; clicks: number }): boolean {
+  return !p.composing && p.value.length > 0 && p.button === 0 && p.clicks <= 1;
+}

@@ -21,6 +21,7 @@ import {
 } from './ui/heat-view.ts';
 import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
+import { isTypingTarget } from './ui/search-view.ts';
 import { createSlider, type Slider } from './ui/slider.ts';
 import { createTooltip, tooltipLabel } from './ui/tooltip.ts';
 import './style.css';
@@ -142,6 +143,25 @@ async function start() {
       },
       getState().slider,
     );
+
+    // --- 全身: back to the opening whole-body view (also the `0` key) ----------------------
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'text-btn peel-home';
+    homeBtn.textContent = '全身';
+    homeBtn.title = '回到全身（0）';
+    homeBtn.setAttribute('aria-label', '回到全身視角');
+    homeBtn.addEventListener('click', () => v.home(bodyBox));
+    peelEl.prepend(homeBtn); // shown left of the slider: first in tab order too
+    const onHomeKey = (e: KeyboardEvent) => {
+      if (e.key !== '0' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return; // ⌘0 is the browser's zoom reset
+      if (isTypingTarget(e.target as HTMLElement | null)) return;
+      e.preventDefault();
+      v.home(bodyBox);
+    };
+    window.addEventListener('keydown', onHomeKey);
+    cleanups.push(() => window.removeEventListener('keydown', onHomeKey));
+
     function glideSlider(to: number) {
       stopGlide();
       glideTo = to;

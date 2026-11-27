@@ -1,5 +1,5 @@
 import type { Catalog } from '../data/types.ts';
-import { isTypingTarget, moveIndex, searchRows, type SearchRow } from './search-view.ts';
+import { isTypingTarget, moveIndex, searchRows, selectAllOnPress, type SearchRow } from './search-view.ts';
 
 const SEARCH_ICON =
   '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -7,7 +7,8 @@ const SEARCH_ICON =
 /**
  * Search box with a result list. ↑/↓ move, Enter picks (the first result when none is
  * highlighted), Esc closes the list; with the list already closed Esc is left to the page
- * (deselect). `/` or ⌘K focuses the box.
+ * (deselect). `/` or ⌘K focuses the box. After a pick, and on a click into the box, the text is
+ * selected, so typing the next name replaces the last one.
  */
 export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleId: string) => void): () => void {
   el.classList.add('search', 'surface');
@@ -105,14 +106,28 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
     const r = rows[i];
     if (!r) return;
     input.value = r.primary;
+    input.select(); // the next name typed replaces this one
     setOpen(false);
     onPick(r.id);
   }
+
+  let composing = false;
+  input.addEventListener('compositionstart', () => (composing = true));
+  input.addEventListener('compositionend', () => (composing = false));
 
   input.addEventListener('input', render);
   input.addEventListener('focus', () => {
     input.select();
     if (input.value.trim()) render();
+  });
+  // A press into the box selects the text rather than placing the caret (Chrome would otherwise
+  // collapse a select() from focus, or from a pick, as the mouse button comes up). A double click
+  // still selects a word, and a press during IME composition is left alone.
+  input.addEventListener('mousedown', (e) => {
+    if (!selectAllOnPress({ composing, value: input.value, button: e.button, clicks: e.detail })) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
   });
   input.addEventListener('blur', () => setOpen(false));
   input.addEventListener('keydown', (e) => {

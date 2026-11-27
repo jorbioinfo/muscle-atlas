@@ -132,6 +132,20 @@ body {
 .peel input[type='range']::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
 .peel input[type='range']::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--accent); }
 .peel input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: var(--fg); }
+.peel .peel-home { /* its own small pill left of the slider, so the slider pill keeps its width */
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -1px; /* the slider pill's full height, border included */
+  bottom: -1px;
+  margin: 0;
+  padding: 0 14px;
+  white-space: nowrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.peel .peel-home:hover { background: linear-gradient(var(--hover), var(--hover)), var(--panel); }
 
 /* --- shared surfaces --------------------------------------------------------------------- */
 [hidden] { display: none !important; }

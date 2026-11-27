@@ -47,3 +47,13 @@ export function sensiblePolar(phi: number): number {
   const hi = (115 * Math.PI) / 180;
   return Math.min(hi, Math.max(lo, phi));
 }
+
+/**
+ * Pure: `angle` moved by whole turns to lie within π of `from`, so a tween from `from` to it goes
+ * the short way round (a half turn exactly may go either way).
+ */
+export function unwrapAngle(angle: number, from: number): number {
+  const TAU = 2 * Math.PI;
+  const d = (((angle - from) % TAU) + TAU) % TAU; // 0 ≤ d < 2π
+  return from + (d > Math.PI ? d - TAU : d);
+}

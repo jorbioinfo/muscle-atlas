@@ -58,3 +58,22 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(null)).toBe(false);
   });
 });
+
+import { selectAllOnPress } from '../../src/ui/search-view.ts';
+
+describe('selectAllOnPress', () => {
+  const press = { composing: false, value: '背闊肌', button: 0, clicks: 1 };
+  it('selects the picked name on a click, so typing 股直肌 replaces it', () => {
+    expect(selectAllOnPress(press)).toBe(true);
+  });
+  it('never interrupts an IME composition', () => {
+    expect(selectAllOnPress({ ...press, composing: true, value: 'ㄍㄨˇ' })).toBe(false);
+  });
+  it('leaves a double click (word select) and other buttons to the browser', () => {
+    expect(selectAllOnPress({ ...press, clicks: 2 })).toBe(false);
+    expect(selectAllOnPress({ ...press, button: 2 })).toBe(false);
+  });
+  it('does nothing in an empty box', () => {
+    expect(selectAllOnPress({ ...press, value: '' })).toBe(false);
+  });
+});
