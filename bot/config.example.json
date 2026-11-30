@@ -1,0 +1,12 @@
+{
+  "telegramToken": "貼上 BotFather 給的權杖",
+  "anthropicApiKey": "貼上 Anthropic 主控台建立的 API 金鑰",
+  "allowedUserId": null,
+  "siteUrl": "https://jorbioinfo.github.io/muscle-atlas/",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "maxFrames": 40,
+  "frameLongSide": 768,
+  "dailyLimit": 20,
+  "maxVideoBytes": 20971520
+}

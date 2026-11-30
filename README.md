@@ -138,6 +138,7 @@ npm run verify:data  # 再確認目錄與 glb 對得上
 | `src/ui/` | 滑桿、搜尋、資訊卡、亮起清單、錯誤訊息 |
 | `src/main.ts`、`src/controller.ts` | 把以上接起來 |
 | `tools/` | 匯出、壓縮、驗證、稽核、代號清單產生器 |
+| `bot/` | Telegram 分析機器人（見「用 Telegram 分析攀岩影片」）；`bot/config.example.json` 是設定檔範本 |
 | `tests/` | 單元測試 |
 | `docs/` | 代號清單、驗收報告、素材盤點、設計與計畫 |
 
@@ -150,6 +151,139 @@ npm run verify:data  # 再確認目錄與 glb 對得上
 - 工作流程不需要任何密鑰。
 - 第一次使用前，擁有者要到 GitHub 的 Settings → Pages，把 Source 選成 **GitHub Actions**，只需做一次。
 - `bot/` 不會進入網站的建置結果。
+
+## 用 Telegram 分析攀岩影片
+
+在手機的 Telegram 把攀岩影片傳給自己的機器人，大約一兩分鐘後會收到一段中文說明，和一個連結：點開就是這個網站，出力最多的肌肉會亮起來。機器人跑在你的 Mac 上，影片由 Claude 看畫面推估。
+
+**先知道的限制**
+
+- 這是**依畫面推估，不是量測**。拍得越清楚、人在畫面裡越大，結果越可信；每次回覆都會附上可信度。
+- 影片檔案最多 **20 MB**（Telegram 給機器人下載的上限）。太大時請剪短，或在手機上降低畫質再傳。超過三分鐘的影片，取樣畫面間隔比較大，細節可能漏掉。
+- **Mac 要開著、沒有睡眠、有連網**，機器人才會回覆。Mac 睡著時傳的影片，Telegram 會先幫你保留（最多約一天），Mac 醒來後才處理。
+- 每天最多分析 20 次（可以在設定檔改），用完當天就不再分析，避免費用失控。
+- 需要 Node.js 24（見上面「啟動」，`npm ci` 要先做過）和 ffmpeg。還沒有 ffmpeg 的話，用 Homebrew 安裝：`brew install ffmpeg`。
+
+### 1. 跟 BotFather 建立機器人
+
+1. 在手機的 Telegram 搜尋 **@BotFather**（名字旁邊有藍色勾勾的那個），點進去按「開始」。
+2. 傳 `/newbot`。
+3. 它會問機器人要叫什麼名字：隨便取，例如「我的攀岩分析」。
+4. 再問帳號名稱：必須是英文、數字或底線，而且結尾是 `bot`，例如 `my_climb_muscle_bot`。被別人用過就換一個。
+5. 成功後，BotFather 會傳來一段訊息，裡面有一長串由數字、冒號和英文字母組成的「權杖」（token）。**這串就是機器人的鑰匙**，等一下要貼進設定檔。不要截圖分享，也不要貼到任何聊天室。
+
+### 2. 取得 Anthropic API 金鑰
+
+1. 到 Anthropic 主控台（console.anthropic.com）登入，在 **API Keys** 頁面建立一把新的金鑰，複製起來（只會顯示一次）。
+2. 建議同時在主控台的帳務設定裡設一個每月花費上限，多一層保險。
+
+### 3. 建立設定檔
+
+設定檔放在你的家目錄 `~/.muscle-atlas-bot/config.json`，**不在專案資料夾裡**，所以不會被 git 收進去。在專案資料夾的終端機執行：
+
+```sh
+mkdir -p ~/.muscle-atlas-bot
+chmod 700 ~/.muscle-atlas-bot
+cp bot/config.example.json ~/.muscle-atlas-bot/config.json
+chmod 600 ~/.muscle-atlas-bot/config.json
+nano ~/.muscle-atlas-bot/config.json
+```
+
+`chmod 600` 讓這個檔案只有你自己能讀寫；權限太寬鬆時，機器人會拒絕啟動並告訴你要執行哪一行。
+
+在 nano 裡：用方向鍵移動，把引號中間的說明文字刪掉，換成你的內容（⌘V 貼上），**引號要留著**。改完按 Ctrl+O 再按 Enter 存檔，按 Ctrl+X 離開。不要用「文字編輯」App 改，它可能把引號換成彎引號，檔案就讀不了。
+
+| 欄位 | 要填什麼 |
+|---|---|
+| `telegramToken` | BotFather 給你的那一長串權杖 |
+| `anthropicApiKey` | 剛才在 Anthropic 主控台複製的金鑰 |
+| `allowedUserId` | 先保持 `null`，下一步會找出你的編號再填 |
+| `siteUrl` | 分析連結要開的網站，平常不用改 |
+| `model` | 分析用的 Claude 模型，預設 `claude-opus-5-5` |
+| `effort` | 模型思考的力道：`low`、`medium`、`high`（預設）、`xhigh`、`max` |
+| `maxFrames` | 每段影片最多取幾張畫面，預設 40 |
+| `frameLongSide` | 每張畫面長邊縮到幾像素，預設 768 |
+| `dailyLimit` | 每天最多分析幾次，預設 20 |
+| `maxVideoBytes` | 影片大小上限（位元組），預設也是最大值 20 MB |
+
+除了前兩項，其他欄位刪掉也可以，會用預設值。
+
+### 4. 找出你的 Telegram 編號（配對）
+
+機器人只回覆一個人：你。所以要先告訴它你的 Telegram 編號。
+
+1. `allowedUserId` 保持 `null`，在專案資料夾執行 `npm run bot`。終端機會說「目前是配對模式」。
+2. 用手機在 Telegram 打開你的機器人（搜尋剛才取的帳號名稱），按「開始」或傳 `/start`。**機器人不會回你，這是正常的**：配對模式下它不回覆任何人。
+3. 終端機會出現一行 `你的 Telegram 編號：` 加上一串數字。確認是你剛剛傳的那一則（看時間），記下這串數字。
+4. 在終端機按 Ctrl+C 停掉機器人。
+5. 再用 `nano ~/.muscle-atlas-bot/config.json` 把 `null` 換成那串數字，**數字不加引號**，例如 `"allowedUserId": 123456789,`（換成你自己的）。存檔。
+
+### 5. 檢查設定
+
+```sh
+npm run bot:check
+```
+
+它會檢查設定檔、ffmpeg，並連到 Telegram 確認權杖能用，但不會開始收訊息，也不會呼叫 Claude（不花錢）。看到「設定正確」就好了；不對的話，它會用中文說哪一項要改。
+
+### 6. 啟動
+
+```sh
+npm run bot
+```
+
+終端機開著它就一直在跑。現在用手機把攀岩影片傳給機器人試試看（可以附上一句說明，例如「左手先上」，會一起給 Claude 參考）。要停止就按 Ctrl+C。
+
+### 7. 開機自動啟動（launchd）
+
+不想每次開終端機，可以讓 Mac 登入後自動在背景啟動：
+
+```sh
+bash bot/install-launchd.sh
+```
+
+這個指令只會寫好一個設定檔 `~/Library/LaunchAgents/com.muscle-atlas.bot.plist`（裡面只有路徑，沒有權杖或金鑰），然後印出接下來要執行的 `launchctl` 指令。**請照著它印出來的指令自己執行**，它不會幫你執行，也不需要 sudo。
+
+- 背景執行時，先把第 6 步在終端機跑的那一個停掉，同時只能有一個機器人在收訊息。
+- 改了設定檔之後要讓它重新讀取：`launchctl kickstart -k "gui/$(id -u)/com.muscle-atlas.bot"`。
+- 把專案資料夾搬到別的地方，或重新安裝 Node.js 之後，要再執行一次 `bash bot/install-launchd.sh`。
+- 如果 `~/.muscle-atlas-bot/launchd.log` 出現 `Operation not permitted`，是 macOS 不讓背景程式讀「桌面」或「文件」資料夾：把專案資料夾搬到家目錄底下（例如 `~/muscle-atlas`）再重新安裝，或到「系統設定 → 隱私權與安全性 → 檔案與資料夾」允許 node 讀取。
+
+### 8. 停止
+
+- 在終端機執行的：按 Ctrl+C。
+- 背景執行的：`launchctl bootout "gui/$(id -u)/com.muscle-atlas.bot"`。這只停到下次登入；不想再自動啟動，再執行 `bash bot/install-launchd.sh --uninstall`。
+
+### 9. 紀錄放在哪裡
+
+都在 `~/.muscle-atlas-bot/`，只有你自己的帳號能讀：
+
+| 檔案 | 內容 |
+|---|---|
+| `bot.log` | 機器人的紀錄：收到什麼、成功或失敗的原因。權杖和金鑰一律顯示為「[已隱藏]」，不記錄你附的說明文字 |
+| `launchd.log` | 背景執行時的輸出 |
+| `history/` | 每次分析一個檔案：時間、標題、說明、亮起的肌肉、可信度、token 數、估計費用、模型。沒有影片、沒有畫面、沒有你附的說明 |
+| `state.json` | 收到第幾則訊息、今天分析了幾次。如果紀錄說它損毀，刪掉它就會恢復 |
+
+### 10. 費用與換模型
+
+- 費用由 Anthropic 依 token 數向你的帳號收取。每次分析的估計值記在 `history/` 檔案的 `estimatedCostUsd`（美元），是用公開單價推算的**估計**，實際金額以 Anthropic 主控台為準。
+- 想省錢：把設定檔的 `model` 改成 `claude-sonnet-5-5`（比較便宜）或 `claude-haiku-5-5`（最便宜，但看得比較粗），或把 `effort` 調低、`maxFrames` 調少。改完重新啟動機器人。
+- `dailyLimit` 是每天的次數上限；沒用完的次數不會累積到隔天。
+
+### 11. 隱私
+
+- 每段影片最多 40 張縮小過的畫面，和你附的說明，會傳到 Anthropic 的 API 做分析。
+- 影片和畫面只暫存在這台 Mac，每次分析完（不管成功或失敗）都會刪掉。
+- 分析連結裡只有肌肉代號、強度和一個標題，沒有影片、沒有畫面、沒有你的名字。連結 `#` 後面的內容不會傳到網站的伺服器，但你把連結傳給誰，誰就看得到這些內容。
+
+### 12. 安全須知
+
+- **設定檔裡有權杖和金鑰，絕對不要上傳、分享或傳給別人**，也不要把它複製到專案資料夾裡。這個專案是公開的。
+- **權杖外流時**（例如不小心貼到群組或截圖給人）：到 BotFather 傳 `/revoke`，選你的機器人，它會作廢舊權杖並給你一組新的。把新的貼進設定檔，再重新啟動。
+- **金鑰外流時**：到 Anthropic 主控台的 API Keys 頁面刪除那把金鑰，再建一把新的貼進設定檔。
+- Telegram 上任何人都找得到你的機器人、也能傳訊息給它，但它只回覆 `allowedUserId` 那個帳號的私訊。其他人傳的東西不會被下載、不會送去分析、也不會收到任何回覆，紀錄裡只留下對方的編號。
+- 把機器人加進群組也沒有用：它只在你和它的一對一聊天裡回覆。
 
 ## 授權
 
