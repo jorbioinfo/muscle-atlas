@@ -81,3 +81,21 @@ describe('MESSAGES', () => {
     }
   });
 });
+
+describe('composeReply last-resort paths (fix round 1)', () => {
+  it('a very long link sheds the confidence reason and long title but keeps the disclaimer and link', () => {
+    const a = analysis({ title: '題'.repeat(60), confidenceReason: '因'.repeat(200) });
+    const link = 'https://jorbioinfo.github.io/muscle-atlas/#h=1.' + 'a'.repeat(3850);
+    const out = composeReply(a, link, { sparse: true });
+    expect(out.length).toBeLessThanOrEqual(4096);
+    expect(out.endsWith('\n' + link)).toBe(true);
+    expect(out).toContain('依畫面推估，不是量測');
+    expect(out).not.toContain('因因因');
+    expect(out).not.toContain('題'.repeat(21));
+  });
+
+  it('throws when the link alone leaves no room', () => {
+    const link = 'https://jorbioinfo.github.io/muscle-atlas/#h=1.' + 'a'.repeat(4096);
+    expect(() => composeReply(analysis(), link, { sparse: false })).toThrow(/長度上限/);
+  });
+});

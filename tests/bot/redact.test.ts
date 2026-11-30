@@ -35,3 +35,16 @@ describe('redact', () => {
     expect(redact('hello world', ['', 'zzz'])).toBe('hello world');
   });
 });
+
+describe('redact safety-net patterns (fix round 1)', () => {
+  it('hides an Anthropic-shaped key with no secrets given', () => {
+    const key = 'sk-' + 'ant-' + 'x'.repeat(20);
+    const out = redact(`bad key ${key} end`, []);
+    expect(out).toBe('bad key [已隱藏] end');
+  });
+  it('hides a bare token shape with no secrets given', () => {
+    const bare = '1234567' + ':' + 'B'.repeat(35);
+    const out = redact(`token ${bare} end`, []);
+    expect(out).toBe('token [已隱藏] end');
+  });
+});

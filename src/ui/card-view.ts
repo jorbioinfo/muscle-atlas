@@ -1,4 +1,8 @@
 import type { Catalog, Muscle, Side } from '../data/types.ts';
+import { displayName, sideLabel } from '../logic/names.ts';
+
+// The name helpers live in src/logic (the bot uses them too); re-exported so UI imports stay unchanged.
+export { displayName, sideLabel };
 
 export interface CardView {
   title: string; // nameZh, or nameEn when there is no Chinese name
@@ -9,18 +13,6 @@ export interface CardView {
   actions: string;
   release: { label: string; text: string }[] | null;
 }
-
-/** 「左」「右」 for one side, 「左右兩側」 for both; nothing for the midline. */
-export function sideLabel(sides: readonly Side[]): string | null {
-  const l = sides.includes('L');
-  const r = sides.includes('R');
-  if (l && r) return '左右兩側';
-  if (l) return '左';
-  if (r) return '右';
-  return null;
-}
-
-export const displayName = (n: { nameZh: string | null; nameEn: string }) => n.nameZh ?? n.nameEn;
 
 export function groupName(m: Muscle, catalog: Catalog): string {
   return catalog.groups.find((g) => g.id === m.group)?.nameZh ?? '';

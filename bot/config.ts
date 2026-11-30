@@ -49,7 +49,7 @@ function siteUrl(obj: Record<string, unknown>): string {
   const v = obj.siteUrl;
   if (v === undefined) return DEFAULTS.siteUrl;
   const rule = '必須是 https 網址（本機測試可用 http://localhost）';
-  if (typeof v !== 'string' || /\s/.test(v)) throw bad('siteUrl', rule);
+  if (typeof v !== 'string' || /[\s\p{Cc}]/u.test(v)) throw bad('siteUrl', rule);
   let url: URL;
   try {
     url = new URL(v);
@@ -58,7 +58,7 @@ function siteUrl(obj: Record<string, unknown>): string {
   }
   const ok = url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname));
   if (!ok || url.username !== '' || url.password !== '') throw bad('siteUrl', rule);
-  return v;
+  return url.href; // the parsed form, not the raw text
 }
 
 /** Pure: the bot's settings from parsed config.json, with defaults; throws a Chinese message naming the bad field. */

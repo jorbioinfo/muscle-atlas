@@ -118,3 +118,14 @@ describe('CONFIG_DIR', () => {
     expect(CONFIG_DIR).toBe(join(homedir(), '.muscle-atlas-bot'));
   });
 });
+
+describe('parseConfig siteUrl normalisation (fix round 1)', () => {
+  it('refuses a control character even where the URL parser would strip it', () => {
+    const e = errorOf(() => parseConfig({ ...minimal, siteUrl: String.fromCharCode(1) + 'https://evil.example/' }));
+    expect(e.message).toContain('siteUrl');
+    expect(e.message).not.toContain('evil.example');
+  });
+  it('returns the parsed href', () => {
+    expect(parseConfig({ ...minimal, siteUrl: 'https://Example.test' }).siteUrl).toBe('https://example.test/');
+  });
+});

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogPromptList, checkAnalysis } from '../../bot/analysis.ts';
 import type { CheckedAnalysis, RawAnalysis } from '../../bot/types.ts';
 import { loadCatalog } from '../../src/data/load.ts';
+import { buildHighlightUrl } from '../../src/logic/link.ts';
+import { composeReply } from '../../bot/reply.ts';
 
 const catalog = loadCatalog();
 
@@ -240,5 +242,96 @@ describe('catalogPromptList', () => {
     expect(text).toContain(':L');
     expect(text).toContain(':R');
     expect(text).toContain('group:');
+  });
+});
+
+describe('checkAnalysis bounds untrusted text (fix round 1)', () => {
+  const one = [{ key: 'biceps-brachii', value: 0.7 }];
+  const cps = (s: string) => Array.from(s).length;
+
+  it('a 100k-space summary is handled in well under 200 ms', () => {
+    const summary = 'a' + ' '.repeat(100_000) + 'b'; // a long run with no newline after it
+    const t0 = performance.now();
+    const a = ok(checkAnalysis(raw({ targets: one, summary }), catalog));
+    expect(performance.now() - t0).toBeLessThan(200);
+    expect(cps(a.summary)).toBeLessThanOrEqual(4096);
+  });
+
+  it('trailing spaces before a newline are still removed', () => {
+    expect(ok(checkAnalysis(raw({ targets: one, summary: '第一行  \t\n第二行' }), catalog)).summary).toBe('第一行\n第二行');
+  });
+
+  it('every model string is clipped', () => {
+    const a = ok(
+      checkAnalysis(
+        raw({
+          targets: one,
+          summary: '長'.repeat(10_000),
+          confidenceReason: '因'.repeat(5000),
+          priorities: [{ key: 'biceps-brachii', reason: '理'.repeat(5000) }],
+        }),
+        catalog,
+      ),
+    );
+    expect(cps(a.summary)).toBeLessThanOrEqual(4096);
+    expect(cps(a.confidenceReason)).toBeLessThanOrEqual(200);
+    expect(cps(a.priorities[0]!.reason)).toBeLessThanOrEqual(200);
+  });
+
+  it('a 5000-char confidenceReason still leaves the summary in the reply', () => {
+    const a = ok(
+      checkAnalysis(
+        raw({ targets: one, summary: '手指與前臂出力為主。', confidenceReason: '因'.repeat(5000) }),
+        catalog,
+      ),
+    );
+    const out = composeReply(a, 'https://jorbioinfo.github.io/muscle-atlas/#h=1.abc', { sparse: false });
+    expect(out).toContain('手指與前臂出力為主。');
+  });
+
+  it('dropped keeps the first 20 entries plus a +N marker', () => {
+    const targets = [...Array.from({ length: 30 }, (_, i) => ({ key: `fake-${i}`, value: 0.5 })), ...one];
+    const a = ok(checkAnalysis(raw({ targets }), catalog));
+    expect(a.dropped).toHaveLength(21);
+    expect(a.dropped.slice(0, 20)).toEqual(Array.from({ length: 20 }, (_, i) => `fake-${i}`));
+    expect(a.dropped[20]).toBe('+10');
+  });
+
+  it('dropped entries carry no bidi controls', () => {
+    const rlo = String.fromCodePoint(0x202e);
+    const a = ok(checkAnalysis(raw({ targets: [{ key: `x${rlo}y`, value: 0.5 }, ...one] }), catalog));
+    expect(a.dropped).toHaveLength(1);
+    expect(a.dropped[0]).not.toContain(rlo);
+  });
+
+  it('values are rounded to 2 decimals; one that rounds to 0 is removed', () => {
+    const a = ok(
+      checkAnalysis(
+        raw({ targets: [{ key: 'biceps-brachii', value: 0.123456 }, { key: 'brachialis', value: 0.004 }] }),
+        catalog,
+      ),
+    );
+    expect(a.file.targets).toEqual({ 'biceps-brachii': 0.12 });
+    expect(a.dropped).toEqual([]);
+  });
+
+  it('450 valid keys → at most the 80 highest, and the reply fits', async () => {
+    const keys: string[] = [];
+    for (const m of catalog.muscles) {
+      if (m.meshes.L && m.meshes.R) keys.push(m.id, `${m.id}:L`, `${m.id}:R`);
+    }
+    const targets = keys.slice(0, 450).map((key, i) => ({ key, value: ((i % 97) + 1) / 100 }));
+    expect(targets).toHaveLength(450);
+    const a = ok(checkAnalysis(raw({ targets }), catalog));
+    const vals = Object.values(a.file.targets);
+    expect(vals.length).toBe(80);
+    const cutoff = [...targets.map((t) => t.value)].sort((x, y) => y - x)[79]!;
+    for (const v of vals) expect(v).toBeGreaterThanOrEqual(cutoff);
+    expect(a.dropped).toHaveLength(21);
+    expect(a.dropped[20]).toBe(`+${450 - 80 - 20}`);
+    const link = await buildHighlightUrl('https://jorbioinfo.github.io/muscle-atlas/', a.file);
+    const out = composeReply(a, link, { sparse: true });
+    expect(out.length).toBeLessThanOrEqual(4096);
+    expect(out.endsWith('\n' + link)).toBe(true);
   });
 });
