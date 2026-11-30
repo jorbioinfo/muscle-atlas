@@ -62,7 +62,7 @@ fi
 
 # The bot's own folder (700). Refuse a symlink: the log must land in a folder that is ours.
 if [ -L "${BOT_DIR}" ]; then
-  echo "${BOT_DIR} 是捷徑（symlink），請改成一般資料夾。" >&2
+  echo "${BOT_DIR} 是符號連結（symlink），請改成一般資料夾。" >&2
   exit 1
 fi
 mkdir -p -- "${BOT_DIR}"
@@ -96,6 +96,24 @@ trap - EXIT
 
 echo "已寫入 ${PLIST}"
 echo
+
+# macOS privacy protection normally keeps a background (launchd) node out of these three folders:
+# the bot would fail at every start and launchd would restart it every 30 s, silently.
+HOME_REAL="$(cd -- "${HOME}" && pwd -P)"
+for PROTECTED in "${HOME}/Desktop" "${HOME}/Documents" "${HOME}/Downloads" \
+  "${HOME_REAL}/Desktop" "${HOME_REAL}/Documents" "${HOME_REAL}/Downloads"; do
+  case "${REPO}/" in
+    "${PROTECTED}/"*)
+      echo "注意：專案資料夾在「桌面」、「文件」或「下載」裡面：${REPO}"
+      echo "  macOS 通常不讓背景執行的程式讀這三個資料夾，機器人會一直啟動失敗、不回覆任何影片。"
+      echo "  建議先把整個專案資料夾搬到家目錄底下（例如 ~/muscle-atlas），在新位置執行 npm ci，"
+      echo "  再從新位置重新執行 bash bot/install-launchd.sh。詳見 README 的第 7 步。"
+      echo
+      break
+      ;;
+  esac
+done
+
 echo "1. 第一次安裝，執行這一行讓機器人在背景啟動（之後每次登入都會自動啟動）："
 echo "     launchctl bootstrap \"gui/${UID_NOW}\" \"${PLIST}\""
 echo "   如果之前裝過，先執行下面第 2 行停掉舊的，再執行上面這一行。"
@@ -104,5 +122,11 @@ echo "2. 要停止機器人："
 echo "     launchctl bootout \"gui/${UID_NOW}/${LABEL}\""
 echo "   這只停到下次登入；不想再自動啟動，請再執行：bash bot/install-launchd.sh --uninstall"
 echo
-echo "3. 看它有沒有在跑：launchctl print \"gui/${UID_NOW}/${LABEL}\" | grep state"
-echo "   紀錄檔：${LOG}"
+echo "3. 改了設定檔，或修好問題後，要讓它重新啟動："
+echo "     launchctl kickstart -k \"gui/${UID_NOW}/${LABEL}\""
+echo
+echo "4. 啟動後看一次紀錄檔："
+echo "     tail -n 20 \"${LOG}\""
+echo "   如果同一個錯誤一直重複出現，表示機器人啟動失敗（它每 30 秒會自己重試一次）："
+echo "   照錯誤訊息修好後執行第 3 行；或先執行第 2 行讓它停下來。"
+echo "   看它有沒有在跑：launchctl print \"gui/${UID_NOW}/${LABEL}\" | grep state"
