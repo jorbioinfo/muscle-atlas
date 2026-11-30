@@ -1,0 +1,168 @@
+import { randomBytes } from 'node:crypto';
+import { appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync } from 'node:fs';
+import { mkdtemp, open, readFile, rename, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { CONFIG_DIR } from './config.ts';
+import type { BotState } from './limits.ts';
+import { localDay } from './limits.ts';
+import { redact } from './redact.ts';
+
+export interface Store {
+  loadState(): Promise<BotState>;
+  saveState(s: BotState): Promise<void>;
+  /** One JSON file per analysis, no media. */
+  appendHistory(entry: object): Promise<void>;
+  makeWorkDir(): Promise<string>;
+  removeWorkDir(dir: string): Promise<void>;
+  /** Redacted, one line, to bot.log and stdout. */
+  log(line: string): void;
+}
+
+export interface StoreOptions {
+  /** Default `~/.muscle-atlas-bot`; tests pass a temp dir. */
+  dir?: string;
+  /** Values `log` hides: the Telegram token and the Anthropic key. */
+  secrets: string[];
+  stdout?: (line: string) => void;
+  now?: () => Date;
+  /** Deletes a work dir; injectable so a test of the refusal path can never delete anything. */
+  remove?: (dir: string) => Promise<void>;
+}
+
+const WORK_PREFIX = 'muscle-atlas-bot-';
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** A count no daily limit reaches: what a corrupt state file loads as, so the cap fails closed. */
+const LOCKED_COUNT = Number.MAX_SAFE_INTEGER;
+const MAX_LOG_LINE = 4000;
+
+/** `dir` as a private directory of ours: created 700 if missing, tightened to 700, never a symlink. */
+function ensurePrivateDir(dir: string): void {
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const st = lstatSync(dir);
+  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${dir} 必須是資料夾（不能是捷徑）`);
+  if (typeof process.getuid === 'function' && st.uid !== process.getuid()) throw new Error(`${dir} 必須屬於目前的使用者`);
+  if ((st.mode & 0o777) !== 0o700) chmodSync(dir, 0o700);
+}
+
+/** Writes `data` to a new 600-mode file (fails if it exists), flushed to disk. */
+async function writeNew(path: string, data: string): Promise<void> {
+  const fh = await open(path, 'wx', 0o600);
+  try {
+    await fh.writeFile(data, 'utf8');
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
+}
+
+function validState(s: BotState): boolean {
+  return (
+    typeof s === 'object' &&
+    s !== null &&
+    Number.isSafeInteger(s.offset) &&
+    s.offset >= 0 &&
+    typeof s.day === 'string' &&
+    (s.day === '' || DAY.test(s.day)) &&
+    Number.isSafeInteger(s.count) &&
+    s.count >= 0
+  );
+}
+
+/** One log line: no line breaks or control/bidi marks (no forged entries), bounded, secrets hidden. */
+function logLine(line: string, secrets: string[]): string {
+  const flat = String(line).replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/gu, ' ');
+  return redact(Array.from(flat).slice(0, MAX_LOG_LINE).join(''), secrets);
+}
+
+/**
+ * The bot's on-disk state under `CONFIG_DIR` (700): `state.json` (600, replaced atomically),
+ * `history/<time>-<random>.json` (600) and `bot.log` (600). Work dirs are `mkdtemp` dirs under
+ * the OS temp dir, and only those this store created can be removed.
+ */
+export function createStore(opts: StoreOptions): Store {
+  const dir = opts.dir ?? CONFIG_DIR;
+  const secrets = opts.secrets.filter((s) => typeof s === 'string' && s !== '');
+  const stdout = opts.stdout ?? ((l: string) => console.log(l));
+  const now = opts.now ?? (() => new Date());
+  const remove = opts.remove ?? ((d: string) => rm(d, { recursive: true, force: true }));
+  const statePath = join(dir, 'state.json');
+  const historyDir = join(dir, 'history');
+  const logPath = join(dir, 'bot.log');
+  const workDirs = new Set<string>();
+
+  ensurePrivateDir(dir);
+  if (existsSync(logPath)) chmodSync(logPath, 0o600);
+
+  const log = (line: string): void => {
+    const text = `${now().toISOString()} ${logLine(line, secrets)}`;
+    try {
+      appendFileSync(logPath, text + '\n', { mode: 0o600 });
+    } catch {
+      // a full disk must not stop the bot; stdout still has the line
+    }
+    stdout(text);
+  };
+
+  return {
+    async loadState() {
+      let raw: string;
+      try {
+        raw = await readFile(statePath, 'utf8');
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return { offset: 0, day: '', count: 0 };
+        throw err;
+      }
+      let data: unknown;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = null;
+      }
+      if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+        log('state.json 損毀：今天不再分析（明天自動恢復）；要立即恢復請刪除 state.json');
+        return { offset: 0, day: localDay(now()), count: LOCKED_COUNT };
+      }
+      const d = data as Record<string, unknown>;
+      const offset = Number.isSafeInteger(d.offset) && (d.offset as number) >= 0 ? (d.offset as number) : 0;
+      const day = typeof d.day === 'string' && DAY.test(d.day) ? d.day : '';
+      // An unreadable count stays unreadable (-1): takeSlot refuses it for that day.
+      const count = Number.isSafeInteger(d.count) && (d.count as number) >= 0 ? (d.count as number) : -1;
+      return { offset, day, count: day === '' ? 0 : count };
+    },
+
+    async saveState(s) {
+      if (!validState(s)) throw new Error('狀態資料不正確，未寫入');
+      const tmp = join(dir, `.state.${process.pid}.${randomBytes(6).toString('hex')}.tmp`);
+      try {
+        await writeNew(tmp, JSON.stringify({ offset: s.offset, day: s.day, count: s.count }));
+        await rename(tmp, statePath);
+      } catch (err) {
+        await rm(tmp, { force: true }).catch(() => {});
+        throw err;
+      }
+    },
+
+    async appendHistory(entry) {
+      ensurePrivateDir(historyDir);
+      const stamp = now().toISOString().replace(/[:.]/g, '-');
+      await writeNew(join(historyDir, `${stamp}-${randomBytes(4).toString('hex')}.json`), JSON.stringify(entry, null, 2) + '\n');
+    },
+
+    async makeWorkDir() {
+      const d = await mkdtemp(join(tmpdir(), WORK_PREFIX)); // mode 700, unique name
+      workDirs.add(d);
+      return d;
+    },
+
+    async removeWorkDir(d) {
+      // Exact string match against dirs this store made; the shape check is a second guard.
+      const ours = typeof d === 'string' && workDirs.has(d) && dirname(d) === tmpdir() && basename(d).startsWith(WORK_PREFIX);
+      if (!ours) throw new Error('拒絕刪除：這不是機器人建立的暫存資料夾');
+      await remove(d);
+      workDirs.delete(d);
+    },
+
+    log,
+  };
+}
