@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { isSide, parseKey } from './data/keys.ts';
 import { loadCatalog } from './data/load.ts';
 import { resolveHighlight, validateHighlight, type HighlightFile } from './logic/highlight.ts';
+import { decodeHighlightFragment } from './logic/link.ts';
 import { applyState } from './scene/apply.ts';
 import { chooseAzimuth, sensiblePolar, turnsFor } from './scene/facing.ts';
 import { loadBody, type BodyModel } from './scene/model.ts';
@@ -12,6 +13,7 @@ import { catalogLookups, createController, createLatest } from './controller.ts'
 import { createCard, type Card } from './ui/card.ts';
 import { describeFailure, type FailureStage } from './ui/errors.ts';
 import { createHeatList } from './ui/heat-list.ts';
+import { dropLinkEntry, pickHighlightSource } from './ui/link-load.ts';
 import {
   dropUninvolved,
   heatRows,
@@ -244,10 +246,13 @@ async function start() {
     cleanups.push(() => notice.dispose());
 
     // --- highlight ("heat map") --------------------------------------------------------------
+    /** Drops `?highlight=` and the `#h=` link entry, so a reload does not bring the highlight back. */
     function dropUrlParam() {
       const url = new URL(window.location.href);
-      if (!url.searchParams.has('highlight')) return;
+      const hash = dropLinkEntry(url.hash);
+      if (!url.searchParams.has('highlight') && hash === url.hash) return;
       url.searchParams.delete('highlight');
+      url.hash = hash;
       window.history.replaceState(window.history.state, '', url);
     }
     const highlightRequests = createLatest();
@@ -323,6 +328,31 @@ async function start() {
       );
     }
 
+    /** Lights the analysis in the address bar's `#h=` entry; it stays there, so a reload shows it again. */
+    async function loadHighlightFragment() {
+      // Same latest-wins guard as the ?highlight= fetch: a newer link or highlight() call wins.
+      await highlightRequests.run(
+        () =>
+          decodeHighlightFragment(window.location.hash).then(
+            (file) => ({ file }),
+            (err: unknown) => ({ error: err instanceof Error ? err.message : String(err) }),
+          ),
+        (got) => {
+          if (disposed) return;
+          if ('error' in got) notice.show(got.error); // model untouched
+          else if (got.file) setHighlight(got.file);
+        },
+      );
+    }
+    const loadFromAddress = () => {
+      const source = pickHighlightSource(window.location.search, window.location.hash);
+      if (source === 'fragment') void loadHighlightFragment();
+      else if (source === 'param') void loadHighlightParam();
+    };
+    const onHashChange = () => {
+      if (pickHighlightSource('', window.location.hash) === 'fragment') void loadHighlightFragment();
+    };
+
     /**
      * The single entry point for future analysis results: a highlight file object, or null to
      * clear. Returns { lit, unknown } so a producer sees unrecognised keys without devtools.
@@ -390,7 +420,9 @@ async function start() {
     Object.assign(window, { muscleAtlas: api });
     cleanups.push(() => Reflect.deleteProperty(window, 'muscleAtlas'));
     window.dispatchEvent(new Event('muscleatlas:ready'));
-    void loadHighlightParam();
+    loadFromAddress();
+    window.addEventListener('hashchange', onHashChange);
+    cleanups.push(() => window.removeEventListener('hashchange', onHashChange));
 
     uiEls.forEach((e) => (e.hidden = false));
     hideOverlay();

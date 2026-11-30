@@ -42,6 +42,7 @@ npm run preview  # 用 http://localhost:4173 開 dist/ 的內容
 
 - 檔案放在 `public/highlights/<名稱>.json`。名稱只能用英文字母、數字、連字號 `-` 和底線 `_`。
 - 在開發伺服器打開 `http://localhost:5173/?highlight=<名稱>`（不加 `.json`）。
+- 也可以不放檔案，把整份內容放進連結：`http://localhost:5173/#h=1.<內容>`（Telegram 機器人傳來的分析連結就是這種）。`<內容>` 由 `src/logic/link.ts` 的 `buildHighlightUrl` 產生。網址同時有 `#h=` 和 `?highlight=` 時以 `#h=` 為準；連結不完整或格式不對時，畫面顯示一行錯誤，模型維持原狀。按「清除」會把 `#h=` 從網址拿掉；沒清除前重新整理，仍會顯示同一份。
 - `npm run preview` 開的是建置當時 `dist/` 的內容：新增或修改檔案後要重新 `npm run build`。
 
 **格式**
@@ -91,7 +92,7 @@ window.addEventListener('muscleatlas:ready', () => {
 - `window.muscleAtlas` 要等模型載入完才存在：監聽 `window` 的 `muscleatlas:ready` 事件，或檢查 `window.muscleAtlas?.ready === true`。
 - `highlight(物件)` 接受和檔案相同格式的物件，回傳 `{ lit, unknown }`：`lit` 是亮起的單側數（左右各算一個），`unknown` 是無法辨識的鍵。格式錯誤時回傳 `{ lit: 0, unknown: [] }`，畫面顯示錯誤原因。
 - `highlight(null)` 清除亮起。
-- 新的一份會取代前一份，並把網址上的 `?highlight=` 拿掉，重新整理時不會又載入舊檔。
+- 新的一份會取代前一份，並把網址上的 `?highlight=` 和 `#h=` 拿掉，重新整理時不會又載入舊的。
 
 ## 代號清單
 
