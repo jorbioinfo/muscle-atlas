@@ -4,3 +4,8 @@ assets-src
 .superpowers
 .DS_Store
 .claude/settings.local.json
+# Telegram bot: secrets and logs never enter the repo (the real config lives in ~/.muscle-atlas-bot)
+bot/**/.env*
+bot/**/config*.json
+!bot/config.example.json
+*.log
