@@ -7,8 +7,21 @@ import { DECOR_LAYER, type Viewer } from './viewer.ts';
 /** Pointer travel beyond this (CSS px) between down and up is a drag, never a click. */
 export const DRAG_THRESHOLD_PX = 4;
 
-export function isClick(down: { x: number; y: number }, up: { x: number; y: number }): boolean {
-  return Math.hypot(up.x - down.x, up.y - down.y) <= DRAG_THRESHOLD_PX;
+/** A finger wobbles more than a mouse: a tap may travel this far and still select. */
+export const TOUCH_TAP_THRESHOLD_PX = 10;
+
+export function isClick(
+  down: { x: number; y: number },
+  up: { x: number; y: number },
+  pointerType = 'mouse',
+): boolean {
+  const limit = pointerType === 'touch' ? TOUCH_TAP_THRESHOLD_PX : DRAG_THRESHOLD_PX;
+  return Math.hypot(up.x - down.x, up.y - down.y) <= limit;
+}
+
+/** Only a mouse or pen hovers: a finger never shows the hover highlight or tooltip. */
+export function hoversWith(pointerType: string): boolean {
+  return pointerType !== 'touch';
 }
 
 /** Only a plain primary-button press can become a pick; modified presses pan in OrbitControls. */
@@ -197,7 +210,7 @@ export function createPicker(
 
   // --- pointer handling ---------------------------------------------------------------------
   const pointers = new Set<number>();
-  let down: { x: number; y: number; id: number } | null = null;
+  let down: { x: number; y: number; id: number; type: string } | null = null;
   let dragging = false;
   let hoverPos: { x: number; y: number } | null = null;
   let hoverFrame = 0;
@@ -239,22 +252,28 @@ export function createPicker(
   function onPointerDown(e: PointerEvent) {
     pointers.add(e.pointerId);
     // A second finger/pointer turns the gesture into pan/zoom: never a click.
-    down = pointers.size === 1 && isPickClick(e) ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    down =
+      pointers.size === 1 && isPickClick(e) ? { x: e.clientX, y: e.clientY, id: e.pointerId, type: e.pointerType } : null;
     dragging = false;
+    if (!hoversWith(e.pointerType)) {
+      hoverPos = null; // a finger has no resting position to re-pick under
+      setHover(null);
+    }
   }
   function onPointerMove(e: PointerEvent) {
-    hoverPos = { x: e.clientX, y: e.clientY };
+    const pos = { x: e.clientX, y: e.clientY };
+    hoverPos = hoversWith(e.pointerType) ? pos : null;
     if (pointers.size) {
-      if (down && !dragging && !isClick(down, hoverPos)) dragging = true;
+      if (down && !dragging && !isClick(down, pos, down.type)) dragging = true;
       if (dragging || !down) setHover(null);
       return; // never pick while the user is pressing / dragging
     }
-    scheduleHover();
+    if (hoverPos) scheduleHover();
   }
   async function onPointerUp(e: PointerEvent) {
     pointers.delete(e.pointerId);
     const d = down;
-    const wasClick = !!d && e.pointerId === d.id && !dragging && isClick(d, { x: e.clientX, y: e.clientY });
+    const wasClick = !!d && e.pointerId === d.id && !dragging && isClick(d, { x: e.clientX, y: e.clientY }, d.type);
     if (!pointers.size) {
       down = null;
       dragging = false;

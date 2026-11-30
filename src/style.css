@@ -546,3 +546,177 @@ button:focus-visible,
   .heat { transform: none; }
   .notice, .notice.is-open { transform: translate(-50%, 0); }
 }
+
+/* --- phone layout (≤ 480 px) ------------------------------------------------------------- */
+/* Wider than that the sheet adds no box: the card and the list keep their own fixed places. */
+.sheet, .sheet-body { display: contents; }
+.sheet-bar { display: none; }
+
+@media (max-width: 480px) {
+  :root {
+    --gutter: 16px;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --bar-h: 56px;
+    --control-h: 46px; /* slider pill and 全身, borders included */
+    --dock: var(--safe-b); /* what the bottom controls stand on: the screen edge, or the sheet's bar */
+  }
+  body:has(.sheet:not([data-state='closed'])) { --dock: calc(var(--bar-h) + 1px + var(--safe-b)); }
+
+  /* The page never scrolls or zooms; only the panels' own lists scroll. */
+  html, body { touch-action: none; overscroll-behavior: none; }
+  .search-results, .card-body, .heat-rows { touch-action: pan-y; }
+
+  .search {
+    top: calc(var(--gutter) + var(--safe-t));
+    left: calc(var(--gutter) + var(--safe-l));
+    right: calc(var(--gutter) + var(--safe-r));
+    width: auto;
+    border-radius: 23px;
+    z-index: 4;
+  }
+  .search-field { height: 44px; }
+  .search-field input { font-size: 16px; } /* below 16 px iOS zooms the page on focus */
+  .search-results {
+    max-height: calc(100vh - var(--gutter) - var(--safe-t) - 44px - var(--dock) - var(--control-h) - 40px);
+    max-height: calc(100dvh - var(--gutter) - var(--safe-t) - 44px - var(--dock) - var(--control-h) - 40px);
+  }
+  .opt-name { font-size: 15px; }
+
+  .notice {
+    top: calc(var(--gutter) + var(--safe-t) + 44px + 8px);
+    min-width: 0;
+    max-width: calc(100vw - 2 * var(--gutter) - var(--safe-l) - var(--safe-r));
+  }
+
+  /* Slider and 全身 share one row above the sheet's bar. */
+  .peel {
+    left: calc(var(--gutter) + var(--safe-l) + 56px + 8px);
+    right: calc(var(--gutter) + var(--safe-r));
+    bottom: calc(var(--dock) + 12px);
+    transform: none;
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .peel input[type='range'] { flex: 1; min-width: 0; width: auto; height: 44px; }
+  .peel .peel-home { width: 56px; padding: 0; font-size: 14px; }
+
+  .credit {
+    left: calc(var(--gutter) + var(--safe-l));
+    right: calc(var(--gutter) + var(--safe-r));
+    bottom: calc(var(--dock) + 12px + var(--control-h) + 6px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* --- the sheet: a bar, and the card or list under it when open --- */
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    max-height: 60vh;
+    max-height: 60dvh;
+    padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .sheet[data-state='closed'] { display: none; }
+  .sheet-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: var(--bar-h);
+    padding: 0 20px;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sheet-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-chevron { flex: none; color: var(--muted); transition: transform 0.24s var(--ease); }
+  .sheet[data-state='open'] .sheet-chevron { transform: rotate(180deg); }
+  .sheet[data-state='open'] .sheet-bar { border-bottom: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+  .sheet-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height 0.24s var(--ease), visibility 0s linear 0.24s;
+  }
+  .sheet[data-state='open'] .sheet-body {
+    max-height: 60vh;
+    max-height: 60dvh; /* the sheet's own max-height is the real limit; the content area shrinks to fit */
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* The card and the list lose their own panel and placement inside the sheet. */
+  .sheet .card,
+  .sheet .heat {
+    position: static;
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 0;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .sheet .card:not(.is-open),
+  .sheet .heat:not(.is-open) { display: none; }
+  .sheet .card.is-open,
+  .sheet .heat.is-open { visibility: inherit; } /* the sheet body hides them while peeking */
+  /* On a short screen the whole card scrolls under the bar, header included, so the text gets the room. */
+  .sheet .card.is-open { display: block; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  .sheet .card-body { overflow: visible; }
+
+  .card-head { padding: 14px 20px 0; }
+  .card-title { font-size: 20px; }
+  .card-text { font-size: 15px; }
+  .chip { font-size: 13.5px; }
+  .release-row dt { font-size: 14px; line-height: 1.75; }
+  .heat-head { padding: 12px 20px 10px; align-items: center; }
+  .sheet .heat-title { /* the bar right above already says it; kept for screen readers */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .heat-name { font-size: 15px; }
+  .heat-group { font-size: 12.5px; }
+
+  /* Tap targets: at least 44 × 44 px. */
+  .icon-btn { width: 44px; height: 44px; margin: -8px -12px 0 0; }
+  .text-btn { min-height: 44px; min-width: 44px; margin: -6px -10px -6px 0; padding: 0 12px; font-size: 14px; }
+  .back-btn { min-height: 44px; margin: -12px 0 0 -8px; padding: 0 8px; font-size: 14px; }
+  .toggle { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .heat-row { min-height: 56px; }
+}
+
+@media (max-width: 480px) and (prefers-reduced-motion: reduce) {
+  .sheet-body, .sheet-chevron { transition: none !important; }
+}

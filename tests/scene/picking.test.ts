@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAG_THRESHOLD_PX, idToRgb, isClick, rgbToId } from '../../src/scene/picking.ts';
+import { DRAG_THRESHOLD_PX, hoversWith, idToRgb, isClick, rgbToId, TOUCH_TAP_THRESHOLD_PX } from '../../src/scene/picking.ts';
 
 describe('isClick', () => {
   it('treats movement up to 4 px as a click', () => {
@@ -10,6 +10,21 @@ describe('isClick', () => {
   it('treats more than 4 px as a drag', () => {
     expect(isClick({ x: 10, y: 10 }, { x: 14, y: 13 })).toBe(false);
     expect(isClick({ x: 0, y: 0 }, { x: 0, y: -5 })).toBe(false);
+  });
+  it('gives a finger tap up to 10 px of wobble', () => {
+    expect(TOUCH_TAP_THRESHOLD_PX).toBe(10);
+    expect(isClick({ x: 0, y: 0 }, { x: 6, y: 8 }, 'touch')).toBe(true);
+    expect(isClick({ x: 0, y: 0 }, { x: 0, y: 11 }, 'touch')).toBe(false);
+    expect(isClick({ x: 0, y: 0 }, { x: 6, y: 8 }, 'mouse')).toBe(false);
+    expect(isClick({ x: 0, y: 0 }, { x: 6, y: 8 }, 'pen')).toBe(false);
+  });
+});
+
+describe('hoversWith', () => {
+  it('lets a mouse or pen hover, never a finger', () => {
+    expect(hoversWith('mouse')).toBe(true);
+    expect(hoversWith('pen')).toBe(true);
+    expect(hoversWith('touch')).toBe(false);
   });
 });
 

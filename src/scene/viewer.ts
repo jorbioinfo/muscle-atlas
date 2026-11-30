@@ -103,6 +103,8 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   controls.maxDistance = 5;
   controls.rotateSpeed = 0.8;
   controls.zoomSpeed = 0.9;
+  // Phones: one finger orbits, two fingers pinch-zoom and pan (a tap selects: picking.ts).
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
   const panBounds = new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 3, 1));
 

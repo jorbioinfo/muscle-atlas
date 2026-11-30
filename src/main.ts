@@ -11,6 +11,7 @@ import { createViewer, fitDistance, type Viewer } from './scene/viewer.ts';
 import { getState, setState, subscribe, type VisualState } from './state.ts';
 import { catalogLookups, createController, createLatest } from './controller.ts';
 import { createCard, type Card } from './ui/card.ts';
+import { displayName } from './ui/card-view.ts';
 import { describeFailure, type FailureStage } from './ui/errors.ts';
 import { createHeatList } from './ui/heat-list.ts';
 import { dropLinkEntry, pickHighlightSource } from './ui/link-load.ts';
@@ -23,6 +24,7 @@ import {
 } from './ui/heat-view.ts';
 import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
+import { createSheet, sheetLabel } from './ui/sheet.ts';
 import { isTypingTarget } from './ui/search-view.ts';
 import { createSlider, type Slider } from './ui/slider.ts';
 import { createTooltip, tooltipLabel } from './ui/tooltip.ts';
@@ -38,6 +40,8 @@ const cardEl = document.querySelector<HTMLElement>('#card')!;
 const heatEl = document.querySelector<HTMLElement>('#heat')!;
 const noticeEl = document.querySelector<HTMLElement>('#notice')!;
 const creditEl = document.querySelector<HTMLElement>('#credit')!;
+const sheetEl = document.querySelector<HTMLElement>('#sheet')!;
+const sheetBar = document.querySelector<HTMLButtonElement>('#sheet-bar')!;
 const uiEls = [peelEl, searchEl, cardEl, heatEl, noticeEl, creditEl];
 
 let viewer: Viewer | null = null;
@@ -244,6 +248,8 @@ async function start() {
     cleanups.push(createSearch(searchEl, catalog, (id) => ctrl.selectMuscle(id)));
     const notice = createNotice(noticeEl);
     cleanups.push(() => notice.dispose());
+    const sheet = createSheet(sheetEl, sheetBar);
+    cleanups.push(() => sheet.dispose());
 
     // --- highlight ("heat map") --------------------------------------------------------------
     /** Drops `?highlight=` and the `#h=` link entry, so a reload does not bring the highlight back. */
@@ -256,6 +262,8 @@ async function start() {
       window.history.replaceState(window.history.state, '', url);
     }
     const highlightRequests = createLatest();
+    /** What the phone sheet's bar says about the current highlight list. */
+    let heatSummary: { title: string; count: number } | null = null;
     /** What a highlight call did: sided keys lit, and the keys the catalog does not know. */
     interface HighlightResult {
       lit: number;
@@ -264,6 +272,7 @@ async function start() {
     /** Applies a highlight, or clears it with null. `lit` 0 with a file: the model was left as it was. */
     function setHighlight(file: HighlightFile | null): HighlightResult {
       if (!file) {
+        heatSummary = null;
         // Only an active highlight is cleared: never drop a normal selection or move the camera.
         if (ctrl.clearHeat()) picker?.refreshHover();
         heatList.set(null);
@@ -277,7 +286,9 @@ async function start() {
         notice.show(note ?? '亮起檔案中沒有可標示的肌肉'); // nothing to light: leave the model as it is
         return { lit: 0, unknown: [...resolved.unknown] };
       }
-      heatList.set({ title: file.title ?? '亮起的肌肉', rows: heatRows(resolved, catalog), note });
+      const rows = heatRows(resolved, catalog);
+      heatList.set({ title: file.title ?? '亮起的肌肉', rows, note });
+      heatSummary = { title: file.title ?? '亮起的肌肉', count: rows.length };
       ctrl.setHeat(resolved.intensities);
       picker?.refreshHover();
       return { lit: resolved.intensities.size, unknown: [...resolved.unknown] };
@@ -399,6 +410,8 @@ async function start() {
         if (list && wasInCard) heatList.focusRow();
       }
       card.setReturn(!!s.heat);
+      const muscle = s.selected[0] === undefined ? undefined : catalog.byId(parseKey(s.selected[0]).id);
+      sheet.set(sheetLabel({ muscle: muscle ? displayName(muscle) : null, heat: s.heat ? heatSummary : null }));
     };
     let pickState: VisualState = { ...getState(), selected: [...getState().selected] };
     cleanups.push(
