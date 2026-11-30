@@ -193,6 +193,13 @@ function world(opts: { state?: BotState; raw?: RawAnalysis | (() => Promise<{ ra
     async appendHistory(entry) {
       events.push('history');
       history.push(entry);
+      return String(history.length - 1);
+    },
+    async updateHistory(id, entry) {
+      events.push('history-update');
+      const i = Number(id);
+      if (!Number.isInteger(i) || i < 0 || i >= history.length) throw new Error('unknown history id');
+      history[i] = entry;
     },
     async makeWorkDir() {
       const d = await mkdtemp(join(tmpdir(), 'pipeline-test-'));
@@ -291,8 +298,20 @@ describe('handleUpdate: owner video', () => {
     expect(h.estimatedCostUsd).toBeCloseTo(0.24, 10);
     expect(Object.keys(h)).not.toContain('caption');
     expect(JSON.stringify(h)).not.toContain('frame-');
+    expect(h.delivered).toBe(true);
     expect(w.state().count).toBe(1);
     noSecrets(w);
+  });
+
+  it('the paid result is in history (delivered false) before the analysis is sent, then marked delivered (M2)', async () => {
+    const w = world();
+    await handleUpdate(video(), w.deps);
+    const analysisSend = w.events.findIndex((e) => e.startsWith('send:') && e.includes('#h=1.'));
+    expect(w.events.indexOf('history')).toBeGreaterThanOrEqual(0);
+    expect(w.events.indexOf('history')).toBeLessThan(analysisSend);
+    expect(w.events.indexOf('history-update')).toBeGreaterThan(analysisSend);
+    expect(w.history).toHaveLength(1);
+    expect(w.history[0]).toMatchObject({ outcome: 'analysed', delivered: true, title: '右手側拉' });
   });
 
   it('takes the slot and saves it before replying, downloading or calling Claude', async () => {
@@ -347,11 +366,14 @@ describe('handleUpdate: owner video', () => {
     expect(w.history[0]).toMatchObject({ outcome: 'not-climbing', usage: { inputTokens: 50_000, outputTokens: 2_000 } });
   });
 
-  it('nothing valid in the answer: received, failed', async () => {
+  it('nothing valid in the answer: received, failed; work dir removed (M10)', async () => {
     const w = world({ raw: { ...goodRaw(), targets: [{ key: 'nope', value: 0.5 }] } });
     await handleUpdate(video(), w.deps);
     expect(w.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
     expect(w.history[0]).toMatchObject({ outcome: 'nothing-valid' });
+    expect(w.removed).toHaveLength(1);
+    expect(existsSync(w.removed[0]!)).toBe(false);
+    expect(w.state().count).toBe(1);
   });
 
   it('analyst throws an error carrying the secrets: received, failed; log redacted; work dir removed', async () => {
@@ -388,6 +410,9 @@ describe('handleUpdate: owner video', () => {
     await handleUpdate(video(), w.deps);
     expect(w.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
     expect(w.history[0]).toMatchObject({ outcome: 'format-error', estimatedCostUsd: 4 });
+    expect(w.removed).toHaveLength(1); // M10: work dir removed on the format-error path too
+    expect(existsSync(w.removed[0]!)).toBe(false);
+    expect(w.state().count).toBe(1);
   });
 
   it('a reply that cannot fit (composeReply throws): received, failed — never an over-long send', async () => {
@@ -399,7 +424,7 @@ describe('handleUpdate: owner video', () => {
     expect(w.removed).toHaveLength(1);
   });
 
-  it('failing to send the analysis: tries failed, logs, still removes the work dir', async () => {
+  it('failing to send the analysis: tries failed, logs, still removes the work dir; the paid result stays in history (M2, M10)', async () => {
     const w = world();
     let n = 0;
     w.ctl.send = async () => {
@@ -407,12 +432,30 @@ describe('handleUpdate: owner video', () => {
       if (n >= 2) throw new Error(`send failed bot${TOKEN}`);
     };
     await handleUpdate(video(), w.deps);
+    const attempts = w.events.filter((e) => e.startsWith('send:'));
+    expect(attempts).toHaveLength(3);
+    expect(attempts[0]).toBe(`send:${MESSAGES.received}`);
+    expect(attempts[1]).toContain('#h=1.');
+    expect(attempts[2]).toBe(`send:${MESSAGES.failed}`);
     expect(w.removed).toHaveLength(1);
+    expect(existsSync(w.removed[0]!)).toBe(false);
     expect(w.logs.length).toBeGreaterThan(0);
+    expect(w.history).toHaveLength(1);
+    expect(w.history[0]).toMatchObject({ outcome: 'analysed', delivered: false, title: '右手側拉', targets: EXPECTED_TARGETS });
+    expect(w.events).not.toContain('history-update');
+    expect(w.state().count).toBe(1); // Claude was paid: the slot stays used
     noSecrets(w);
   });
 
-  it('a history write failure after the reply is only logged (no second reply)', async () => {
+  it('a reply that cannot be built after Claude answered still keeps the paid result in history (M2)', async () => {
+    const w = world();
+    w.deps.cfg = cfg({ siteUrl: 'https://example.test/' + 'a'.repeat(5000) + '/' });
+    await handleUpdate(video(), w.deps);
+    expect(w.history).toHaveLength(1);
+    expect(w.history[0]).toMatchObject({ outcome: 'analysed', delivered: false });
+  });
+
+  it('a history write failure before sending does not stop the reply', async () => {
     const w = world();
     w.deps.store.appendHistory = async () => {
       throw new Error('disk full');
@@ -420,7 +463,103 @@ describe('handleUpdate: owner video', () => {
     await handleUpdate(video(), w.deps);
     expect(w.texts()).toHaveLength(2);
     expect(w.texts()[1]).toContain('#h=1.');
+    expect(w.events).not.toContain('history-update');
+  });
+
+  it('a history write failure after the reply is only logged (no second reply)', async () => {
+    const w = world();
+    w.deps.store.updateHistory = async () => {
+      throw new Error('disk full');
+    };
+    await handleUpdate(video(), w.deps);
+    expect(w.texts()).toHaveLength(2);
+    expect(w.texts()[1]).toContain('#h=1.');
     expect(w.logs.some((l) => l.includes('disk full'))).toBe(true);
+  });
+
+  it('a generic download failure (not TooBigError): received, failed; work dir removed; slot given back (M10, V1)', async () => {
+    const w = world();
+    w.ctl.download = async () => {
+      throw new Error('Telegram getFile：連線失敗');
+    };
+    await handleUpdate(video(), w.deps);
+    expect(w.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
+    expect(w.analyses).toEqual([]);
+    expect(w.removed).toHaveLength(1);
+    expect(existsSync(w.removed[0]!)).toBe(false);
+    expect(w.state()).toEqual({ offset: 0, day: TODAY, count: 0 });
+    expect(w.saved.map((s) => s.count)).toEqual([1, 0]); // taken and saved first, given back after
+  });
+
+  it('a too-big download and an ffmpeg failure also give the slot back (V1)', async () => {
+    const big = world({ state: { offset: 0, day: TODAY, count: 3 } });
+    big.ctl.download = async () => {
+      throw new TooBigError();
+    };
+    await handleUpdate(video({ size: null }), big.deps);
+    expect(big.texts()).toEqual([MESSAGES.received, MESSAGES.tooBig]);
+    expect(big.state().count).toBe(3);
+
+    const ff = world({ state: { offset: 0, day: TODAY, count: 3 } });
+    ff.deps.frames.probe = async () => {
+      throw new Error('ffprobe 失敗');
+    };
+    await handleUpdate(video(), ff.deps);
+    expect(ff.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
+    expect(ff.analyses).toEqual([]);
+    expect(ff.state().count).toBe(3);
+  });
+
+  it('once Claude was called the slot stays used, whatever happens next (V1)', async () => {
+    const w = world({
+      raw: async () => {
+        throw new Error('overloaded');
+      },
+    });
+    await handleUpdate(video(), w.deps);
+    expect(w.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
+    expect(w.state().count).toBe(1);
+    expect(w.saved.map((s) => s.count)).toEqual([1]);
+  });
+
+  it('giving the slot back never goes below 0, never touches another day, never lifts a locked count (V1)', async () => {
+    for (const midway of [
+      { offset: 0, day: TODAY, count: 0 },
+      { offset: 0, day: '2026-12-01', count: 0 },
+      { offset: 0, day: TODAY, count: Number.MAX_SAFE_INTEGER },
+    ]) {
+      const w = world();
+      w.ctl.download = async () => {
+        await w.deps.store.saveState(midway); // the state changed while the video was downloading
+        throw new Error('down');
+      };
+      await handleUpdate(video(), w.deps);
+      expect(w.state()).toEqual(midway);
+    }
+  });
+
+  it('a failure to give the slot back is only logged', async () => {
+    const w = world();
+    w.ctl.download = async () => {
+      w.ctl.saveFails = 1;
+      throw new Error('down');
+    };
+    await expect(handleUpdate(video(), w.deps)).resolves.toBeUndefined();
+    expect(w.texts()).toEqual([MESSAGES.received, MESSAGES.failed]);
+    expect(w.state().count).toBe(1); // fails closed: the slot stays used
+    expect(w.logs.some((l) => l.includes('disk full'))).toBe(true);
+  });
+
+  it('a failed `received` send: no work dir, no download, no Claude; slot given back (M10, V1)', async () => {
+    const w = world();
+    w.ctl.send = async () => {
+      throw new Error('network');
+    };
+    await handleUpdate(video(), w.deps);
+    expect(w.events.filter((e) => e === 'mkdir')).toEqual([]);
+    expect(w.downloads).toEqual([]);
+    expect(w.analyses).toEqual([]);
+    expect(w.state().count).toBe(0);
   });
 
   it('the slot cannot be saved: failed, no download, no Claude', async () => {
@@ -505,13 +644,22 @@ describe('handleUpdate: strangers', () => {
     expect(w.downloads).toEqual([]);
   });
 
-  it('pairing mode /start: zero sends; stdout shows the sender id', async () => {
+  it('pairing mode /start: zero sends; stdout shows the local time and the sender id (T7.1)', async () => {
     const w = world();
     w.deps.cfg = cfg({ allowedUserId: null });
     await handleUpdate(command('/start', STRANGER), w.deps);
     expect(w.sent).toEqual([]);
-    expect(w.printed).toHaveLength(1);
-    expect(w.printed[0]).toContain(`你的 Telegram 編號：${STRANGER}`);
+    expect(w.printed).toEqual([`[14:00:00] 你的 Telegram 編號：${STRANGER}`]);
+  });
+
+  it('pairing mode /start in a group chat prints nothing and sends nothing (M10)', async () => {
+    const w = world();
+    w.deps.cfg = cfg({ allowedUserId: null });
+    for (const type of ['group', 'supergroup', 'channel']) {
+      await handleUpdate({ ...command('/start', OWNER), chatId: -100, allowedCheck: { from: { id: OWNER }, chat: { type } } }, w.deps);
+    }
+    expect(w.printed).toEqual([]);
+    expect(w.sent).toEqual([]);
   });
 
   it('pairing mode: videos and other commands are not served and print nothing', async () => {

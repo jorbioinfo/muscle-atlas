@@ -152,8 +152,8 @@ describe('createAnalyst', () => {
     expect(f.requests).toHaveLength(2);
   });
 
-  it('an output over the size bounds is a format error even if the client returned it', async () => {
-    const big = { ...good, targets: Array.from({ length: 151 }, (_, i) => ({ key: `m${i}`, value: 0.1 })) };
+  it('an output over the anti-DoS bounds is a format error even if the client returned it', async () => {
+    const big = { ...good, targets: Array.from({ length: 301 }, (_, i) => ({ key: `m${i}`, value: 0.1 })) };
     const f = fake([ok(big), ok(big)]);
     await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).rejects.toBeInstanceOf(AnalysisFormatError);
   });
@@ -191,8 +191,8 @@ describe('createAnalyst', () => {
     expect((err as AnalysisFormatError).usage).toEqual({ input: 2000, output: 400 });
   });
 
-  it('the SDK client gets the key only, a fixed host, a 5-minute timeout and one retry', () => {
-    expect(ANALYST_TIMEOUT_MS).toBe(5 * 60 * 1000);
+  it('the SDK client gets the key only, a fixed host, a 10-minute timeout and one retry', () => {
+    expect(ANALYST_TIMEOUT_MS).toBe(10 * 60 * 1000);
     expect(ANALYST_MAX_RETRIES).toBe(1);
     expect(anthropicClientOptions(KEY)).toEqual({
       apiKey: KEY,
@@ -201,6 +201,17 @@ describe('createAnalyst', () => {
       timeout: ANALYST_TIMEOUT_MS,
       maxRetries: ANALYST_MAX_RETRIES,
     });
+  });
+
+  it('six priorities and a 61-char title are used as they are, with no second (paid) call (M1)', async () => {
+    const wide = {
+      ...good,
+      title: '題'.repeat(61),
+      priorities: Array.from({ length: 6 }, (_, i) => ({ key: 'group:forearm', reason: `理由${i}` })),
+    };
+    const f = fake([ok(wide)]);
+    await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).resolves.toMatchObject({ raw: wide });
+    expect(f.requests).toHaveLength(1);
   });
 
   it('refuses no frames or non-JPEG data before any call', async () => {
@@ -215,15 +226,29 @@ describe('createAnalyst', () => {
 describe('RawAnalysisSchema bounds', () => {
   const parse = (v: unknown) => RawAnalysisSchema.safeParse(v).success;
   it('accepts a normal answer', () => expect(parse(good)).toBe(true));
-  it('bounds counts and lengths', () => {
-    expect(parse({ ...good, targets: Array.from({ length: 150 }, () => ({ key: 'k', value: 1 })) })).toBe(true);
-    expect(parse({ ...good, targets: Array.from({ length: 151 }, () => ({ key: 'k', value: 1 })) })).toBe(false);
-    expect(parse({ ...good, priorities: Array.from({ length: 6 }, () => ({ key: 'k', reason: 'r' })) })).toBe(false);
-    expect(parse({ ...good, title: 'x'.repeat(61) })).toBe(false);
-    expect(parse({ ...good, summary: 'x'.repeat(1201) })).toBe(false);
-    expect(parse({ ...good, confidenceReason: 'x'.repeat(201) })).toBe(false);
-    expect(parse({ ...good, priorities: [{ key: 'k', reason: 'x'.repeat(201) }] })).toBe(false);
-    expect(parse({ ...good, targets: [{ key: 'k'.repeat(81), value: 1 }] })).toBe(false);
+  it('accepts what checkAnalysis trims anyway (6 priorities, a 61-char title, long text): no paid retry (M1)', () => {
+    expect(parse({ ...good, priorities: Array.from({ length: 6 }, () => ({ key: 'k', reason: 'r' })) })).toBe(true);
+    expect(parse({ ...good, title: 'x'.repeat(61) })).toBe(true);
+    expect(parse({ ...good, summary: 'x'.repeat(1201) })).toBe(true);
+    expect(parse({ ...good, confidenceReason: 'x'.repeat(201) })).toBe(true);
+    expect(parse({ ...good, priorities: [{ key: 'k', reason: 'x'.repeat(201) }] })).toBe(true);
+    expect(parse({ ...good, targets: [{ key: 'k'.repeat(81), value: 1 }] })).toBe(true);
+  });
+  it('keeps anti-DoS bounds on counts and lengths', () => {
+    const cases: [number, (n: number) => unknown][] = [
+      [300, (n) => ({ ...good, targets: Array.from({ length: n }, () => ({ key: 'k', value: 1 })) })],
+      [20, (n) => ({ ...good, priorities: Array.from({ length: n }, () => ({ key: 'k', reason: 'r' })) })],
+      [400, (n) => ({ ...good, title: 'x'.repeat(n) })],
+      [4000, (n) => ({ ...good, summary: 'x'.repeat(n) })],
+      [1000, (n) => ({ ...good, confidenceReason: 'x'.repeat(n) })],
+      [1000, (n) => ({ ...good, priorities: [{ key: 'k', reason: 'x'.repeat(n) }] })],
+      [200, (n) => ({ ...good, priorities: [{ key: 'k'.repeat(n), reason: 'r' }] })],
+      [200, (n) => ({ ...good, targets: [{ key: 'k'.repeat(n), value: 1 }] })],
+    ];
+    for (const [max, make] of cases) {
+      expect(parse(make(max))).toBe(true);
+      expect(parse(make(max + 1))).toBe(false);
+    }
     expect(parse({ ...good, confidence: 'certain' })).toBe(false);
   });
 });

@@ -11,8 +11,10 @@ import { redact } from './redact.ts';
 export interface Store {
   loadState(): Promise<BotState>;
   saveState(s: BotState): Promise<void>;
-  /** One JSON file per analysis, no media. */
-  appendHistory(entry: object): Promise<void>;
+  /** One JSON file per analysis, no media. Returns the entry's id, for `updateHistory`. */
+  appendHistory(entry: object): Promise<string>;
+  /** Replaces (atomically) an entry this store wrote; refuses any other id. */
+  updateHistory(id: string, entry: object): Promise<void>;
   makeWorkDir(): Promise<string>;
   removeWorkDir(dir: string): Promise<void>;
   /** Redacted, one line, to bot.log and stdout. */
@@ -30,17 +32,18 @@ export interface StoreOptions {
   remove?: (dir: string) => Promise<void>;
 }
 
-const WORK_PREFIX = 'muscle-atlas-bot-';
+/** Work dirs are `mkdtemp(<os temp dir>/muscle-atlas-bot-)`: this prefix plus six letters or digits. */
+export const WORK_PREFIX = 'muscle-atlas-bot-';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A count no daily limit reaches: what a corrupt state file loads as, so the cap fails closed. */
 const LOCKED_COUNT = Number.MAX_SAFE_INTEGER;
 const MAX_LOG_LINE = 4000;
 
 /** `dir` as a private directory of ours: created 700 if missing, tightened to 700, never a symlink. */
-function ensurePrivateDir(dir: string): void {
+export function ensurePrivateDir(dir: string): void {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const st = lstatSync(dir);
-  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${dir} 必須是資料夾（不能是捷徑）`);
+  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${dir} 必須是一般資料夾（不能是符號連結）`);
   if (typeof process.getuid === 'function' && st.uid !== process.getuid()) throw new Error(`${dir} 必須屬於目前的使用者`);
   if ((st.mode & 0o777) !== 0o700) chmodSync(dir, 0o700);
 }
@@ -93,6 +96,7 @@ export function createStore(opts: StoreOptions): Store {
   const historyDir = join(dir, 'history');
   const logPath = join(dir, 'bot.log');
   const workDirs = new Set<string>();
+  const historyIds = new Set<string>(); // file names this store wrote under history/
 
   ensurePrivateDir(dir);
   if (existsSync(logPath)) chmodSync(logPath, 0o600);
@@ -153,7 +157,25 @@ export function createStore(opts: StoreOptions): Store {
     async appendHistory(entry) {
       ensurePrivateDir(historyDir);
       const stamp = now().toISOString().replace(/[:.]/g, '-');
-      await writeNew(join(historyDir, `${stamp}-${randomBytes(4).toString('hex')}.json`), JSON.stringify(entry, null, 2) + '\n');
+      const id = `${stamp}-${randomBytes(4).toString('hex')}.json`;
+      await writeNew(join(historyDir, id), JSON.stringify(entry, null, 2) + '\n');
+      historyIds.add(id);
+      return id;
+    },
+
+    async updateHistory(id, entry) {
+      // Exact match against names this store wrote: never a path, never someone else's file.
+      if (typeof id !== 'string' || !historyIds.has(id)) throw new Error('拒絕改寫：這不是機器人這次寫的歷史紀錄');
+      ensurePrivateDir(historyDir);
+      // A new 600 file (exclusive create, so never through a symlink), then renamed over the entry.
+      const tmp = join(historyDir, `.${id}.${randomBytes(6).toString('hex')}.tmp`);
+      try {
+        await writeNew(tmp, JSON.stringify(entry, null, 2) + '\n');
+        await rename(tmp, join(historyDir, id));
+      } catch (err) {
+        await rm(tmp, { force: true }).catch(() => {});
+        throw err;
+      }
     },
 
     async makeWorkDir() {

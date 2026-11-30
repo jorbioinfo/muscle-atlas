@@ -82,13 +82,48 @@ function usageEntry(usage: Usage | null, model: string) {
   };
 }
 
-/** History is bookkeeping: a write failure is logged and never changes what the owner was told. */
-async function record(deps: PipelineDeps, entry: object): Promise<void> {
+/**
+ * History is bookkeeping: a write failure is logged and never changes what the owner was told.
+ * Returns the entry's id, or null when it could not be written.
+ */
+async function record(deps: PipelineDeps, entry: object): Promise<string | null> {
   try {
-    await deps.store.appendHistory(entry);
+    return await deps.store.appendHistory(entry);
   } catch (err) {
     deps.store.log(`歷史紀錄寫入失敗：${describe(err, deps.cfg)}`);
+    return null;
   }
+}
+
+/** Replaces a history entry written by `record`; a failure is only logged. */
+async function rewrite(deps: PipelineDeps, id: string, entry: object): Promise<void> {
+  try {
+    await deps.store.updateHistory(id, entry);
+  } catch (err) {
+    deps.store.log(`歷史紀錄更新失敗：${describe(err, deps.cfg)}`);
+  }
+}
+
+/**
+ * Gives back the daily slot `handleUpdate` took for this video, for a failure before Claude was
+ * called (nothing was spent). Only a slot of `day`, never below 0, never a locked or over-limit
+ * count: a doubt keeps the slot used (fail closed). Never throws.
+ */
+async function giveSlotBack(deps: PipelineDeps, day: string): Promise<void> {
+  try {
+    const s = await deps.store.loadState();
+    if (s.day !== day || !Number.isSafeInteger(s.count) || s.count < 1 || s.count > deps.cfg.dailyLimit) return;
+    await deps.store.saveState({ ...s, count: s.count - 1 });
+    deps.store.log('還沒送去分析就失敗了，這次不算今天的次數');
+  } catch (err) {
+    deps.store.log(`今天的次數沒能退回（這次仍算一次）：${describe(err, deps.cfg)}`);
+  }
+}
+
+/** Local wall-clock time `HH:MM:SS`, as the owner's phone shows it. */
+function localClock(date: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
 }
 
 function analysedEntry(deps: PipelineDeps, a: CheckedAnalysis, usage: Usage) {
@@ -108,14 +143,17 @@ function analysedEntry(deps: PipelineDeps, a: CheckedAnalysis, usage: Usage) {
 }
 
 /**
- * Download → frames → Claude → checked answer → reply. Runs only after the owner check, the size
- * check and a saved daily slot. The work dir is removed on every path.
+ * Download → frames → Claude → checked answer → history → reply. Runs only after the owner check,
+ * the size check and a saved daily slot of `slotDay`. A failure before Claude is called gives that
+ * slot back; once Claude is called it stays used. A checked (paid) result is written to history
+ * before it is sent, then marked delivered. The work dir is removed on every path.
  */
-async function analyseVideo(u: Incoming, deps: PipelineDeps): Promise<void> {
+async function analyseVideo(u: Incoming, deps: PipelineDeps, slotDay: string): Promise<void> {
   const { cfg, store } = deps;
   const v = u.video!;
   let dir: string | null = null;
   let done = false; // the final reply went out: later failures are only logged
+  let spending = false; // Claude has been called: the slot is never given back from here on
   try {
     if (!(await reply(deps, u.chatId, MESSAGES.received))) throw new Error('「收到影片」訊息送不出去');
     dir = await store.makeWorkDir();
@@ -131,6 +169,7 @@ async function analyseVideo(u: Incoming, deps: PipelineDeps): Promise<void> {
     }
 
     let result: Awaited<ReturnType<Analyst['analyse']>>;
+    spending = true;
     try {
       result = await deps.analyst.analyse(jpegs, v.caption, catalogPromptList(deps.catalog));
     } catch (err) {
@@ -149,6 +188,10 @@ async function analyseVideo(u: Incoming, deps: PipelineDeps): Promise<void> {
       return;
     }
 
+    // The paid result is kept before anything can fail to deliver it: history says whether it was sent.
+    const entry = analysedEntry(deps, checked, result.usage);
+    const historyId = await record(deps, { ...entry, delivered: false });
+
     const link = await buildHighlightUrl(cfg.siteUrl, checked.file);
     const text = composeReply(checked, link, { sparse: isSparse(durationSec, cfg.maxFrames) });
     if (text.length > TELEGRAM_MAX) throw new Error('回覆超過 Telegram 的長度上限');
@@ -158,9 +201,10 @@ async function analyseVideo(u: Incoming, deps: PipelineDeps): Promise<void> {
       `分析完成：${Object.keys(checked.file.targets).length} 個目標，略過 ${checked.dropped.length} 個代號，` +
         `token ${result.usage.input}/${result.usage.output}`,
     );
-    await record(deps, analysedEntry(deps, checked, result.usage));
+    if (historyId !== null) await rewrite(deps, historyId, { ...entry, delivered: true });
   } catch (err) {
     store.log(`分析失敗：${describe(err, cfg)}`);
+    if (!spending) await giveSlotBack(deps, slotDay);
     if (!done) await reply(deps, u.chatId, err instanceof TooBigError ? MESSAGES.tooBig : MESSAGES.failed);
   } finally {
     if (dir !== null) {
@@ -175,7 +219,8 @@ async function analyseVideo(u: Incoming, deps: PipelineDeps): Promise<void> {
 
 /**
  * One Telegram update. Order for a video: owner check (before anything else), declared size,
- * daily slot taken AND saved, then `received` and the work. Never throws.
+ * daily slot taken AND saved, then `received` and the work (which gives the slot back only for a
+ * failure before Claude is called). Never throws.
  */
 export async function handleUpdate(u: Incoming, deps: PipelineDeps): Promise<void> {
   const { cfg, store } = deps;
@@ -189,7 +234,8 @@ export async function handleUpdate(u: Incoming, deps: PipelineDeps): Promise<voi
         u.allowedCheck.chat.type === 'private' &&
         typeof u.senderId === 'number' &&
         Number.isSafeInteger(u.senderId);
-      if (pairing) (deps.print ?? console.log)(`你的 Telegram 編號：${u.senderId}`);
+      // Local time, so the owner can match the line to the /start they just sent.
+      if (pairing) (deps.print ?? console.log)(`[${localClock(deps.now())}] 你的 Telegram 編號：${u.senderId}`);
       return;
     }
 
@@ -210,8 +256,9 @@ export async function handleUpdate(u: Incoming, deps: PipelineDeps): Promise<voi
     }
 
     // The slot is saved before any spending, so a crash mid-analysis still counts it.
+    const today = localDay(deps.now());
     try {
-      const slot = takeSlot(await store.loadState(), localDay(deps.now()), cfg.dailyLimit);
+      const slot = takeSlot(await store.loadState(), today, cfg.dailyLimit);
       if (!slot.ok) {
         store.log('今天的分析次數已用完');
         await reply(deps, u.chatId, MESSAGES.dailyLimit);
@@ -224,7 +271,7 @@ export async function handleUpdate(u: Incoming, deps: PipelineDeps): Promise<voi
       return;
     }
 
-    await analyseVideo(u, deps);
+    await analyseVideo(u, deps, today);
   } catch (err) {
     store.log(`處理訊息失敗：${describe(err, cfg)}`);
   }
@@ -272,6 +319,7 @@ export async function runLoop(deps: PipelineDeps, signal: AbortSignal): Promise<
     loadState: () => store.loadState(),
     saveState: (s) => store.saveState(s),
     appendHistory: (e) => store.appendHistory(e),
+    updateHistory: (id, e) => store.updateHistory(id, e),
     log: (l) => store.log(l),
     async makeWorkDir() {
       const d = await store.makeWorkDir();

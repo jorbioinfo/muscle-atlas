@@ -7,7 +7,7 @@ const DISCLAIMER = '依畫面推估，不是量測。';
 /** Fixed bot texts. Sent as plain text (no parse mode), so nothing here needs escaping. */
 export const MESSAGES = {
   received: '收到影片了，正在分析，大約需要一兩分鐘。',
-  help: '傳一段攀岩影片給我（檔案 20 MB 以內），我會看畫面推估哪些肌肉出力最多，回覆文字說明和一個能在網站上看亮起肌肉的連結。',
+  help: '傳一段攀岩影片給我（檔案 20 MB 以內），我會看畫面推估哪些肌肉出力最多、建議先放鬆哪幾條，回覆文字說明和一個能在網站上看亮起肌肉的連結。',
   tooBig: '影片檔案太大了，請剪短或降低畫質後再傳一次。',
   notVideo: '請直接傳攀岩影片給我，照片或其他檔案沒辦法分析。',
   notClimbing: '畫面看起來不像攀岩，這次沒有分析。',
@@ -45,7 +45,7 @@ function build(a: CheckedAnalysis, p: Parts, link: string, sparse: boolean): str
       const reason = p.reasons[i] ?? '';
       return reason ? `${i + 1}. ${pr.name}：${reason}` : `${i + 1}. ${pr.name}`;
     });
-    blocks.push(['主要出力的肌肉：', ...rows].join('\n'));
+    blocks.push(['建議先放鬆：', ...rows].join('\n'));
   }
   const conf = `可信度：${CONFIDENCE_ZH[a.confidence] ?? '低'}${p.confidenceReason ? `。${p.confidenceReason}` : ''}`;
   blocks.push([conf, ...(sparse ? [MESSAGES.sparseNote] : []), DISCLAIMER].join('\n'));

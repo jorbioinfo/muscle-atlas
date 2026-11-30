@@ -30,17 +30,20 @@ export class AnalysisFormatError extends Error {
 
 /**
  * The answer's schema. Structured outputs do not accept `maxLength`/`maxItems`; the SDK moves them
- * into the schema description (so the model sees them) and enforces them when parsing. They are
- * enforced here again after parsing, so the bounds hold whatever the SDK does.
+ * into the schema description and enforces them only when parsing, so the model's output grammar
+ * does not hold it to them. Breaking one is a format error: a paid retry, maybe a failed analysis.
+ * So these are anti-DoS bounds only, far above what a normal answer needs; the owner-facing limits
+ * (title 60, 5 priorities, short reasons) are applied by `checkAnalysis`, which trims instead of
+ * failing. They are enforced here again after parsing, so the bounds hold whatever the SDK does.
  */
 export const RawAnalysisSchema = z.object({
   notClimbing: z.boolean(),
-  title: z.string().max(60),
-  summary: z.string().max(1200),
-  targets: z.array(z.object({ key: z.string().max(80), value: z.number() })).max(150),
-  priorities: z.array(z.object({ key: z.string().max(80), reason: z.string().max(200) })).max(5),
+  title: z.string().max(400),
+  summary: z.string().max(4000),
+  targets: z.array(z.object({ key: z.string().max(200), value: z.number() })).max(300),
+  priorities: z.array(z.object({ key: z.string().max(200), reason: z.string().max(1000) })).max(20),
   confidence: z.enum(['high', 'medium', 'low']),
-  confidenceReason: z.string().max(200),
+  confidenceReason: z.string().max(1000),
 }) satisfies z.ZodType<RawAnalysis>;
 
 type ParseParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
@@ -61,8 +64,12 @@ export interface AnalystClient {
 }
 
 const MAX_TOKENS = 16000;
-/** Per HTTP attempt. Worst case per analysis: 5 min × (1 + 1 SDK retry) × 2 format attempts = 20 min. */
-export const ANALYST_TIMEOUT_MS = 5 * 60 * 1000;
+/**
+ * Per HTTP attempt: the SDK's own non-streaming default, room for a slow but valid 16000-token
+ * answer (the SDK retries a timeout, so too short a limit means two billed requests and a failure).
+ * Worst case per analysis: 10 min × (1 + 1 SDK retry) × 2 format attempts = 40 min.
+ */
+export const ANALYST_TIMEOUT_MS = 10 * 60 * 1000;
 /** SDK retries of 408/409/429/5xx and connection errors (SDK default is 2). */
 export const ANALYST_MAX_RETRIES = 1;
 const BASE_URL = 'https://api.anthropic.com';

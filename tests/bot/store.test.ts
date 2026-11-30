@@ -138,6 +138,35 @@ describe('createStore', () => {
     expect(titles.sort()).toEqual(['a', 'b']);
   });
 
+  it('updateHistory replaces an entry this store wrote, atomically and still 600 (M2)', async () => {
+    const s = make();
+    const id = await s.appendHistory({ title: 'a', delivered: false });
+    await s.updateHistory(id, { title: 'a', delivered: true });
+    const files = await readdir(join(dir, 'history'));
+    expect(files).toEqual([id]);
+    expect(JSON.parse(await readFile(join(dir, 'history', id), 'utf8'))).toEqual({ title: 'a', delivered: true });
+    expect((await stat(join(dir, 'history', id))).mode & 0o777).toBe(0o600);
+  });
+
+  it('updateHistory refuses any id it did not write, and writes nothing for it', async () => {
+    const s = make();
+    const id = await s.appendHistory({ title: 'a' });
+    await writeFile(join(dir, 'history', 'other.json'), '{"keep":true}');
+    for (const bad of ['other.json', '../state.json', `../history/${id}`, join(dir, 'history', id), '', 'x/../' + id]) {
+      await expect(s.updateHistory(bad, { title: 'evil' })).rejects.toThrow();
+    }
+    expect(await readFile(join(dir, 'history', 'other.json'), 'utf8')).toBe('{"keep":true}');
+    expect(existsSync(join(dir, 'state.json'))).toBe(false);
+    expect((await readdir(join(dir, 'history'))).sort()).toEqual([id, 'other.json'].sort());
+  });
+
+  it('a symlinked store directory is refused with a plain-word message', async () => {
+    const elsewhere = join(home, 'elsewhere');
+    await mkdir(elsewhere);
+    await symlink(elsewhere, dir);
+    expect(() => make()).toThrow(/符號連結/);
+  });
+
   it('makeWorkDir creates a private dir under the temp dir; removeWorkDir deletes it', async () => {
     const s = make();
     const w = await s.makeWorkDir();

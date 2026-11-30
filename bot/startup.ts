@@ -70,7 +70,7 @@ export function loadConfigFile(path: string = CONFIG_PATH, fs: ConfigFileDeps = 
 
   let json: unknown;
   try {
-    json = JSON.parse(text.replace(/^﻿/, '')); // a BOM some editors add is not an error
+    json = JSON.parse(text.replace(/^\uFEFF/, '')); // a BOM some editors add is not an error
   } catch {
     throw new StartupError(
       `設定檔 ${path} 不是正確的 JSON 格式。常見原因：少了逗號或引號、最後一項後面多了逗號、用了「」或彎引號。\n` +

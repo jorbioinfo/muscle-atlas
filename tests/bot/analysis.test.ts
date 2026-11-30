@@ -278,6 +278,26 @@ describe('checkAnalysis bounds untrusted text (fix round 1)', () => {
     expect(cps(a.priorities[0]!.reason)).toBeLessThanOrEqual(200);
   });
 
+  it('trims what the schema no longer bounds tightly: title to 60, summary to 1200, priorities to 5 (M1)', () => {
+    const keys = ['biceps-brachii', 'brachialis', 'brachioradialis', 'latissimus-dorsi', 'teres-major', 'infraspinatus'];
+    const a = ok(
+      checkAnalysis(
+        raw({
+          title: '題'.repeat(399) + '🧗',
+          summary: '長'.repeat(3999),
+          targets: keys.map((key) => ({ key, value: 0.5 })),
+          priorities: Array.from({ length: 20 }, (_, i) => ({ key: keys[i % keys.length]!, reason: '理'.repeat(999) })),
+        }),
+        catalog,
+      ),
+    );
+    expect(cps(a.title)).toBe(60);
+    expect(a.file.title).toBe(a.title);
+    expect(cps(a.summary)).toBe(1200);
+    expect(a.priorities).toHaveLength(5);
+    for (const p of a.priorities) expect(cps(p.reason)).toBeLessThanOrEqual(200);
+  });
+
   it('a 5000-char confidenceReason still leaves the summary in the reply', () => {
     const a = ok(
       checkAnalysis(

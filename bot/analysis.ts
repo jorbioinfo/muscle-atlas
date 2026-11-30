@@ -5,7 +5,8 @@ import { displayName, sideLabel } from '../src/logic/names.ts';
 import type { CheckedAnalysis, RawAnalysis } from './types.ts';
 
 const MAX_PRIORITIES = 5;
-const MAX_TITLE = 60;
+const MAX_TITLE = 60; // code points: what the link and the site's list heading carry
+const MAX_SUMMARY = 1200;
 const MAX_TEXT = 4096; // any model string is cut to this before it is processed at all
 const MAX_REASON = 200; // per priority reason and the confidence reason
 const MAX_TARGETS = 80; // keeps the link far below Telegram's message limit
@@ -72,7 +73,8 @@ function nameOf(key: string, catalog: Catalog): string | null {
  * repeated key wins; keys the catalog does not know (or a side the muscle lacks) are removed; only
  * the MAX_TARGETS highest values are kept. Removed keys are listed in `dropped` (first MAX_DROPPED,
  * then one '+N' entry). Priorities keep only surviving keys (first five, each key once) and carry
- * Chinese names, never ids. Every model string is bounded.
+ * Chinese names, never ids. Every model string is bounded here (the answer's schema only has
+ * anti-DoS bounds): title 60 code points, summary 1200, each reason 200.
  */
 export function checkAnalysis(
   raw: RawAnalysis,
@@ -136,7 +138,7 @@ export function checkAnalysis(
   return {
     file,
     title,
-    summary: clean(raw.summary, true),
+    summary: clip(clean(raw.summary, true), MAX_SUMMARY),
     priorities,
     confidence: CONFIDENCES.includes(raw.confidence) ? raw.confidence : 'low',
     confidenceReason: clip(clean(raw.confidenceReason, false), MAX_REASON),

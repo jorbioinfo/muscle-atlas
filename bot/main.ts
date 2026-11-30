@@ -6,6 +6,7 @@
 import { loadCatalog } from '../src/data/load.ts';
 import { createAnalyst } from './claude.ts';
 import { createFrameExtractor } from './frames.ts';
+import { acquireLock, sweepWorkDirs } from './instance.ts';
 import { runLoop } from './pipeline.ts';
 import { redact } from './redact.ts';
 import { createStore } from './store.ts';
@@ -59,6 +60,10 @@ async function main(): Promise<void> {
   }
 
   const store = createStore({ secrets: [cfg.telegramToken, cfg.anthropicApiKey] });
+  // One bot at a time (a terminal one and the launchd one would race the daily count). Released on
+  // every orderly exit, fail() included; after a hard kill the next start finds it stale.
+  const lock = acquireLock();
+  process.on('exit', () => lock.release());
   const deps = {
     cfg,
     telegram,
@@ -79,6 +84,13 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => stop('SIGTERM'));
 
   store.log(`機器人啟動。${who}`);
+  // A crash, SIGKILL or power loss can leave a work dir (with the video in it) behind.
+  try {
+    const swept = await sweepWorkDirs();
+    store.log(`清理上次留下的暫存資料夾：刪掉 ${swept.removed} 個${swept.failed > 0 ? `，${swept.failed} 個刪不掉` : ''}`);
+  } catch (err) {
+    store.log(`清理上次留下的暫存資料夾失敗：${messageOf(err)}`);
+  }
   await runLoop(deps, stopper.signal);
   store.log('機器人已停止');
   process.exit(0); // an analysis still running at shutdown is abandoned (its work dir is already removed)

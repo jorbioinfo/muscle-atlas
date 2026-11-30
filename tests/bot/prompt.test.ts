@@ -23,6 +23,25 @@ describe('prompt', () => {
     }
   });
 
+  it('priorities are the muscles most worth releasing first, each with a reason naming the movement seen (I1)', () => {
+    const rule = SYSTEM_PROMPT.split('\n').find((l) => l.includes('priorities'));
+    expect(rule).toBeDefined();
+    expect(rule).toContain('最建議先放鬆');
+    expect(rule).toContain('至多 5 個');
+    expect(rule).toContain('動作'); // the reason names the movement that loaded it
+    expect(rule).toContain('多次右手鎖定'); // the example the spec gives
+    expect(SYSTEM_PROMPT).not.toContain('最值得注意');
+  });
+
+  it('forbids muscle keys in every text field: Chinese names only (M7)', () => {
+    const rule = SYSTEM_PROMPT.split('\n').find((l) => l.includes('中文名稱'));
+    expect(rule).toBeDefined();
+    for (const field of ['title', 'summary', 'reason', 'confidenceReason']) expect(rule).toContain(field);
+    expect(rule).toContain('不要寫');
+    expect(rule).toContain('代號');
+    expect(rule).toContain('group:');
+  });
+
   it('includes the catalog list and the caption inside a delimited block described as information', () => {
     const ins = buildInstruction('左腳先上', 'group:forearm 前臂');
     expect(ins).toContain('group:forearm 前臂');

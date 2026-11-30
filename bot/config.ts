@@ -29,6 +29,35 @@ const HEADER_SAFE = /^[\x21-\x7e]+$/;
 const MODEL = /^[A-Za-z0-9._:-]+$/;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
+/** Every key config.json may have. Anything else is refused: a typo must not leave a default in place. */
+const KNOWN_KEYS: ReadonlySet<string> = new Set<keyof BotConfig>([
+  'telegramToken',
+  'anthropicApiKey',
+  'allowedUserId',
+  'siteUrl',
+  'model',
+  'effort',
+  'maxFrames',
+  'frameLongSide',
+  'dailyLimit',
+  'maxVideoBytes',
+]);
+/** A key shown back to the owner must look like a setting name: short, letters/digits/_ only. A
+ * longer or odder key may be a token or key pasted in the wrong place, so it is never echoed. */
+const SHOWABLE_KEY = /^[A-Za-z][A-Za-z0-9_]{0,23}$/;
+
+function rejectUnknownKeys(obj: Record<string, unknown>): void {
+  for (const key of Object.keys(obj)) {
+    if (KNOWN_KEYS.has(key)) continue;
+    const rule = '請檢查拼字（大小寫也要一樣，例如 dailyLimit），或刪掉這一項';
+    throw new Error(
+      SHOWABLE_KEY.test(key)
+        ? `設定檔有不認得的欄位「${key}」：${rule}`
+        : `設定檔有一個不認得的欄位（名稱看起來不像設定項目，可能是貼錯位置的權杖或金鑰，所以不顯示）：${rule}`,
+    );
+  }
+}
+
 function requiredString(obj: Record<string, unknown>, field: string, pattern: RegExp, rule: string): string {
   const v = obj[field];
   if (v === undefined) throw bad(field, '缺少這一項');
@@ -58,6 +87,10 @@ function siteUrl(obj: Record<string, unknown>): string {
   }
   const ok = url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname));
   if (!ok || url.username !== '' || url.password !== '') throw bad('siteUrl', rule);
+  // The analysis link is `<siteUrl>#h=…`: a query or fragment (even an empty `?` or `#`) breaks it.
+  if (url.search !== '' || url.hash !== '' || url.href.includes('?') || url.href.includes('#')) {
+    throw bad('siteUrl', '必須是網站本身的網址，不能有 ? 或 # 以及後面的部分');
+  }
   return url.href; // the parsed form, not the raw text
 }
 
@@ -67,6 +100,7 @@ export function parseConfig(json: unknown): BotConfig {
     throw new Error('設定檔格式錯誤：最外層必須是物件');
   }
   const obj = json as Record<string, unknown>;
+  rejectUnknownKeys(obj);
 
   const telegramToken = requiredString(obj, 'telegramToken', TOKEN, '必須是 BotFather 給的完整權杖');
   const anthropicApiKey = requiredString(obj, 'anthropicApiKey', HEADER_SAFE, '必須是不含空白的金鑰');

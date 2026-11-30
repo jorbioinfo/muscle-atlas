@@ -129,3 +129,44 @@ describe('parseConfig siteUrl normalisation (fix round 1)', () => {
     expect(parseConfig({ ...minimal, siteUrl: 'https://Example.test' }).siteUrl).toBe('https://example.test/');
   });
 });
+
+describe('parseConfig unknown keys (M6)', () => {
+  it('a typo such as daily_limit is refused, naming the key and never its value', () => {
+    const e = errorOf(() => parseConfig({ ...minimal, daily_limit: 5 }));
+    expect(e.message).toContain('daily_limit');
+    expect(e.message).not.toContain(KEY);
+    expect(e.message).not.toContain(TOKEN);
+    expect(e.message).not.toMatch(/\b5\b/);
+  });
+
+  it('a string value under an unknown key is never echoed', () => {
+    const e = errorOf(() => parseConfig({ ...minimal, anthropicKey: KEY }));
+    expect(e.message).toContain('anthropicKey');
+    expect(e.message).not.toContain(KEY);
+  });
+
+  it('a key that does not look like a setting name (e.g. a pasted secret) is not echoed either', () => {
+    for (const odd of [TOKEN, KEY + '-' + 'x'.repeat(20), 'x'.repeat(40), '__proto__', 'a b']) {
+      const e = errorOf(() => parseConfig(JSON.parse(JSON.stringify({ ...minimal }).replace(/}$/, `,${JSON.stringify(odd)}:1}`))));
+      expect(e.message).toMatch(/不認得的欄位/);
+      expect(e.message).not.toContain(odd);
+    }
+  });
+
+  it('every key of bot/config.example.json is known', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const example = JSON.parse(await readFile(new URL('../../bot/config.example.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+    expect(() => parseConfig({ ...example, ...minimal })).not.toThrow();
+  });
+});
+
+describe('parseConfig siteUrl must be a plain site root (M8)', () => {
+  it.each(['https://example.test/site/?a=1', 'https://example.test/#x', 'https://example.test/?', 'https://example.test/#'])(
+    'refuses %s',
+    (siteUrl) => {
+      const e = errorOf(() => parseConfig({ ...minimal, siteUrl }));
+      expect(e.message).toContain('siteUrl');
+      expect(e.message).not.toContain('example.test');
+    },
+  );
+});

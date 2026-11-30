@@ -24,9 +24,8 @@ describe('composeReply', () => {
   it('states the estimate disclaimer, numbered priorities and the link last', () => {
     const out = composeReply(analysis(), link, { sparse: false });
     expect(out).toContain('依畫面推估，不是量測');
-    expect(out).toContain('1. 屈指深肌（左）');
-    expect(out).toContain('2. 背闊肌（左右兩側）');
-    expect(out).toContain('把身體拉近岩壁');
+    expect(out).toContain('建議先放鬆：\n1. 屈指深肌（左）：抓小點時最吃力\n2. 背闊肌（左右兩側）：把身體拉近岩壁');
+    expect(out).not.toContain('主要出力');
     expect(out).toContain('仰角路線');
     expect(out).toContain('手指與前臂出力為主。');
     expect(out).toContain('中');
