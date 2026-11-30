@@ -141,6 +141,16 @@ npm run verify:data  # 再確認目錄與 glb 對得上
 | `tests/` | 單元測試 |
 | `docs/` | 代號清單、驗收報告、素材盤點、設計與計畫 |
 
+## 部署到 GitHub Pages
+
+網站會自動發佈到 https://jorbioinfo.github.io/muscle-atlas/ ，用手機也能打開分析連結。
+
+- 每次推送到 `main`，或在 Actions 頁面手動執行 `workflow_dispatch`，`.github/workflows/pages.yml` 就會：安裝套件、跑測試、用 `ATLAS_BASE=/muscle-atlas/` 建置，再把 `dist/` 發佈出去。
+- 本機不用設定，`npm run dev` 與 `npm run build` 仍然使用 `/`。要在本機試子路徑，可執行 `ATLAS_BASE=/muscle-atlas/ npm run build`，再用 `npx vite preview --base /muscle-atlas/ --port 4173 --strictPort`。
+- 工作流程不需要任何密鑰。
+- 第一次使用前，擁有者要到 GitHub 的 Settings → Pages，把 Source 選成 **GitHub Actions**，只需做一次。
+- `bot/` 不會進入網站的建置結果。
+
 ## 授權
 
 - `public/models/body.glb` 是 Z-Anatomy 模型的衍生作品（只匯出肌肉與骨骼、合併材質、節點改名、meshopt 壓縮），依 **CC BY-SA 4.0** 授權。
