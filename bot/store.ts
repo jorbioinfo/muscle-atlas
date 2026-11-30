@@ -69,10 +69,13 @@ function validState(s: BotState): boolean {
   );
 }
 
-/** One log line: no line breaks or control/bidi marks (no forged entries), bounded, secrets hidden. */
+/**
+ * One log line: no line breaks, control, format or bidi marks (no forged entries), secrets hidden,
+ * then bounded. Redaction runs first so a secret across the length cut is still hidden whole.
+ */
 function logLine(line: string, secrets: string[]): string {
-  const flat = String(line).replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/gu, ' ');
-  return redact(Array.from(flat).slice(0, MAX_LOG_LINE).join(''), secrets);
+  const flat = String(line).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
+  return Array.from(redact(flat, secrets)).slice(0, MAX_LOG_LINE).join('');
 }
 
 /**
@@ -126,9 +129,13 @@ export function createStore(opts: StoreOptions): Store {
       const d = data as Record<string, unknown>;
       const offset = Number.isSafeInteger(d.offset) && (d.offset as number) >= 0 ? (d.offset as number) : 0;
       const day = typeof d.day === 'string' && DAY.test(d.day) ? d.day : '';
-      // An unreadable count stays unreadable (-1): takeSlot refuses it for that day.
-      const count = Number.isSafeInteger(d.count) && (d.count as number) >= 0 ? (d.count as number) : -1;
-      return { offset, day, count: day === '' ? 0 : count };
+      if (day === '') return { offset, day: '', count: 0 }; // no day: takeSlot starts a fresh one anyway
+      if (!Number.isSafeInteger(d.count) || (d.count as number) < 0) {
+        // Fails closed like a corrupt file, with a count saveState accepts (never a crash loop).
+        log('state.json 的次數損毀：這一天不再分析（隔天自動恢復）；要立即恢復請刪除 state.json');
+        return { offset, day, count: LOCKED_COUNT };
+      }
+      return { offset, day, count: d.count as number };
     },
 
     async saveState(s) {

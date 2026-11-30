@@ -20,11 +20,11 @@ const OPEN = '<owner_caption>';
 const CLOSE = '</owner_caption>';
 const MAX_CAPTION = 1000;
 
-/** The owner's caption as inert text: no control/bidi marks, no `<`/`>` (so it cannot close the block), clipped. */
+/** The owner's caption as inert text: no control, format (zero-width, tag) or bidi marks, no `<`/`>` (so it cannot close the block), clipped. */
 function inertCaption(caption: string): string {
   const s = (typeof caption === 'string' ? caption : '')
     .replace(/\r\n?/g, '\n')
-    .replace(/(?![\n])[\p{Cc}\p{Bidi_Control}]/gu, '')
+    .replace(/(?![\n])[\p{Cc}\p{Cf}\p{Bidi_Control}]/gu, '') // Cf: zero-width, bidi, Unicode tag characters
     .replace(/</g, '＜')
     .replace(/>/g, '＞')
     .trim();

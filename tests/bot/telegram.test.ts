@@ -153,6 +153,18 @@ describe('createTelegram', () => {
     expect(JSON.stringify(err, Object.getOwnPropertyNames(err))).not.toContain(TOKEN.split(':')[1]);
   });
 
+  it('a long error description is redacted before it is clipped (no token fragment survives)', async () => {
+    const f = fakeFetch([() => json({ ok: false, error_code: 400, description: 'x'.repeat(185) + TOKEN }, 400)]);
+    const err = await createTelegram(TOKEN, { fetch: f.fn })
+      .send(42, 'x')
+      .then(
+        () => new Error('expected a rejection'),
+        (e: unknown) => e as Error,
+      );
+    expect(err.message).not.toContain(TOKEN.slice(0, 11));
+    expect(err.message).toContain('[已隱藏]');
+  });
+
   it('a network failure whose text includes the URL is reported without it', async () => {
     const f = fakeFetch([
       (url) => {

@@ -82,12 +82,39 @@ describe('createStore', () => {
     expect(st.offset).toBe(0);
   });
 
-  it('an invalid count on a valid day is kept invalid, so takeSlot refuses', async () => {
+  it('an invalid count on a valid day fails closed (locked for that day) and is logged', async () => {
     const s = make();
     await writeFile(join(dir, 'state.json'), JSON.stringify({ offset: 3, day: '2026-11-30', count: 'lots' }));
     const st = await s.loadState();
-    expect(st.offset).toBe(3);
-    expect(Number.isSafeInteger(st.count) && st.count >= 0).toBe(false);
+    expect(st).toMatchObject({ offset: 3, day: '2026-11-30' });
+    expect(Number.isSafeInteger(st.count)).toBe(true);
+    expect(st.count).toBeGreaterThanOrEqual(1_000_000);
+    expect(lines.some((l) => l.includes('state.json'))).toBe(true);
+  });
+
+  it('every state loadState can return is accepted by saveState and round-trips', async () => {
+    const s = make({ now: () => new Date(2026, 10, 30, 12) });
+    const contents: (string | null)[] = [
+      null, // missing file
+      '{not json',
+      '[]',
+      'null',
+      JSON.stringify({ offset: 3, day: '2026-11-30', count: 'lots' }),
+      JSON.stringify({ offset: 3, day: '2026-11-30', count: -5 }),
+      JSON.stringify({ offset: 3, day: '2026-11-30', count: 1.5 }),
+      JSON.stringify({ offset: 3, day: '2026-11-30', count: null }),
+      JSON.stringify({ offset: 3, day: '2026-11-30' }),
+      JSON.stringify({ offset: -1, day: '2026-11-30', count: 2 }),
+      JSON.stringify({ offset: 'x', day: 'bad', count: 2 }),
+      JSON.stringify({ offset: 9, day: '2026-11-30', count: 4 }),
+    ];
+    for (const c of contents) {
+      await rm(join(dir, 'state.json'), { force: true });
+      if (c !== null) await writeFile(join(dir, 'state.json'), c);
+      const st = await s.loadState();
+      await expect(s.saveState(st)).resolves.toBeUndefined();
+      expect(await s.loadState()).toEqual(st);
+    }
   });
 
   it('saveState rejects a malformed state', async () => {
@@ -133,6 +160,14 @@ describe('createStore', () => {
     await s.removeWorkDir(w);
     await expect(s.removeWorkDir(w)).rejects.toThrow(); // only once
     expect(removed).toEqual([w]);
+  });
+
+  it('log redacts before truncating, so a secret across the length cut leaves no fragment', async () => {
+    const s = make();
+    s.log('x'.repeat(3990) + KEY + 'tail');
+    expect(lines[0]).not.toContain(KEY.slice(0, 8));
+    expect(lines[0]).toContain('[已隱藏]');
+    expect(await readFile(join(dir, 'bot.log'), 'utf8')).not.toContain(KEY.slice(0, 8));
   });
 
   it('log redacts secrets, keeps one line per call, writes bot.log (600) and stdout', async () => {

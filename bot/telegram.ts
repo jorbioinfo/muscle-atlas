@@ -115,8 +115,9 @@ const unreadable = (updateId: number): Incoming => ({
 /** Text from a remote party, safe to put in an error message: secrets hidden, one short line. */
 function detail(text: unknown, secrets: string[]): string {
   if (typeof text !== 'string') return '';
-  const one = text.replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/gu, ' ').trim();
-  return redact(Array.from(one).slice(0, MAX_DETAIL).join(''), secrets);
+  const one = text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').trim();
+  // Redact first, then clip: a secret across the cut must not leave a fragment behind.
+  return Array.from(redact(one, secrets)).slice(0, MAX_DETAIL).join('');
 }
 
 /**

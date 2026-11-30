@@ -1,5 +1,14 @@
+import { AnthropicError, RateLimitError } from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
-import { AnalysisFormatError, RawAnalysisSchema, createAnalyst, type AnalystClient } from '../../bot/claude.ts';
+import {
+  ANALYST_MAX_RETRIES,
+  ANALYST_TIMEOUT_MS,
+  AnalysisFormatError,
+  RawAnalysisSchema,
+  anthropicClientOptions,
+  createAnalyst,
+  type AnalystClient,
+} from '../../bot/claude.ts';
 import type { RawAnalysis } from '../../bot/types.ts';
 
 const KEY = 'TEST' + '_API_KEY_NOT_REAL';
@@ -132,7 +141,6 @@ describe('createAnalyst', () => {
   });
 
   it('a structured-output parse failure from the SDK counts as a format error', async () => {
-    const { AnthropicError } = await import('@anthropic-ai/sdk');
     const f = fake([new AnthropicError('Failed to parse structured output: x'), ok()]);
     await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).resolves.toMatchObject({ raw: good });
     expect(f.requests).toHaveLength(2);
@@ -150,11 +158,49 @@ describe('createAnalyst', () => {
     await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).rejects.toBeInstanceOf(AnalysisFormatError);
   });
 
-  it('other errors (API, network) propagate unchanged with no retry here', async () => {
-    const boom = new Error('rate limited');
+  it('SDK HTTP errors (e.g. 429 after the SDK retries) propagate unchanged with no retry here', async () => {
+    const boom = new RateLimitError(429, { type: 'error', error: { type: 'rate_limit_error', message: 'slow down' } }, 'slow down', new Headers());
+    const f = fake([boom, ok()]);
+    await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).rejects.toBe(boom);
+    expect(f.requests).toHaveLength(1);
+  });
+
+  it('a client-side SDK error that is not a parse failure propagates with no retry', async () => {
+    const boom = new AnthropicError('Could not resolve authentication method');
+    const f = fake([boom, ok()]);
+    await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).rejects.toBe(boom);
+    expect(f.requests).toHaveLength(1);
+  });
+
+  it('other errors propagate unchanged', async () => {
+    const boom = new Error('socket hang up');
     const f = fake([boom]);
     await expect(createAnalyst(cfg, f.client).analyse(frames, '', 'L')).rejects.toBe(boom);
     expect(f.requests).toHaveLength(1);
+  });
+
+  it('the final AnalysisFormatError carries the usage of both attempts', async () => {
+    const f = fake([ok(null, { stop_reason: 'refusal' }), ok(null, { stop_reason: 'max_tokens' })]);
+    const err = await createAnalyst(cfg, f.client)
+      .analyse(frames, '', 'L')
+      .then(
+        () => null,
+        (e: unknown) => e,
+      );
+    expect(err).toBeInstanceOf(AnalysisFormatError);
+    expect((err as AnalysisFormatError).usage).toEqual({ input: 2000, output: 400 });
+  });
+
+  it('the SDK client gets the key only, a fixed host, a 5-minute timeout and one retry', () => {
+    expect(ANALYST_TIMEOUT_MS).toBe(5 * 60 * 1000);
+    expect(ANALYST_MAX_RETRIES).toBe(1);
+    expect(anthropicClientOptions(KEY)).toEqual({
+      apiKey: KEY,
+      authToken: null,
+      baseURL: 'https://api.anthropic.com',
+      timeout: ANALYST_TIMEOUT_MS,
+      maxRetries: ANALYST_MAX_RETRIES,
+    });
   });
 
   it('refuses no frames or non-JPEG data before any call', async () => {
