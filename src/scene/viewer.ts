@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { cameraDuration, easeInOut, easeOut, progress, REVEAL_MS } from '../logic/motion.ts';
-import { sensiblePolar, unwrapAngle } from './facing.ts';
+import { sensiblePolar, theatreFitDistance, unwrapAngle } from './facing.ts';
 
 export interface Viewer {
   scene: THREE.Scene;
@@ -29,8 +29,17 @@ export interface Viewer {
   home(box: THREE.Box3): void;
   /** Ends an active focus: restores the default zoom limit (the close-up limit only fits the focused part). No-op without one. */
   clearFocus(): void;
+  /** Stable poses for analysis cues, independent of the currently displayed orbit. */
+  theatrePose(box: THREE.Box3, azimuth?: number): CameraPose;
+  seekCamera(from: CameraPose, to: CameraPose, elapsed: number, limit: number, aspect: number): void;
   /** Releases the renderer, its WebGL context, controls and listeners. */
   dispose(): void;
+}
+
+export interface CameraPose {
+  box: THREE.Box3;
+  target: THREE.Vector3;
+  orbit: THREE.Spherical;
 }
 
 const FOV = 35;
@@ -53,6 +62,7 @@ export function createViewer(
   canvas: HTMLCanvasElement,
   reducedMotion: MediaQueryList,
   advanceLook: (now: number) => boolean,
+  afterRender?: () => void,
 ): Viewer {
   // alpha: the backdrop is a CSS gradient behind the canvas, so it costs no full-screen pass.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -113,6 +123,7 @@ export function createViewer(
   let focusCenter: THREE.Vector3 | null = null;
   let focusLimit = DEFAULT_MIN_DISTANCE;
   let clearingDamping = false;
+  let cameraClock = false;
   /**
    * A camera move: the target moves on a straight line while the camera's offset from it is eased
    * in spherical coordinates, so a turn round the body swings round it instead of cutting through.
@@ -128,24 +139,30 @@ export function createViewer(
   }
   let tween: Tween | null = null;
   const sph = new THREE.Spherical();
+  const clockFrom = new THREE.Spherical();
+  const clockTo = new THREE.Spherical();
   const clamped = new THREE.Vector3();
   const savedPosition = new THREE.Vector3();
   const savedTarget = new THREE.Vector3();
 
   /** Places the camera for `t` in 0–1 of a tween. */
-  function placeAt(tw: Tween, e: number) {
-    controls.target.lerpVectors(tw.fromT, tw.toT, e);
+  function placeAt(fromT: THREE.Vector3, toT: THREE.Vector3, from: THREE.Spherical, to: THREE.Spherical, e: number) {
+    controls.target.lerpVectors(fromT, toT, e);
     sph.set(
-      THREE.MathUtils.lerp(tw.from.radius, tw.to.radius, e),
-      THREE.MathUtils.lerp(tw.from.phi, tw.to.phi, e),
-      THREE.MathUtils.lerp(tw.from.theta, tw.to.theta, e),
+      THREE.MathUtils.lerp(from.radius, to.radius, e),
+      THREE.MathUtils.lerp(from.phi, to.phi, e),
+      THREE.MathUtils.lerp(from.theta, unwrapAngle(to.theta, from.theta), e),
     );
     camera.position.setFromSpherical(sph).add(controls.target);
   }
 
+  function placeTween(tw: Tween, e: number) {
+    placeAt(tw.fromT, tw.toT, tw.from, tw.to, e);
+  }
+
   function finishTween() {
     if (!tween) return;
-    placeAt(tween, 1);
+    placeTween(tween, 1);
     tween = null;
     controls.minDistance = focusLimit;
     controls.update();
@@ -179,7 +196,7 @@ export function createViewer(
     tween = { from, to, fromT, toT, t0: performance.now(), ms, ease: intro ? easeOut : easeInOut };
     controls.minDistance = Math.min(focusLimit, from.radius);
     if (reducedMotion.matches || ms === 0) finishTween();
-    else if (intro) placeAt(tween, 0);
+    else if (intro) placeTween(tween, 0);
     requestRender();
   }
 
@@ -199,11 +216,12 @@ export function createViewer(
     if (tween) {
       const t = progress(now, tween.t0, tween.ms);
       if (t === 1) finishTween();
-      else placeAt(tween, tween.ease(t));
+      else placeTween(tween, tween.ease(t));
     }
     const moving = controls.update();
     const changingLook = advanceLook(now);
     renderer.render(scene, camera);
+    afterRender?.();
     frameId = 0;
     if (tween || moving || changingLook) requestRender();
   }
@@ -229,6 +247,7 @@ export function createViewer(
   });
   controls.addEventListener('start', () => {
     tween = null; // drag and wheel take over at the displayed pose
+    cameraClock = false;
   });
 
   function resize() {
@@ -315,6 +334,36 @@ export function createViewer(
     return { target, position: target.clone().addScaledVector(dir, dist), dist };
   }
 
+  function theatrePose(box: THREE.Box3, azimuth?: number): CameraPose {
+    const target = box.getCenter(new THREE.Vector3());
+    const orbit = new THREE.Spherical(0, sensiblePolar(1.47), azimuth ?? Math.atan(0.32));
+    orbit.radius = Math.max(0.88, theatreFitDistance(box, target, orbit.theta, orbit.phi, FOV, 128 / 96));
+    return { box, target, orbit };
+  }
+
+  function seekCamera(from: CameraPose, to: CameraPose, elapsed: number, limit: number, aspect: number) {
+    if (!cameraClock) {
+      tween = null;
+      clearDamping();
+      cameraClock = true;
+    }
+    focusCenter = null;
+    // The current grid cell, including after a phone sheet opens, is the actual camera frustum.
+    clockFrom.copy(from.orbit);
+    clockFrom.radius = Math.max(0.88, theatreFitDistance(from.box, from.target, clockFrom.theta, clockFrom.phi, FOV, aspect));
+    clockTo.copy(to.orbit);
+    clockTo.radius = from === to ? clockFrom.radius :
+      Math.max(0.88, theatreFitDistance(to.box, to.target, clockTo.theta, clockTo.phi, FOV, aspect));
+    const radius = (clockFrom.radius + clockTo.radius) / 2;
+    const angle = Math.hypot(unwrapAngle(clockTo.theta, clockFrom.theta) - clockFrom.theta, clockTo.phi - clockFrom.phi);
+    const ms = Math.min(limit, cameraDuration(from.target.distanceTo(to.target), Math.abs(clockFrom.radius - clockTo.radius), angle, radius));
+    const mix = reducedMotion.matches ? 1 : easeInOut(progress(elapsed, 0, ms));
+    placeAt(from.target, to.target, clockFrom, clockTo, mix);
+    controls.maxDistance = Math.max(controls.maxDistance, sph.radius);
+    controls.minDistance = DEFAULT_MIN_DISTANCE;
+    controls.update();
+  }
+
   function frameModel(box: THREE.Box3) {
     tween = null; // the whole-body view replaces any camera move still running
     const sphere = box.getBoundingSphere(new THREE.Sphere());
@@ -332,6 +381,7 @@ export function createViewer(
 
   function home(box: THREE.Box3) {
     if (box.isEmpty()) return;
+    cameraClock = false;
     focusCenter = null;
     focusLimit = DEFAULT_MIN_DISTANCE;
     const { target, position } = wholeBodyView(box);
@@ -367,7 +417,7 @@ export function createViewer(
     renderer.forceContextLoss(); // free the GPU context now rather than at garbage collection
   }
 
-  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, home, clearFocus, dispose };
+  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, home, clearFocus, theatrePose, seekCamera, dispose };
 }
 
 /**

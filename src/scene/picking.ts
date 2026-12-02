@@ -131,6 +131,7 @@ export function createPicker(
     hover(key: string | null, node: string | null): void;
     select(key: string | null): void;
   },
+  interactive = () => true,
 ): Picker {
   const { renderer, scene, camera, controls } = viewer;
   const canvas = renderer.domElement;
@@ -243,18 +244,18 @@ export function createPicker(
   /** Re-evaluates the hover under the pointer at most once per frame (pointer or camera moved). */
   function scheduleHover() {
     hoverDirty = true;
-    if (hoverFrame || picking || disposed) return;
+    if (hoverFrame || picking || disposed || !interactive()) return;
     hoverFrame = requestAnimationFrame(async () => {
       hoverFrame = 0;
       const pos = hoverPos;
-      if (!pos || pointers.size || disposed) return;
+      if (!pos || pointers.size || disposed || !interactive()) return;
       hoverDirty = false;
       picking = true;
       try {
         const revision = pickRevision;
         const key = await readPickAt(pos.x, pos.y);
         // The pointer may have been pressed or left meanwhile; only report a still-relevant hover.
-        if (!pointers.size && hoverPos === pos && revision === pickRevision && !disposed) {
+        if (!pointers.size && hoverPos === pos && revision === pickRevision && !disposed && interactive()) {
           setHover(key, key ? partNodeAt(key, pos.x, pos.y) : null);
         }
       } catch {
@@ -267,6 +268,7 @@ export function createPicker(
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (!interactive()) return;
     clickRevision++;
     pointers.add(e.pointerId);
     // A second finger/pointer turns the gesture into pan/zoom: never a click.
@@ -296,14 +298,14 @@ export function createPicker(
       down = null;
       dragging = false;
     }
-    if (!wasClick) {
+    if (!wasClick || !interactive()) {
       if (!pointers.size) scheduleHover(); // drag ended: refresh hover under the resting pointer
       return;
     }
     const revision = clickRevision;
     try {
       const key = await pickAt(e.clientX, e.clientY);
-      if (!disposed && revision === clickRevision) on.select(key);
+      if (!disposed && revision === clickRevision && interactive()) on.select(key);
     } catch {
       // A lost context leaves the current selection in place.
     }

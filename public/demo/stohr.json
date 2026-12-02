@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "title": "抱石：造型點起步，大開展後左手遠伸完攀",
+  "targets": {
+    "latissimus-dorsi:L": 1,
+    "flexor-digitorum-profundus:R": 0.9,
+    "flexor-digitorum-superficialis:R": 0.87,
+    "flexor-digitorum-profundus:L": 0.61,
+    "vastus-lateralis:L": 0.61,
+    "biceps-brachii:L": 0.59,
+    "brachialis:L": 0.59,
+    "latissimus-dorsi:R": 0.53,
+    "rectus-femoris:R": 0.52,
+    "gluteus-maximus:L": 0.51,
+    "gastrocnemius:L": 0.5,
+    "deltoid:R": 0.48,
+    "deltoid:L": 0.45,
+    "rectus-abdominis:L": 0.44,
+    "rectus-abdominis:R": 0.44,
+    "biceps-brachii:R": 0.44,
+    "rectus-femoris:L": 0.43,
+    "vastus-lateralis:R": 0.43,
+    "soleus:L": 0.43,
+    "flexor-digitorum-superficialis:L": 0.4,
+    "gluteus-maximus:R": 0.37,
+    "vastus-medialis:L": 0.37,
+    "vastus-medialis:R": 0.37,
+    "external-abdominal-oblique:L": 0.36,
+    "external-abdominal-oblique:R": 0.36,
+    "pectoralis-major:L": 0.35,
+    "pectoralis-major:R": 0.35,
+    "gastrocnemius:R": 0.31,
+    "brachialis:R": 0.28,
+    "soleus:R": 0.27,
+    "trapezius:L": 0.23,
+    "teres-major:L": 0.21,
+    "serratus-anterior:L": 0.19,
+    "serratus-anterior:R": 0.19,
+    "subscapularis:L": 0.19,
+    "subscapularis:R": 0.19,
+    "gluteus-medius:R": 0.19,
+    "psoas-major:L": 0.16,
+    "iliacus:L": 0.16,
+    "supraspinatus:R": 0.14,
+    "biceps-femoris:L": 0.14,
+    "internal-abdominal-oblique:L": 0.14,
+    "internal-abdominal-oblique:R": 0.14,
+    "tensor-fasciae-latae:R": 0.14,
+    "trapezius:R": 0.09,
+    "iliocostalis-lumborum:L": 0.09,
+    "iliocostalis-lumborum:R": 0.09,
+    "longissimus-thoracis:L": 0.09,
+    "longissimus-thoracis:R": 0.09
+  },
+  "summary": "從黃色造型點起步，左手鎖定讓右手上伸；接著雙手外張壓住牆面站上造型點，左手遠伸抓到頂點後併手完攀，再鬆手落地。",
+  "priorities": [
+    {
+      "key": "flexor-digitorum-profundus",
+      "reason": "全程扣點，完攀前併手時負荷最高"
+    },
+    {
+      "key": "latissimus-dorsi:L",
+      "reason": "左手鎖定與遠伸都靠它把身體拉近牆面"
+    },
+    {
+      "key": "pectoralis-major",
+      "reason": "大開展時雙手向內壓住牆面"
+    },
+    {
+      "key": "biceps-brachii:L",
+      "reason": "左手長時間彎曲鎖定"
+    },
+    {
+      "key": "rectus-femoris",
+      "reason": "站上造型點與落地緩衝"
+    }
+  ],
+  "confidence": {
+    "level": "中",
+    "reason": "攀爬者全程背對鏡頭且距離遠，手指與腳尖的細節看不清楚"
+  },
+  "video": {
+    "file": "stohr.mp4",
+    "duration": 26.05,
+    "width": 1280,
+    "height": 720,
+    "credit": "影片：Shev123（Wikimedia Commons），CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Anna_Stohr_JMM_2013_Annecy_Bloc.webm"
+  },
+  "timeline": {
+    "duration": 26.05,
+    "segments": [
+      {
+        "t0": 0,
+        "t1": 3.5,
+        "label": "起步",
+        "note": "雙手抱住造型點，左腳高踩",
+        "targets": {
+          "flexor-digitorum-profundus": 0.7,
+          "flexor-digitorum-superficialis": 0.7,
+          "biceps-brachii": 0.5,
+          "brachialis": 0.5,
+          "latissimus-dorsi": 0.5,
+          "rectus-abdominis": 0.4,
+          "psoas-major:L": 0.6,
+          "iliacus:L": 0.6,
+          "biceps-femoris:L": 0.5,
+          "rectus-femoris:R": 0.3
+        }
+      },
+      {
+        "t0": 3.5,
+        "t1": 8,
+        "label": "鎖定上伸",
+        "note": "左手鎖定，右手上伸扣小點",
+        "targets": {
+          "biceps-brachii:L": 0.9,
+          "brachialis:L": 0.9,
+          "latissimus-dorsi:L": 0.8,
+          "teres-major:L": 0.6,
+          "deltoid:R": 0.7,
+          "flexor-digitorum-profundus:R": 0.8,
+          "flexor-digitorum-superficialis:R": 0.8,
+          "flexor-digitorum-profundus:L": 0.6,
+          "external-abdominal-oblique": 0.5,
+          "supraspinatus:R": 0.4,
+          "gluteus-maximus:L": 0.4,
+          "vastus-lateralis:L": 0.5
+        }
+      },
+      {
+        "t0": 8,
+        "t1": 13,
+        "label": "大開展",
+        "note": "雙手外張向內壓，站上造型點",
+        "targets": {
+          "pectoralis-major": 0.9,
+          "latissimus-dorsi": 0.6,
+          "subscapularis": 0.5,
+          "deltoid": 0.6,
+          "serratus-anterior": 0.5,
+          "rectus-femoris": 0.7,
+          "vastus-lateralis": 0.7,
+          "vastus-medialis": 0.6,
+          "gluteus-maximus": 0.6,
+          "gastrocnemius": 0.5,
+          "soleus": 0.4,
+          "rectus-abdominis": 0.5
+        }
+      },
+      {
+        "t0": 13,
+        "t1": 16.5,
+        "label": "遠伸抓頂",
+        "note": "左手遠伸抓頂點，右腳外掛平衡",
+        "targets": {
+          "deltoid:L": 0.8,
+          "latissimus-dorsi:L": 0.7,
+          "trapezius:L": 0.5,
+          "flexor-digitorum-profundus:R": 0.8,
+          "flexor-digitorum-superficialis:R": 0.7,
+          "biceps-brachii:R": 0.6,
+          "external-abdominal-oblique": 0.7,
+          "internal-abdominal-oblique": 0.5,
+          "gluteus-medius:R": 0.7,
+          "tensor-fasciae-latae:R": 0.5,
+          "gastrocnemius:L": 0.7,
+          "soleus:L": 0.6
+        }
+      },
+      {
+        "t0": 16.5,
+        "t1": 19.5,
+        "label": "併手完攀",
+        "note": "雙手併在頂點，穩住身體",
+        "targets": {
+          "flexor-digitorum-profundus": 0.9,
+          "flexor-digitorum-superficialis": 0.9,
+          "latissimus-dorsi": 0.7,
+          "biceps-brachii": 0.6,
+          "brachialis": 0.6,
+          "rectus-abdominis": 0.6,
+          "trapezius": 0.4
+        }
+      },
+      {
+        "t0": 19.5,
+        "t1": 22.5,
+        "label": "落地",
+        "note": "鬆手落下，雙腿緩衝",
+        "targets": {
+          "rectus-femoris": 0.7,
+          "vastus-lateralis": 0.7,
+          "vastus-medialis": 0.6,
+          "gluteus-maximus": 0.6,
+          "gastrocnemius": 0.5,
+          "soleus": 0.5,
+          "longissimus-thoracis": 0.4,
+          "iliocostalis-lumborum": 0.4
+        }
+      }
+    ]
+  },
+  "provenance": "示範資料：由 Claude 逐段觀看影片畫面後推估，未經量測，僅供展示介面。"
+}

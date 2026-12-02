@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { heatSchedule, IGNITE_MS } from '../../src/logic/motion.ts';
+import { prepareTimeline, READ_SECONDS, stateAt } from '../../src/logic/theatre.ts';
 import { createModelMotion, heatColor, type VisualState } from '../../src/scene/apply.ts';
 import { fxOf } from '../../src/scene/look.ts';
 import { buildModel, MUSCLE_COLOR } from '../../src/scene/model.ts';
@@ -66,4 +67,40 @@ it('ignites in order, keeps the weaker beat during a hover, and settles a replac
   expect(strong.belly.color.equals(MUSCLE_COLOR)).toBe(true);
   expect(weak.belly.opacity).toBe(1);
   expect(motion.advance(431)).toBe(false);
+});
+
+it('lights a theatre cue in order, retains cool load through a gap and skips the beat on reduce', () => {
+  const catalog = fixtureCatalog();
+  const model = buildModel(fixtureScene(), catalog);
+  const motion = createModelMotion(model, catalog, initial);
+  const strong = model.entries.find(({ key }) => key === 'inner:L')!;
+  const weak = model.entries.find(({ key }) => key === 'outer:L')!;
+  const ghost = model.entries.find(({ key }) => key === 'sheet:L')!;
+  const targets = { inner: 0.9, outer: 0.45 };
+  const timeline = prepareTimeline({ version: 1, targets }, {
+    duration: 3, segments: [{ t0: 0, t1: 1, label: '上伸', note: '', targets }],
+  }, catalog);
+  function show(time: number, instant = false, inspected: string | null = null) {
+    const frame = stateAt(timeline, READ_SECONDS + time);
+    motion.seek({ ...initial, heat: frame.cue.heat }, frame, 0.9, instant, inspected);
+  }
+  show(0.02);
+  expect(strong.belly.opacity).toBeGreaterThan(weak.belly.opacity);
+  show(0.28 * IGNITE_MS / 1000);
+  const beat = fxOf(strong.belly).rim.value;
+  show(0.5);
+  const steady = fxOf(strong.belly).rim.value;
+  expect(beat).toBeGreaterThan(1.5 * steady);
+  show(0.02, true);
+  expect(fxOf(strong.belly).rim.value).toBe(steady);
+  expect(weak.belly.opacity).toBe(1);
+  show(2);
+  expect(strong.belly.opacity).toBeGreaterThan(weak.belly.opacity);
+  expect(weak.belly.opacity).toBeGreaterThan(2 * ghost.belly.opacity);
+  expect(strong.belly.opacity).toBeLessThan(0.5);
+  expect(strong.belly.emissive.g).toBeGreaterThan(strong.belly.emissive.r);
+  expect(ghost.proxies[0]!.visible).toBe(false);
+  show(2, false, weak.key);
+  expect(fxOf(weak.belly).rim.value).toBeGreaterThan(steady);
+  model.dispose();
 });

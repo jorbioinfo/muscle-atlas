@@ -95,6 +95,15 @@ window.addEventListener('muscleatlas:ready', () => {
 - `highlight(null)` 清除亮起。
 - 新的一份會取代前一份，並把網址上的 `?highlight=` 和 `#h=` 拿掉，重新整理時不會又載入舊的。
 
+## 逐段攀岩分析
+
+- 用「看示範分析」開啟抱石（`?demo=stohr`）或上方確保（`?demo=toprope`）。先讀取影片畫面，再沿著時間軸查看動作、肌肉與累積負荷，最後顯示整段的亮起圖。這些都是依畫面推估，不是量測。
+- 拖曳時間軸可暫停並前後查看。空白鍵播放或暫停，左右方向鍵每次移動半秒，Home／End 到開頭或結果。「自由探索」回到一般亮起圖。
+- 亮起資料可加 `timeline`（`duration` 為秒，最長一小時；`segments` 最多 60 段，依時間排序且不重疊，每段有 `t0`、`t1`、`label`、`note` 與 `targets`）。也可加 `summary`、`confidence`（`level` 為高／中／低，另附 `reason`）、`priorities`（最多 5 筆 `key` 和 `reason`）與 `provenance`。沒有有效的時間軸時維持一般亮起圖。
+- 網站只會從 `?demo=` 載入 `public/demo/` 裡的 MP4。示範檔的 `video` 包含 `file`、`duration`、`width`、`height`、`credit` 和選填的 Wikimedia Commons `source`。一般亮起檔和連結可用「加入影片同步播放」選擇或拖入本機影片，影片留在瀏覽器內。
+- 網站可讀取已包含 `timeline` 的 `#h=` 資料。現有機器人與 `buildHighlightUrl` 仍產生一般亮起連結。
+- 影片出處均為 Wikimedia Commons。`stohr` 為 [Shev123 的抱石影片](https://commons.wikimedia.org/wiki/File:Anna_Stohr_JMM_2013_Annecy_Bloc.webm)，授權 CC0。`toprope` 為 [Wing 的上方確保影片](https://commons.wikimedia.org/wiki/File:Indoor_Top_Rope_Climbing_on_a_UIAA_Grade_6-_rout_in_Neoliet_Essen.webmhd.webm)，授權 CC BY-SA 3.0。
+
 ## 代號清單
 
 全部 228 個肌肉代號（中文名、英文名、左右）和 38 個肌群代號在 [docs/ids.md](docs/ids.md)，由 `npm run docs:ids` 從 `data/` 產生。

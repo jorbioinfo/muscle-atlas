@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { isSide, parseKey } from './data/keys.ts';
 import { loadCatalog } from './data/load.ts';
-import { resolveHighlight, validateHighlight, type HighlightFile } from './logic/highlight.ts';
+import { isDemoName, resolveHighlight, validateHighlight, type HighlightFile } from './logic/highlight.ts';
+import { theatreEntry } from './logic/theatre.ts';
 import { decodeHighlightFragment } from './logic/link.ts';
 import { heatSchedule } from './logic/motion.ts';
 import { createModelMotion, type VisualState } from './scene/apply.ts';
@@ -30,7 +31,9 @@ import { createSheet, sheetLabel } from './ui/sheet.ts';
 import { isTypingTarget } from './ui/search-view.ts';
 import { createSlider, type Slider } from './ui/slider.ts';
 import { createTooltip, tooltipLabel } from './ui/tooltip.ts';
+import { createTheatre } from './ui/theatre.ts';
 import './style.css';
+import './theatre.css';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/body.glb`;
 
@@ -106,8 +109,12 @@ export function boundsOf(keys: string[]): THREE.Box3 {
 }
 
 async function start() {
+  let theatre: ReturnType<typeof createTheatre> | undefined;
   try {
-    viewer = createViewer(canvas, reducedMotion, (now) => modelMotion?.advance(now) ?? false);
+    viewer = createViewer(canvas, reducedMotion,
+      (now) => theatre ? theatre.tick(now) : (modelMotion?.advance(now) ?? false),
+      () => theatre?.positionCallouts(),
+    );
   } catch (err) {
     showError('start', err);
     return;
@@ -161,6 +168,7 @@ async function start() {
     homeBtn.addEventListener('click', goHome);
     peelEl.prepend(homeBtn); // shown left of the slider: first in tab order too
     const onHomeKey = (e: KeyboardEvent) => {
+      if (theatre) return;
       if (e.key !== '0' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return; // ⌘0 is the browser's zoom reset
       if (isTypingTarget(e.target as HTMLElement | null)) return;
       e.preventDefault();
@@ -197,13 +205,14 @@ async function start() {
       ...catalogLookups(catalog), // revealOf: a floor muscle glides to where it is uncovered, not to 1
       glideSlider,
       focus(keys, face) {
+        if (theatre) return;
         const isCurrent = facingRequests.begin();
         if (face) void focusFacing(keys, isCurrent);
         else v.focusOn(boundsOf(keys));
       },
       clearFocus() {
         cancelFacing();
-        v.clearFocus();
+        if (!theatre) v.clearFocus();
       },
     });
 
@@ -224,7 +233,7 @@ async function start() {
         if (key === null) ctrl.deselect();
         else ctrl.selectKeys([key]);
       },
-    });
+    }, () => !theatre?.playing);
 
     const card: Card = createCard(cardEl, catalog, uiMotion, {
       solo: (on) => ctrl.setSolo(on),
@@ -241,12 +250,15 @@ async function start() {
     function dropUrlParam() {
       const url = new URL(window.location.href);
       const hash = dropLinkEntry(url.hash);
-      if (!url.searchParams.has('highlight') && hash === url.hash) return;
+      if (!url.searchParams.has('highlight') && !url.searchParams.has('demo') && hash === url.hash) return;
       url.searchParams.delete('highlight');
+      url.searchParams.delete('demo');
       url.hash = hash;
       window.history.replaceState(window.history.state, '', url);
     }
     const highlightRequests = createLatest();
+    let request: AbortController | undefined;
+    cleanups.push(() => request?.abort());
     let heatCue: { schedule: ReadonlyMap<string, number>; start: number; intensities: Map<string, number> } | null = null;
     /** What the phone sheet's bar says about the current highlight list. */
     let heatSummary: { title: string; count: number } | null = null;
@@ -287,21 +299,92 @@ async function start() {
         ctrl.selectRow(row);
         card.focus(); // keyboard users land in the card they just opened
       },
-      clear: () => setHighlight(null),
+      clear: () => applyHighlight(null),
     });
 
-    async function loadHighlightParam() {
-      const name = new URLSearchParams(window.location.search).get('highlight');
-      if (name === null) return;
-      if (!isValidHighlightName(name)) {
-        notice.show('亮起檔名只能包含英文字母、數字、連字號（-）與底線（_）');
+    const demos = document.createElement('details');
+    demos.className = 'analysis-demos surface';
+    demos.innerHTML = '<summary>看示範分析</summary><a href="?demo=stohr">抱石</a><a href="?demo=toprope">上方確保</a>';
+    const watch = document.createElement('button');
+    watch.type = 'button';
+    watch.className = 'analysis-watch analysis-btn surface';
+    watch.textContent = '觀看逐段分析';
+    watch.hidden = true;
+    document.body.append(demos, watch);
+    cleanups.push(() => { demos.remove(); watch.remove(); });
+    let offered: { file: HighlightFile; demo: boolean } | null = null;
+    let restore: Pick<VisualState, 'slider' | 'heat'> | null = null;
+
+    function closeTheatre(explore = false) {
+      if (!theatre) return;
+      theatre.dispose();
+      theatre = undefined;
+      if (restore) setState({ ...restore, selected: [], solo: false, hovered: null });
+      restore = null;
+      if (explore) {
+        v.home(bodyBox);
+        watch.focus({ preventScroll: true });
+      }
+    }
+    cleanups.push(() => closeTheatre());
+
+    function openTheatre() {
+      const file = offered?.file;
+      if (!file?.timeline || theatre || !picker) return;
+      cancelFacing();
+      ctrl.deselect();
+      demos.open = false;
+      const { slider: before, heat } = getState();
+      restore = { slider: before, heat };
+      theatre = createTheatre({
+        file: { ...file, timeline: file.timeline },
+        demo: offered?.demo ? { base: import.meta.env.BASE_URL, video: file.video, provenance: file.provenance } : undefined,
+        viewer: v, catalog, picker, sheet: sheetEl, modelBox: bodyBox, boundsOf, reduced: reducedMotion,
+        explore: () => closeTheatre(true),
+        resume: () => ctrl.deselect(),
+        notice: (message) => notice.show(message),
+        showCue(frame, changed, peak, inspected) {
+          if (changed) {
+            const s = getState();
+            if (s.selected.length) ctrl.deselect();
+            setState({ slider: 0, heat: frame.cue.heat });
+            if (frame.cue.act === 'result') sheet.open();
+          }
+          modelMotion?.seek(getState(), frame, peak, reducedMotion.matches, inspected);
+        },
+      });
+      syncPanels(getState());
+      theatre.focus();
+    }
+    watch.addEventListener('click', openTheatre);
+
+    function applyHighlight(file: HighlightFile | null, demo = false): HighlightResult {
+      closeTheatre();
+      const result = setHighlight(file);
+      if (file?.timeline || result.lit || file === null) {
+        offered = file?.timeline ? { file, demo } : null;
+        watch.hidden = !offered;
+        if (theatreEntry(file, demo) === 'open') openTheatre(); // otherwise the watch button opts in
+      }
+      return result;
+    }
+
+    async function loadHighlightParam(name: string, demo: boolean) {
+      if (!(demo ? isDemoName(name) : isValidHighlightName(name))) {
+        notice.show(demo ? '示範檔名只能包含小寫英文字母、數字與連字號（-）' : '亮起檔名只能包含英文字母、數字、連字號（-）與底線（_）');
         return;
       }
+      request?.abort();
+      const active = new AbortController();
+      request = active;
       // A highlight() call made while this fetch is in flight wins over the late result.
       await highlightRequests.run(
         async () => {
           try {
-            const res = await fetch(`${import.meta.env.BASE_URL}highlights/${name}.json`, { cache: 'no-store' });
+            const folder = demo ? 'demo' : 'highlights';
+            const res = await fetch(`${import.meta.env.BASE_URL}${folder}/${name}.json`, {
+              cache: 'no-store', signal: active.signal, ...(demo ? { redirect: 'error' } : {}),
+            });
             const text = await res.text().catch(() => '');
             return { res, text };
           } catch {
@@ -320,7 +403,9 @@ async function start() {
               { ok: res.ok, status: res.status, contentType: res.headers.get('content-type') ?? '', text },
               name,
             );
-            setHighlight(file);
+            applyHighlight(file, demo);
+            if (demo && !file.timeline) notice.show('示範分析缺少可播放的時間軸');
+            else if (demo && !file.video) notice.show('示範分析缺少可播放的影片');
           } catch (err) {
             notice.show(err instanceof Error ? err.message : String(err));
           }
@@ -330,6 +415,7 @@ async function start() {
 
     /** Lights the analysis in the address bar's `#h=` entry; it stays there, so a reload shows it again. */
     async function loadHighlightFragment() {
+      request?.abort();
       // Same latest-wins guard as the ?highlight= fetch: a newer link or highlight() call wins.
       await highlightRequests.run(
         () =>
@@ -340,14 +426,17 @@ async function start() {
         (got) => {
           if (disposed) return;
           if ('error' in got) notice.show(got.error); // model untouched
-          else if (got.file) setHighlight(got.file);
+          else if (got.file) applyHighlight(got.file);
         },
       );
     }
     const loadFromAddress = () => {
       const source = pickHighlightSource(window.location.search, window.location.hash);
+      const params = new URLSearchParams(window.location.search);
+      const demo = params.get('demo');
       if (source === 'fragment') void loadHighlightFragment();
-      else if (source === 'param') void loadHighlightParam();
+      else if (demo !== null) void loadHighlightParam(demo, true);
+      else if (source === 'param') void loadHighlightParam(params.get('highlight')!, false);
     };
     const onHashChange = () => {
       if (pickHighlightSource('', window.location.hash) === 'fragment') void loadHighlightFragment();
@@ -362,7 +451,8 @@ async function start() {
       ready: true,
       highlight(file: HighlightFile | null): HighlightResult {
         highlightRequests.begin();
-        if (file === null) return setHighlight(null);
+        request?.abort();
+        if (file === null) return applyHighlight(null);
         let valid: HighlightFile;
         try {
           valid = validateHighlight(file);
@@ -372,7 +462,7 @@ async function start() {
           console.warn('[atlas] highlight rejected:', msg);
           return { lit: 0, unknown: [] };
         }
-        const result = setHighlight(valid);
+        const result = applyHighlight(valid);
         if (result.lit) dropUrlParam(); // the old ?highlight= file is no longer what is shown
         return result;
       },
@@ -390,16 +480,18 @@ async function start() {
     let shownCard = false;
     const syncPanels = (s: VisualState) => {
       const hasCard = s.selected.length > 0;
-      const list = !!s.heat && !hasCard;
+      const list = !theatre && !!s.heat && !hasCard;
       const moveFocus = list && !shownList && cardEl.contains(document.activeElement);
       const update = () => {
-        card.setReturn(!!s.heat);
+        card.setReturn(!!s.heat && !theatre);
         card.show(s.selected); // no-op unless the selection changed
         if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
         if (list !== shownList) heatList.setOpen((shownList = list));
         shownCard = hasCard;
         const muscle = hasCard ? catalog.byId(parseKey(s.selected[0]!).id) : undefined;
-        sheet.set(sheetLabel({ muscle: muscle ? displayName(muscle) : null, heat: s.heat ? heatSummary : null }));
+        const showResult = !!theatre?.isResult && !hasCard;
+        theatre?.showResult(showResult);
+        sheet.set(showResult ? '分析結果' : sheetLabel({ muscle: muscle ? displayName(muscle) : null, heat: list ? heatSummary : null }));
       };
       if (hasCard !== shownCard || list !== shownList) sheet.resize(update);
       else update();
@@ -416,13 +508,14 @@ async function start() {
       subscribe((s) => {
         const heatChanged = pickState.heat !== s.heat;
         const cue = heatChanged && heatCue?.intensities === s.heat ? heatCue : null;
-        modelMotion?.retarget(s, cue?.start ?? performance.now(), reducedMotion.matches, cue?.schedule);
+        if (theatre) theatre.refresh();
+        else modelMotion?.retarget(s, cue?.start ?? performance.now(), reducedMotion.matches, cue?.schedule);
         v.requestRender();
         if (pickState.slider !== s.slider) slider.set(s.slider);
         syncPanels(s);
         if (hoverNeedsRecheck(pickState, s)) {
           pickState = { ...s, selected: [...s.selected] };
-          if (heatChanged) picker?.refreshHover();
+          if (heatChanged && !theatre) picker?.refreshHover();
           else picker?.recheckHover();
         }
       }),

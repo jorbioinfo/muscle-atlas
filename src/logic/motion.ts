@@ -19,9 +19,9 @@ export function cameraDuration(pan: number, zoom: number, angle: number, radius:
 }
 
 /** Rows are already sorted strongest first. Equal intensities, including merged sides, light together. */
-export function heatSchedule(rows: readonly { intensity: number; keys: readonly string[] }[]): Map<string, number> {
+export function heatSchedule(rows: readonly { intensity: number; keys: readonly string[] }[], span = 440): Map<string, number> {
   const groups = new Set(rows.map((row) => row.intensity)).size;
-  const step = Math.min(38, 440 / Math.max(1, groups - 1));
+  const step = Math.min(38, span / Math.max(1, groups - 1));
   const schedule = new Map<string, number>();
   let rank = -1;
   let previous = -Infinity;
@@ -31,6 +31,17 @@ export function heatSchedule(rows: readonly { intensity: number; keys: readonly 
     for (const key of row.keys) schedule.set(key, rank * step);
   }
   return schedule;
+}
+
+/** One clocked ignition, including its strongest-first delay. Very short cues compress the beat. */
+export function ignitionProgress(elapsedMs: number, cueMs: number, delayMs: number): number {
+  const scale = Math.min(1, cueMs / (IGNITE_MS + FAST_MS));
+  return progress(elapsedMs, delayMs * scale, IGNITE_MS * scale);
+}
+
+export function ignitionPulse(at: number): number {
+  const peak = 0.28;
+  return easeOut(clamp01(at / peak)) * (1 - easeInOut(clamp01((at - peak) / (1 - peak))));
 }
 
 export class TweenValues {
@@ -81,5 +92,11 @@ export class TweenValues {
   finish(): void {
     this.value.set(this.target);
     this.active = false;
+  }
+
+  /** Adopt a value sampled from a playhead as the starting point for future retargets. */
+  snap(next: Float64Array): void {
+    this.target.set(next);
+    this.finish();
   }
 }

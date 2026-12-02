@@ -1,3 +1,5 @@
+import type { Box3, Vector3 } from 'three';
+
 /**
  * Turning the camera to a muscle picked from search or the highlight list. Azimuths follow
  * THREE.Spherical's theta around the orbit target: 0 = in front of the body (+z), π/2 = the
@@ -39,6 +41,34 @@ export function chooseAzimuth(current: number, turns: readonly number[], visible
   const top = visible[best] ?? 0;
   if (top < MIN_SEEN || (visible[0] ?? 0) >= KEEP_SHARE * top) return null;
   return current + turns[best]!;
+}
+
+/** Front and back views tipped towards the same anatomical side. */
+export function theatreFacing(bias: number, seen: readonly number[]): number {
+  const back = Math.PI - bias;
+  return chooseAzimuth(bias, [0, back - bias], seen) ?? bias;
+}
+
+/** Distance that fits every corner of a world-space box in both dimensions of the stage. */
+export function theatreFitDistance(box: Box3, aim: Vector3, theta: number, phi: number, fov: number, aspect: number): number {
+  const sinTheta = Math.sin(theta);
+  const cosTheta = Math.cos(theta);
+  const sinPhi = Math.sin(phi);
+  const cosPhi = Math.cos(phi);
+  const vertical = 0.82 * Math.tan(fov * Math.PI / 360);
+  const horizontal = vertical * aspect;
+  let distance = 0;
+  for (let i = 0; i < 8; i++) {
+    const x = (i & 1 ? box.max.x : box.min.x) - aim.x;
+    const y = (i & 2 ? box.max.y : box.min.y) - aim.y;
+    const z = (i & 4 ? box.max.z : box.min.z) - aim.z;
+    const radial = x * sinTheta + z * cosTheta;
+    const towardsCamera = radial * sinPhi + y * cosPhi;
+    const right = x * cosTheta - z * sinTheta;
+    const up = y * sinPhi - radial * cosPhi;
+    distance = Math.max(distance, towardsCamera + Math.max(Math.abs(right) / horizontal, Math.abs(up) / vertical));
+  }
+  return distance;
 }
 
 /** Pure: a polar angle (from straight up) kept within a sensible band around the horizon for a turned view. */

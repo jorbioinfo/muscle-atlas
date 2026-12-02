@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Catalog } from '../data/types.ts';
 import { clamp01 } from '../logic/clamp.ts';
 import { isPickable, layerOpacity } from '../logic/layers.ts';
-import { easeInOut, FAST_MS, IGNITE_MS, MOVE_MS, TweenValues } from '../logic/motion.ts';
+import { easeInOut, easeOut, FAST_MS, IGNITE_MS, ignitionProgress, ignitionPulse, MOVE_MS, TweenValues } from '../logic/motion.ts';
+import { loadAt, residualStrength, type Playhead } from '../logic/theatre.ts';
 import { fxOf } from './look.ts';
 import { BONE_COLOR, setFade, type BodyModel, type MuscleEntry } from './model.ts';
 
@@ -46,21 +47,20 @@ export function heatLook(key: string, state: VisualState): { heat: number | null
  * HEAT_GHOST_OPACITY, below the pickable threshold, so a click goes through them to the lit
  * muscle behind — nothing see-through is ever selected.
  */
-export function visualFor(key: string, depth: number, state: VisualState): NodeVisual {
+export function visualFor(key: string, depth: number, state: VisualState, out = {} as NodeVisual): NodeVisual {
   const hasSelection = state.selected.length > 0;
   const isSelected = hasSelection && state.selected.includes(key);
   const solo = state.solo && hasSelection;
   let opacity = solo ? (isSelected ? 1 : 0) : layerOpacity(depth, state.slider);
-  if (heatLook(key, state).ghost) opacity = Math.min(opacity, HEAT_GHOST_OPACITY);
+  if (state.heat && !state.heat.has(key) && !isSelected) opacity = Math.min(opacity, HEAT_GHOST_OPACITY);
   const visible = opacity > 0;
-  return {
-    opacity,
-    visible,
-    pickable: visible && isPickable(opacity),
-    hovered: visible && state.hovered === key,
-    dimmed: hasSelection && !isSelected && !solo,
-    selected: visible && isSelected,
-  };
+  out.opacity = opacity;
+  out.visible = visible;
+  out.pickable = visible && isPickable(opacity);
+  out.hovered = visible && state.hovered === key;
+  out.dimmed = hasSelection && !isSelected && !solo;
+  out.selected = visible && isSelected;
+  return out;
 }
 
 const HOVER_EMISSIVE = 0.3;
@@ -83,6 +83,10 @@ const HEAT_TENDON_MIX = 0.35; // how far a lit tendon leans back toward the tend
 // A lit muscle in a highlight glows from within a little and is edged in its own heat colour.
 const HEAT_EMISSIVE = 0.22;
 const HEAT_RIM = 0.8;
+const THEATRE_GHOST_OPACITY = 0.095;
+const RESIDUAL_SURFACE = new THREE.Color(0x527c75);
+const RESIDUAL_LIGHT = new THREE.Color(0x79c8b6);
+const INSPECTION_RIM = new THREE.Color(0xbaffec);
 
 // Heat ramp, low → high: warm yellow → orange → red (stops in sRGB, blended in linear light).
 const HEAT_STOPS = [new THREE.Color(0xf5c542), new THREE.Color(0xf08a2c), new THREE.Color(0xd92b22)];
@@ -145,17 +149,41 @@ const LOOK_SIZE = 11; // RGB surface, emissive and rim, then rim and ghost stren
 const lookTarget = new Float64Array(2 * LOOK_SIZE);
 const opacityTarget = new Float64Array(1);
 const hoverTarget = new Float64Array(1);
+const visualTarget = {} as NodeVisual;
+const departingLook = new Float64Array(2 * LOOK_SIZE);
+const theatreState: VisualState = { heat: null, slider: 0, selected: [], solo: false, hovered: null };
 
-function entryTargets(entry: MuscleEntry, depth: number, state: VisualState) {
-  const v = visualFor(entry.key, depth, state);
-  const { heat, ghost } = heatLook(entry.key, state);
-  const lit = heat !== null;
+function entryTargets(entry: MuscleEntry, depth: number, state: VisualState, residual?: number) {
+  const v = visualFor(entry.key, depth, state, visualTarget);
+  const heat = state.heat?.get(entry.key);
+  const ghost = !!state.heat && heat === undefined && !v.selected;
+  const lit = heat !== undefined;
   const belly = lit ? heatColor(heat, heatTmp) : entry.baseBelly;
   const tendon = lit ? tendonTmp.copy(belly).lerp(entry.baseTendon, HEAT_TENDON_MIX) : entry.baseTendon;
   writeLook(lookTarget, 0, v, belly, ghost, lit);
   writeLook(lookTarget, LOOK_SIZE, v, tendon, ghost, lit);
   opacityTarget[0] = v.opacity;
   hoverTarget[0] = Number(v.hovered);
+  if (ghost && v.visible && residual !== undefined) {
+    const strength = v.dimmed ? residual * 0.45 : residual;
+    const tint = Math.min(1, strength * 2);
+    const glow = strength * 0.9;
+    for (let i = 0; i < 2 * LOOK_SIZE; i += LOOK_SIZE) {
+      lookTarget[i] = THREE.MathUtils.lerp(lookTarget[i]!, RESIDUAL_SURFACE.r, tint);
+      lookTarget[i + 1] = THREE.MathUtils.lerp(lookTarget[i + 1]!, RESIDUAL_SURFACE.g, tint);
+      lookTarget[i + 2] = THREE.MathUtils.lerp(lookTarget[i + 2]!, RESIDUAL_SURFACE.b, tint);
+      lookTarget[i + 3] = RESIDUAL_LIGHT.r * glow;
+      lookTarget[i + 4] = RESIDUAL_LIGHT.g * glow;
+      lookTarget[i + 5] = RESIDUAL_LIGHT.b * glow;
+      RESIDUAL_LIGHT.toArray(lookTarget, i + 6);
+      lookTarget[i + 9] = 0.55 * tint;
+      lookTarget[i + 10] = 1 - 0.9 * tint;
+    }
+    opacityTarget[0] = THREE.MathUtils.lerp(THEATRE_GHOST_OPACITY, 0.48, strength) * (v.opacity / HEAT_GHOST_OPACITY);
+    // A neutral shell must not write depth over a loaded muscle underneath it.
+    return Math.min(1, strength * 2.4);
+  }
+  return 1;
 }
 
 function drawLook(
@@ -175,16 +203,16 @@ function drawLook(
   mat.opacity = opacity;
 }
 
-function drawEntry(entry: MuscleEntry, look: Float64Array, opacity: number, hover: number) {
+function drawEntry(entry: MuscleEntry, look: Float64Array, opacity: number, hover: number, mask = 1) {
   const visible = opacity > 0;
   const fading = opacity < 1 || look[10]! > 0;
   drawLook(entry.belly, look, 0, opacity, hover, fading);
   drawLook(entry.tendon, look, LOOK_SIZE, opacity, hover, fading);
   // Fade the depth mask as the surface vanishes so it cannot suddenly uncover another fading mesh.
-  entry.depth.opacity = Math.min(1, opacity / 0.12);
+  entry.depth.opacity = Math.min(1, opacity / 0.12) * mask;
   for (let i = 0; i < entry.meshes.length; i++) {
     entry.meshes[i]!.visible = visible;
-    entry.proxies[i]!.visible = visible && fading;
+    entry.proxies[i]!.visible = visible && fading && mask > 0;
   }
 }
 
@@ -252,6 +280,62 @@ export function createModelMotion(model: BodyModel, catalog: Catalog, initial: V
   }
 
   return {
+    seek(state: VisualState, frame: Playhead, peakLoad: number, instant: boolean, inspected: string | null = null) {
+      // The id pass already has the destination. Paint the in-between directly from the clock.
+      const elapsedMs = frame.elapsed * 1000;
+      const cueMs = (frame.cue.end - frame.cue.start) * 1000;
+      const defaultMix = instant ? 1 : frame.heatMix;
+      const hasResidual = frame.cue.act === 'recognize' || frame.previous.act === 'recognize';
+      theatreState.slider = state.slider;
+      theatreState.selected = state.selected;
+      theatreState.solo = state.solo;
+      theatreState.hovered = state.hovered;
+      bone.snap(boneColor(state));
+      model.bone.color.fromArray(bone.value);
+      for (let i = 0; i < entries.length; i++) {
+        const { entry, depth, look, opacity, hover } = entries[i]!;
+        const examining = inspected === entry.key;
+        let residual = hasResidual ? residualStrength(loadAt(frame.cue, entry.key, frame.elapsed), peakLoad) : 0;
+        if (examining) residual = Math.max(residual, 0.85);
+        const delay = instant ? undefined : frame.cue.ignition?.get(entry.key);
+        const ignition = delay === undefined ? 1 : ignitionProgress(elapsedMs, cueMs, delay);
+        const mix = delay === undefined ? defaultMix : easeOut(ignition);
+        let departingOpacity = 0;
+        let departingMask = 1;
+        if (mix < 1) {
+          theatreState.heat = frame.previous.heat;
+          departingMask = entryTargets(entry, depth, theatreState, frame.previous.act === 'recognize' ? residual : undefined);
+          departingLook.set(lookTarget);
+          departingOpacity = opacityTarget[0]!;
+        }
+        let mask = entryTargets(entry, depth, state, frame.cue.act === 'recognize' ? residual : undefined);
+        if (ignition > 0 && ignition < 1) {
+          const boost = 1 + 3 * ignitionPulse(ignition);
+          for (let j = 0; j < lookTarget.length; j += LOOK_SIZE) {
+            lookTarget[j + 3]! *= boost;
+            lookTarget[j + 4]! *= boost;
+            lookTarget[j + 5]! *= boost;
+            lookTarget[j + 9]! *= boost;
+          }
+        }
+        if (mix < 1) {
+          for (let j = 0; j < lookTarget.length; j++) lookTarget[j] = THREE.MathUtils.lerp(departingLook[j]!, lookTarget[j]!, mix);
+          opacityTarget[0] = THREE.MathUtils.lerp(departingOpacity, opacityTarget[0]!, mix);
+          mask = THREE.MathUtils.lerp(departingMask, mask, mix);
+        }
+        if (examining && opacityTarget[0]! > 0) {
+          for (let j = 0; j < lookTarget.length; j += LOOK_SIZE) {
+            INSPECTION_RIM.toArray(lookTarget, j + 6);
+            lookTarget[j + 9] = 1.2;
+          }
+          hoverTarget[0] = 1;
+        }
+        look.snap(lookTarget);
+        opacity.snap(opacityTarget);
+        hover.snap(hoverTarget);
+        drawEntry(entry, look.value, opacity.value[0]!, hover.value[0]!, mask);
+      }
+    },
     retarget(state: VisualState, now: number, instant: boolean, schedule?: ReadonlyMap<string, number>) {
       const heatChanged = heat !== state.heat;
       const selectionChanged = selected !== state.selected || solo !== state.solo;

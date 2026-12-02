@@ -17,6 +17,8 @@ const FRAGMENT_HEAD = /* glsl */ `
 uniform float fxRim;
 uniform vec3 fxRimColor;
 uniform float fxGhost;
+uniform vec3 atlasScan;
+varying float atlasHeight;
 `;
 
 const FRAGMENT_FX = /* glsl */ `
@@ -24,7 +26,10 @@ const FRAGMENT_FX = /* glsl */ `
   float fxFacing = saturate( dot( normal, normalize( vViewPosition ) ) );
   float fxEdge = pow( 1.0 - fxFacing, 3.0 );
   outgoingLight += fxRimColor * ( fxRim * fxEdge );
+  float scan = atlasScan.z * ( 1.0 - smoothstep( 0.0, atlasScan.y, abs( atlasHeight - atlasScan.x ) ) );
+  outgoingLight += vec3( 0.36, 0.83, 0.75 ) * scan;
   diffuseColor.a *= mix( 1.0, mix( 0.35, 2.4, pow( 1.0 - fxFacing, 2.0 ) ), fxGhost );
+  diffuseColor.a = mix( diffuseColor.a, max( diffuseColor.a, 0.48 ), scan );
 }
 #include <opaque_fragment>
 `;
@@ -41,6 +46,7 @@ export function patchFragment(src: string): string | null {
 }
 
 let warned = false;
+export const bodyScan = { value: new THREE.Vector3(0, 1, 0) }; // height, width, strength, shared by the atlas materials
 
 export function fxOf(mat: THREE.Material): Fx {
   return mat.userData.fx as Fx;
@@ -54,6 +60,10 @@ export function installFx(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMa
     shader.uniforms.fxRim = fx.rim;
     shader.uniforms.fxRimColor = fx.rimColor;
     shader.uniforms.fxGhost = fx.ghost;
+    shader.uniforms.atlasScan = bodyScan;
+    shader.vertexShader = 'varying float atlasHeight;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>', '#include <project_vertex>\natlasHeight = ( modelMatrix * vec4( transformed, 1.0 ) ).y;',
+    );
     const patched = patchFragment(shader.fragmentShader);
     if (patched) shader.fragmentShader = patched;
     else if (!warned) {
@@ -62,6 +72,6 @@ export function installFx(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMa
     }
   };
   // Same hook text for every clone, shared by opaque and blended muscle draws.
-  mat.customProgramCacheKey = () => 'atlas-fx-1';
+  mat.customProgramCacheKey = () => 'atlas-fx-2';
   return mat;
 }

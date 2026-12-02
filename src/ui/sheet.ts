@@ -30,6 +30,7 @@ export function sheetLabel(content: { muscle: string | null; heat: { title: stri
 export interface Sheet {
   /** The bar text for what the sheet holds, or null when it holds nothing. */
   set(label: string | null): void;
+  open(): void;
   /** Measures the open body's current size before changing which panel it holds. */
   resize(update: () => void): void;
   dispose(): void;
@@ -78,6 +79,9 @@ export function createSheet(root: HTMLElement, bar: HTMLButtonElement, motion: U
         else motion.swap(label, update);
       }
       apply('content');
+    },
+    open() {
+      if (state === 'peek') onBar();
     },
     resize,
     dispose() {

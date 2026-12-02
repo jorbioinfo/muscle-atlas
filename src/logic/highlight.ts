@@ -7,6 +7,34 @@ export interface HighlightFile {
   version: 1;
   title?: string;
   targets: Record<string, number>; // 鍵：'<muscleId>' 兩側；'<muscleId>:L'/':R' 單側；'group:<groupId>' 整個肌群；值為 0–1 強度
+  summary?: string;
+  priorities?: { key: string; reason: string }[];
+  confidence?: { level: '高' | '中' | '低'; reason: string };
+  video?: HighlightVideo;
+  timeline?: HighlightTimeline;
+  provenance?: string;
+}
+
+export interface HighlightVideo {
+  file: string;
+  duration: number;
+  width: number;
+  height: number;
+  credit: string;
+  source?: string;
+}
+
+export interface HighlightSegment {
+  t0: number;
+  t1: number;
+  label: string;
+  note: string;
+  targets: HighlightFile['targets'];
+}
+
+export interface HighlightTimeline {
+  duration: number;
+  segments: HighlightSegment[];
 }
 
 export interface ResolvedHighlight {
@@ -37,7 +65,7 @@ function shown(v: unknown): string {
  * Pure: the highlight file a value describes, or a one-line Chinese error naming the problem.
  * The one validation for both paths: a parsed `?highlight=` file and an object handed to
  * `window.muscleAtlas.highlight(...)` (which may hold NaN, Infinity or undefined, and need not be
- * serialisable). Only `version`, `title` (a string) and `targets` are kept.
+ * serialisable). Optional fields are read independently of the base heat map.
  */
 export function validateHighlight(value: unknown): HighlightFile {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -47,10 +75,24 @@ export function validateHighlight(value: unknown): HighlightFile {
   if (obj.version !== 1) {
     throw new Error(`亮起檔案的 version 不支援（目前只支援 1，收到 ${shown(obj.version)}）`);
   }
-  const targets = obj.targets;
-  if (typeof targets !== 'object' || targets === null || Array.isArray(targets)) {
-    throw new Error('亮起檔案缺少 targets 物件');
-  }
+  const file: HighlightFile = { version: 1, targets: copyTargets(obj.targets) };
+  if (typeof obj.title === 'string') file.title = truncate(obj.title, 120);
+  optional(file, obj, 'summary', (v) => bounded(v, 1200));
+  optional(file, obj, 'priorities', readPriorities);
+  optional(file, obj, 'confidence', readConfidence);
+  optional(file, obj, 'timeline', readTimeline);
+  optional(file, obj, 'video', readVideo);
+  optional(file, obj, 'provenance', (v) => bounded(v, 200));
+  return file;
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) return value as Record<string, unknown>;
+}
+
+function copyTargets(value: unknown): HighlightFile['targets'] {
+  const targets = record(value);
+  if (!targets) throw new Error('亮起檔案缺少 targets 物件');
   const copy: Record<string, number> = {};
   for (const [key, v] of Object.entries(targets)) {
     if (typeof v !== 'number' || !Number.isFinite(v)) {
@@ -58,9 +100,113 @@ export function validateHighlight(value: unknown): HighlightFile {
     }
     Object.defineProperty(copy, key, { value: v, enumerable: true, writable: true, configurable: true }); // '__proto__' stays a plain key
   }
-  const file: HighlightFile = { version: 1, targets: copy };
-  if (typeof obj.title === 'string') file.title = obj.title;
-  return file;
+  return copy;
+}
+
+function bounded(value: unknown, max: number): string | undefined {
+  return typeof value === 'string' && value.length <= max ? value : undefined;
+}
+
+/** The first `max` code points of `value`: a surrogate pair is never split. */
+function truncate(value: string, max: number): string {
+  if (value.length <= max) return value; // never more code points than UTF-16 units
+  let end = 0;
+  let count = 0;
+  for (const char of value) {
+    if (count === max) break;
+    end += char.length;
+    count++;
+  }
+  return value.slice(0, end);
+}
+
+/**
+ * A plain copy of at most `max` items, or undefined when there are more. Read by index from a
+ * length taken once, so an array Proxy cannot pass the cap with one length and then yield more.
+ */
+function snapshot(value: unknown, max: number): unknown[] | undefined {
+  if (!Array.isArray(value)) return;
+  const count = Math.min(value.length, max + 1);
+  const copy: unknown[] = [];
+  for (let i = 0; i < count; i++) copy.push(value[i]);
+  return copy.length > max ? undefined : copy;
+}
+
+function optional<K extends keyof HighlightFile>(
+  file: HighlightFile, obj: Record<string, unknown>, key: K, read: (v: unknown) => HighlightFile[K],
+) {
+  // The public JS API can receive accessors and other values that JSON cannot express.
+  try {
+    const value = read(obj[key]);
+    if (value !== undefined) file[key] = value;
+  } catch {
+    // A malformed optional field leaves the base file usable.
+  }
+}
+
+function readPriorities(value: unknown): HighlightFile['priorities'] {
+  const items = snapshot(value, 5);
+  if (!items) return;
+  const result: NonNullable<HighlightFile['priorities']> = [];
+  for (const item of items) {
+    const entry = record(item);
+    const key = bounded(entry?.key, 128);
+    const reason = bounded(entry?.reason, 200);
+    if (!key || reason === undefined) return;
+    result.push({ key, reason });
+  }
+  return result;
+}
+
+function readConfidence(value: unknown): HighlightFile['confidence'] {
+  const entry = record(value);
+  const level = entry?.level;
+  const reason = bounded(entry?.reason, 200);
+  if ((level === '高' || level === '中' || level === '低') && reason !== undefined) return { level, reason };
+}
+
+function isDuration(value: unknown): value is number {
+  return typeof value === 'number' && value > 0 && value <= 3600;
+}
+
+function readTimeline(value: unknown): HighlightTimeline | undefined {
+  const entry = record(value);
+  const duration = entry?.duration;
+  const raw = snapshot(entry?.segments, 60);
+  if (!isDuration(duration) || !raw) return;
+  const segments: HighlightSegment[] = [];
+  let end = 0;
+  for (const item of raw) {
+    const segment = record(item);
+    if (!segment) return;
+    const { t0, t1 } = segment;
+    const label = bounded(segment.label, 20);
+    const note = bounded(segment.note, 80);
+    if (typeof t0 !== 'number' || typeof t1 !== 'number' || !(end <= t0 && t0 < t1 && t1 <= duration) ||
+        label === undefined || note === undefined) return;
+    segments.push({ t0, t1, label, note, targets: copyTargets(segment.targets) });
+    end = t1;
+  }
+  return { duration, segments };
+}
+
+export const isDemoName = (value: string) => value.length > 0 && !/[^a-z0-9-]/.test(value);
+
+function dimension(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function readVideo(value: unknown): HighlightVideo | undefined {
+  const entry = record(value);
+  if (!entry) return;
+  const { file, duration, width, height } = entry;
+  const credit = bounded(entry.credit, 120);
+  if (typeof file !== 'string' || file.length > 128 || !file.endsWith('.mp4') || !isDemoName(file.slice(0, -4)) ||
+      !isDuration(duration) || !dimension(width) || !dimension(height) || credit === undefined) return;
+  const video: HighlightVideo = { file, duration, width, height, credit };
+  const source = bounded(entry.source, 2048);
+  if (source?.startsWith('https://commons.wikimedia.org/')) video.source = new URL(source).href;
+  return video;
 }
 
 /** A highlight file's text → the file (`parseHighlightText`, then `validateHighlight`). */
