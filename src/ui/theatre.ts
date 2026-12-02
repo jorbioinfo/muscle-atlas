@@ -22,10 +22,13 @@ const template = `
     <li>讀取</li><li>辨識</li><li>結果</li>
   </ol>
   <strong class="analysis-disclaimer">依畫面推估，不是量測</strong>
-  <details class="analysis-sources" hidden><summary class="analysis-btn">來源</summary></details>
+  <details class="analysis-sources" hidden>
+    <summary class="analysis-btn">來源</summary>
+    <div class="analysis-origin"><span class="analysis-provenance" hidden></span><span class="analysis-credit" hidden></span></div>
+  </details>
   <button type="button" class="analysis-btn analysis-explore" aria-label="離開分析，開始自由探索">自由探索</button>
 </header>
-<div class="analysis-layout">
+<div class="analysis-deck"><div class="analysis-layout">
 <section class="analysis-media" aria-label="攀岩影片">
   <div class="analysis-picture">
     <div class="analysis-screen">
@@ -37,16 +40,16 @@ const template = `
       </div>
       <div class="analysis-scan" aria-hidden="true"></div>
       <span class="analysis-counter" aria-hidden="true"></span>
+      <span class="analysis-freeze" aria-hidden="true"></span>
     </div>
   </div>
-  <div class="analysis-caption" role="status" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>
-  <div class="analysis-origin" hidden><span class="analysis-provenance" hidden></span><span class="analysis-credit" hidden></span></div>
+  <div class="analysis-caption" role="status" aria-live="polite" aria-atomic="true" hidden><strong></strong><span></span></div>
 </section>
 <div class="analysis-stage">
   <div class="analysis-callouts" aria-label="目前辨識的肌肉"></div>
 </div>
 <aside class="analysis-scores" aria-label="本段肌肉信心" hidden></aside>
-</div>
+</div></div>
 <div class="analysis-dock" aria-label="分析時間軸">
   <div class="analysis-transport">
     <button type="button" class="analysis-btn analysis-play" aria-label="暫停">暫停</button>
@@ -92,6 +95,11 @@ const clockLabel = (t: number) => {
   const s = Math.floor(t);
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
+
+function freezeLabel(t: number) {
+  const tenths = Math.round(t * 10);
+  return `定格 ${clockLabel(tenths / 10)}.${tenths % 10}`;
+}
 
 function keyName(key: string, catalog: Catalog): string | undefined {
   if (key.startsWith('group:')) return catalog.groups.find((g) => g.id === key.slice(6))?.nameZh;
@@ -187,6 +195,7 @@ export function createTheatre(d: TheatreOptions) {
   const caption = root.querySelector<HTMLElement>('.analysis-caption')!;
   const captionTitle = caption.querySelector('strong')!;
   const captionNote = caption.querySelector('span')!;
+  const freeze = root.querySelector<HTMLElement>('.analysis-freeze')!;
   const counter = root.querySelector<HTMLElement>('.analysis-counter')!;
   const play = button(root, '.analysis-play');
   const skip = button(root, '.analysis-skip');
@@ -268,13 +277,7 @@ export function createTheatre(d: TheatreOptions) {
       credit.append(link);
     } else credit.textContent = text;
   }
-  const origin = root.querySelector<HTMLElement>('.analysis-origin')!;
-  origin.hidden = provenance.hidden && credit.hidden;
-  if (!origin.hidden) {
-    const sources = root.querySelector<HTMLDetailsElement>('.analysis-sources')!;
-    sources.hidden = false;
-    sources.append(origin.cloneNode(true));
-  }
+  root.querySelector<HTMLDetailsElement>('.analysis-sources')!.hidden = provenance.hidden && credit.hidden;
 
   const canvas = viewer.renderer.domElement;
   const normalMaxDistance = viewer.controls.maxDistance;
@@ -378,6 +381,7 @@ export function createTheatre(d: TheatreOptions) {
   let shownBeat = -1;
   let lastTime = -1;
   let lastSplit = -1;
+  let lastFreezeMark = 0;
   let lastSecond = -1;
   let shownSamples = -1;
   let t = 0;
@@ -415,7 +419,7 @@ export function createTheatre(d: TheatreOptions) {
   });
 
   function setVideoRatio(width: number, height: number) {
-    if (width > 0 && height > 0) screen.style.setProperty('--video-ratio', String(width / height));
+    if (width > 0 && height > 0) root.style.setProperty('--video-ratio', String(width / height));
   }
 
   function loadVideo(source: string | File) {
@@ -433,7 +437,7 @@ export function createTheatre(d: TheatreOptions) {
       d.notice('請選擇影片檔案');
       return;
     }
-    screen.style.removeProperty('--video-ratio');
+    root.style.removeProperty('--video-ratio');
     loadVideo(file);
   }
 
@@ -508,8 +512,10 @@ export function createTheatre(d: TheatreOptions) {
       else progressItems[i]!.removeAttribute('aria-current');
     }
     const label = beat?.segment.label || (phase === 'scan' ? '讀取' : phase === 'result' ? '分析完成' : '觀看影片');
+    caption.hidden = !beat;
     captionTitle.textContent = label;
     captionNote.textContent = phase === 'watch' ? '' : beat?.segment.note ?? '';
+    if (phase === 'freeze') freeze.textContent = freezeLabel(frame.videoTime);
     placeholder.textContent = phase === 'watch' && beat ? label : '';
     currentLabel.textContent = beat ? label : '';
     currentLabel.hidden = !beat;
@@ -570,6 +576,10 @@ export function createTheatre(d: TheatreOptions) {
       lastCorrection = now;
     }
     if (playing && t >= timeline.end) setPlaying(false);
+    if (frame.freezeMark !== lastFreezeMark) {
+      lastFreezeMark = frame.freezeMark;
+      screen.style.setProperty('--freeze-mark', String(frame.freezeMark));
+    }
     if (playing && frame.cue.phase === 'watch' && media.hasSource && !media.seeking && !video.paused &&
         now - lastCorrection >= 650 && Math.abs(video.currentTime - frame.videoTime) > 0.24) {
       lastCorrection = now;

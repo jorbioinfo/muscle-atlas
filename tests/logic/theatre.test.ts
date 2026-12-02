@@ -135,6 +135,17 @@ describe('theatre playhead', () => {
     expect(adjacentBeat(scene, READ_SECONDS, 1)).toBe(scene.blocks[0]!.freeze);
     expect(adjacentBeat(scene, scene.blocks[1]!.freeze, -1)).toBe(scene.blocks[0]!.freeze);
   });
+  it('settles the freeze marker on the playhead and omits it under reduced motion', () => {
+    const at = scene.blocks[0]!.freeze;
+    const settled = stateAt(scene, at + FREEZE_SECONDS / 2);
+    expect(stateAt(scene, at - 0.01).freezeMark).toBe(0);
+    expect(stateAt(scene, at).freezeMark).toBe(0);
+    expect(settled.freezeMark).toBe(1);
+    expect(stateAt(scene, at + FREEZE_SECONDS - 0.03).freezeMark).toBeLessThan(1);
+    expect(stateAt(scene, at + FREEZE_SECONDS + 0.01).freezeMark).toBe(0);
+    expect(stateAt(scene, settled.time, undefined, true).freezeMark).toBe(0);
+    expect(stateAt(scene, settled.time)).toEqual(settled);
+  });
   it('cross-cuts reduced motion and settles after the last hold with no tail', () => {
     const swap = scene.cues.find((cue) => cue.phase === 'swap')!;
     const back = scene.cues.find((cue) => cue.phase === 'return')!;

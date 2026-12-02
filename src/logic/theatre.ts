@@ -116,6 +116,7 @@ export interface Playhead {
   elapsed: number;
   /** 0 is video hero, 1 is anatomy hero. */
   split: number;
+  freezeMark: number;
   heatMix: number;
   read: number;
 }
@@ -139,6 +140,11 @@ export function stateAt(timeline: TheatreTimeline, time: number, out?: Playhead,
   state.elapsed = elapsed;
   state.split = cue.phase === 'swap' ? move : cue.phase === 'return' ? 1 - move :
     cue.phase === 'read' || cue.phase === 'result' ? 1 : 0;
+  const elapsedMs = elapsed * 1000;
+  state.freezeMark = !reduced && cue.phase === 'freeze'
+    ? easeOut(progress(elapsedMs, 0, FAST_MS)) *
+      (1 - easeInOut(progress(elapsedMs, FREEZE_SECONDS * 1000 - FAST_MS, FAST_MS)))
+    : 0;
   state.heatMix = reduced || cue.heat === previous.heat ? 1 :
     easeOut(progress(elapsed * 1000, 0, Math.min(IGNITE_MS, (cue.end - cue.start) * 1000)));
   state.read = clamp01(t / READ_SECONDS);
