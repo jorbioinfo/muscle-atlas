@@ -1,4 +1,5 @@
 import type { Catalog } from '../data/types.ts';
+import type { UiMotion } from './motion.ts';
 import { isTypingTarget, moveIndex, searchRows, selectAllOnPress, type SearchRow } from './search-view.ts';
 
 const SEARCH_ICON =
@@ -10,7 +11,7 @@ const SEARCH_ICON =
  * (deselect). `/` or ⌘K focuses the box. After a pick, and on a click into the box, the text is
  * selected, so typing the next name replaces the last one.
  */
-export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleId: string) => void): () => void {
+export function createSearch(el: HTMLElement, catalog: Catalog, motion: UiMotion, onPick: (muscleId: string) => void): () => void {
   el.classList.add('search', 'surface');
   const field = document.createElement('label');
   field.className = 'search-field';
@@ -32,7 +33,14 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
   list.className = 'search-results';
   list.setAttribute('role', 'listbox');
   list.setAttribute('aria-label', '搜尋結果');
-  el.replaceChildren(field, list);
+  const scroll = document.createElement('div');
+  scroll.className = 'search-scroll';
+  scroll.append(list);
+  const dropdown = document.createElement('div');
+  dropdown.className = 'search-dropdown';
+  dropdown.append(scroll);
+  el.replaceChildren(field, dropdown);
+  list.inert = true;
 
   let rows: SearchRow[] = [];
   let active = -1;
@@ -41,6 +49,8 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
   function setOpen(next: boolean) {
     open = next;
     el.classList.toggle('is-open', next);
+    list.inert = !next;
+    if (!next) input.removeAttribute('aria-activedescendant');
     input.setAttribute('aria-expanded', String(next && rows.length > 0));
   }
 
@@ -60,20 +70,19 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
     active = -1;
     input.removeAttribute('aria-activedescendant');
     if (!q.trim()) {
-      list.replaceChildren();
-      setOpen(false);
+      setOpen(false); // keep the outgoing pixels while the dropdown collapses
       return;
     }
     if (!rows.length) {
       const empty = document.createElement('li');
       empty.className = 'search-empty';
       empty.textContent = '找不到';
-      list.replaceChildren(empty);
+      replaceRows([empty]);
       setOpen(true);
       return;
     }
-    list.replaceChildren(
-      ...rows.map((r, i) => {
+    replaceRows(
+      rows.map((r, i) => {
         const li = document.createElement('li');
         li.id = `search-opt-${i}`;
         li.className = 'search-opt';
@@ -100,6 +109,12 @@ export function createSearch(el: HTMLElement, catalog: Catalog, onPick: (muscleI
       }),
     );
     setOpen(true);
+  }
+
+  function replaceRows(items: HTMLLIElement[]) {
+    const update = () => list.replaceChildren(...items);
+    if (open) motion.swap(list, update, true);
+    else update();
   }
 
   function pick(i: number) {

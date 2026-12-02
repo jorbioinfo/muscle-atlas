@@ -45,11 +45,22 @@ export function createSlider(el: HTMLElement, onChange: (value01: number) => voi
   input.value = String(initial);
   input.setAttribute('aria-label', '肌肉層次（淺到深）');
 
-  const sync = () => {
+  const control = document.createElement('span');
+  control.className = 'peel-control';
+  const track = document.createElement('span');
+  track.className = 'peel-track';
+  track.setAttribute('aria-hidden', 'true');
+  const thumb = document.createElement('span');
+  thumb.className = 'peel-thumb';
+  track.append(thumb);
+  control.append(input, track);
+
+  function paint() {
     const v = Number(input.value);
-    input.style.setProperty('--fill', `${v * 100}%`);
-    onChange(v);
-  };
+    control.style.setProperty('--peel-value', String(v));
+    return v;
+  }
+  const sync = () => onChange(paint());
   input.addEventListener('input', sync);
   input.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -60,12 +71,12 @@ export function createSlider(el: HTMLElement, onChange: (value01: number) => voi
     sync();
   });
 
-  el.replaceChildren(shallow, input, deep);
-  input.style.setProperty('--fill', `${initial * 100}%`);
+  el.replaceChildren(shallow, control, deep);
+  paint();
   return {
     set(v) {
       input.value = String(v);
-      input.style.setProperty('--fill', `${v * 100}%`);
+      paint();
     },
   };
 }

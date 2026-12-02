@@ -17,7 +17,7 @@ export interface ControllerDeps {
   revealOf(muscleId: string): number | undefined;
   /** Every state key ('<id>:<Side>') the muscle has. */
   keysOf(muscleId: string): string[];
-  /** Moves the slider to `to` (animated or at once); must end with state.slider === to. */
+  /** Sets the target slider value immediately; its display can glide there. */
   glideSlider(to: number): void;
   /**
    * Eases the camera onto the given keys. `face`: also turn round to the side the selection faces

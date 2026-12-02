@@ -78,12 +78,13 @@ export function preparePickPass(
 
 /**
  * Pure: whether what can be picked under a resting pointer may have changed between two states
- * (slider, solo or selection). A hover change alone never counts: re-picking on it would loop.
+ * (slider, solo, heat or selection). A hover change alone never counts: re-picking on it would loop.
  */
 export function hoverNeedsRecheck(prev: VisualState, next: VisualState): boolean {
   return (
     prev.slider !== next.slider ||
     prev.solo !== next.solo ||
+    prev.heat !== next.heat ||
     prev.selected.length !== next.selected.length ||
     prev.selected.some((k, i) => next.selected[i] !== k)
   );
@@ -197,7 +198,7 @@ export function createPicker(
     return id > 0 ? (entries[id - 1]?.key ?? null) : null;
   }
 
-  async function pickAt(clientX: number, clientY: number): Promise<string | null> {
+  async function readPickAt(clientX: number, clientY: number): Promise<string | null> {
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
@@ -219,6 +220,17 @@ export function createPicker(
   let lastHover: string | null = null;
   let lastNode: string | null = null;
   let disposed = false;
+  let pickRevision = 0;
+  let clickRevision = 0;
+
+  async function pickAt(x: number, y: number): Promise<string | null> {
+    while (!disposed) {
+      const revision = pickRevision;
+      const key = await readPickAt(x, y);
+      if (revision === pickRevision) return key;
+    }
+    return null;
+  }
 
   const setHover = (key: string | null, node: string | null = null) => {
     if (key === lastHover && node === lastNode) return;
@@ -239,9 +251,14 @@ export function createPicker(
       hoverDirty = false;
       picking = true;
       try {
-        const key = await pickAt(pos.x, pos.y);
+        const revision = pickRevision;
+        const key = await readPickAt(pos.x, pos.y);
         // The pointer may have been pressed or left meanwhile; only report a still-relevant hover.
-        if (!pointers.size && hoverPos && !disposed) setHover(key, key ? partNodeAt(key, pos.x, pos.y) : null);
+        if (!pointers.size && hoverPos === pos && revision === pickRevision && !disposed) {
+          setHover(key, key ? partNodeAt(key, pos.x, pos.y) : null);
+        }
+      } catch {
+        // A read can be cancelled during context loss. The next pointer or camera change retries.
       } finally {
         picking = false;
       }
@@ -250,6 +267,7 @@ export function createPicker(
   }
 
   function onPointerDown(e: PointerEvent) {
+    clickRevision++;
     pointers.add(e.pointerId);
     // A second finger/pointer turns the gesture into pan/zoom: never a click.
     down =
@@ -282,8 +300,13 @@ export function createPicker(
       if (!pointers.size) scheduleHover(); // drag ended: refresh hover under the resting pointer
       return;
     }
-    const key = await pickAt(e.clientX, e.clientY);
-    if (!disposed) on.select(key);
+    const revision = clickRevision;
+    try {
+      const key = await pickAt(e.clientX, e.clientY);
+      if (!disposed && revision === clickRevision) on.select(key);
+    } catch {
+      // A lost context leaves the current selection in place.
+    }
   }
   function onPointerCancel(e: PointerEvent) {
     pointers.delete(e.pointerId);
@@ -295,7 +318,9 @@ export function createPicker(
     if (!pointers.size) setHover(null);
   }
   function onKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Escape') on.select(null);
+    if (e.key !== 'Escape') return;
+    clickRevision++;
+    on.select(null);
   }
   // Wheel zoom, damping tails and focus tweens move the camera under a still pointer.
   function onCameraChange() {
@@ -317,10 +342,14 @@ export function createPicker(
       renderIdPixel(rect.width / 2, rect.height / 2);
     },
     refreshHover() {
+      pickRevision++;
       setHover(null);
       if (hoverPos && !pointers.size) scheduleHover();
     },
     recheckHover() {
+      pickRevision++;
+      const last = lastHover ? entries.find((entry) => entry.key === lastHover) : undefined;
+      if (last && !visualFor(last.key, catalog.depthOf(last.muscle), getState()).pickable) setHover(null);
       if (hoverPos && !pointers.size) scheduleHover();
     },
     async countVisible(keys, state, eyes, aim) {

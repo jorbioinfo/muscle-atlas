@@ -61,7 +61,7 @@ export function installFx(mat: THREE.MeshStandardMaterial): THREE.MeshStandardMa
       console.warn('[atlas] shader chunk "opaque_fragment" not found: selection rim and ghost look are off');
     }
   };
-  // Same hook text for every clone → one program per variant, shared by all entries.
+  // Same hook text for every clone, shared by opaque and blended muscle draws.
   mat.customProgramCacheKey = () => 'atlas-fx-1';
   return mat;
 }

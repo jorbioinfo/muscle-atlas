@@ -1,4 +1,5 @@
 import type { MeshHit } from '../data/types.ts';
+import type { UiMotion } from './motion.ts';
 import { displayName } from './card-view.ts';
 
 /** Pure: 「肌肉名」, or 「肌肉名 · 部位名」 when the hovered mesh is a named part. */
@@ -30,9 +31,12 @@ export function tooltipPosition(x: number, y: number, w: number, h: number, vw: 
   return { left: clamp(left, w, vw), top: clamp(top, h, vh) };
 }
 
-export function createTooltip(): Tooltip {
+export function createTooltip(motion: UiMotion): Tooltip {
   const tip = document.createElement('div');
   tip.className = 'tip';
+  const label = document.createElement('span');
+  label.className = 'tip-text';
+  tip.append(label);
   tip.setAttribute('aria-hidden', 'true'); // the card and search carry the accessible names
   document.body.append(tip);
   let w = 0;
@@ -53,8 +57,10 @@ export function createTooltip(): Tooltip {
         tip.classList.remove('is-visible');
         return;
       }
-      if (tip.textContent !== text) {
-        tip.textContent = text;
+      if (label.textContent !== text) {
+        const update = () => (label.textContent = text);
+        if (visible) motion.swap(label, update);
+        else update();
         w = tip.offsetWidth;
         h = tip.offsetHeight;
       }

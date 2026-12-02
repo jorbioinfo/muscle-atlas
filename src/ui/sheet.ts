@@ -1,3 +1,5 @@
+import type { UiMotion } from './motion.ts';
+
 /**
  * Phone bottom sheet (viewport ≤ 480 px): the info card and the highlight list live in one sheet
  * under a bar. Wider than that the sheet's elements are `display: contents` and the bar is hidden,
@@ -28,22 +30,29 @@ export function sheetLabel(content: { muscle: string | null; heat: { title: stri
 export interface Sheet {
   /** The bar text for what the sheet holds, or null when it holds nothing. */
   set(label: string | null): void;
+  /** Measures the open body's current size before changing which panel it holds. */
+  resize(update: () => void): void;
   dispose(): void;
 }
 
 const CHEVRON =
   '<svg class="sheet-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-export function createSheet(root: HTMLElement, bar: HTMLButtonElement): Sheet {
+export function createSheet(root: HTMLElement, bar: HTMLButtonElement, motion: UiMotion): Sheet {
+  const phone = window.matchMedia('(max-width: 480px)');
+  const body = root.querySelector<HTMLElement>('.sheet-body')!;
   let state: SheetState = 'closed';
   const label = document.createElement('span');
   label.className = 'sheet-label';
+  label.setAttribute('aria-live', 'polite');
   bar.replaceChildren(label);
   bar.insertAdjacentHTML('beforeend', CHEVRON);
 
   const render = () => {
     root.dataset.state = state;
     bar.setAttribute('aria-expanded', String(state === 'open'));
+    bar.inert = state === 'closed';
+    body.inert = phone.matches && state !== 'open';
   };
   const apply = (event: SheetEvent) => {
     const next = nextSheetState(state, event);
@@ -51,18 +60,29 @@ export function createSheet(root: HTMLElement, bar: HTMLButtonElement): Sheet {
     state = next;
     render();
   };
-  const onBar = () => apply('toggle');
+  const resize = (update: () => void) => {
+    if (phone.matches) motion.resize(body, update);
+    else update();
+  };
+  const onBar = () => resize(() => apply('toggle'));
   bar.addEventListener('click', onBar);
+  phone.addEventListener('change', render);
   render();
 
   return {
     set(text) {
       if (text === null) return apply('empty');
-      if (label.textContent !== text) label.textContent = text;
+      if (label.textContent !== text) {
+        const update = () => (label.textContent = text);
+        if (state === 'closed') update();
+        else motion.swap(label, update);
+      }
       apply('content');
     },
+    resize,
     dispose() {
       bar.removeEventListener('click', onBar);
+      phone.removeEventListener('change', render);
       state = 'closed';
       render();
       bar.replaceChildren();

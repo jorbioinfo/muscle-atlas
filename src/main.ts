@@ -3,12 +3,13 @@ import { isSide, parseKey } from './data/keys.ts';
 import { loadCatalog } from './data/load.ts';
 import { resolveHighlight, validateHighlight, type HighlightFile } from './logic/highlight.ts';
 import { decodeHighlightFragment } from './logic/link.ts';
-import { applyState } from './scene/apply.ts';
+import { heatSchedule } from './logic/motion.ts';
+import { createModelMotion, type VisualState } from './scene/apply.ts';
 import { chooseAzimuth, sensiblePolar, turnsFor } from './scene/facing.ts';
 import { loadBody, type BodyModel } from './scene/model.ts';
 import { createPicker, hoverNeedsRecheck, type Picker } from './scene/picking.ts';
 import { createViewer, fitDistance, type Viewer } from './scene/viewer.ts';
-import { getState, setState, subscribe, type VisualState } from './state.ts';
+import { getState, setState, subscribe } from './state.ts';
 import { catalogLookups, createController, createLatest } from './controller.ts';
 import { createCard, type Card } from './ui/card.ts';
 import { displayName } from './ui/card-view.ts';
@@ -22,6 +23,7 @@ import {
   readHighlightResponse,
   unknownNote,
 } from './ui/heat-view.ts';
+import { createUiMotion } from './ui/motion.ts';
 import { createNotice } from './ui/notice.ts';
 import { createSearch } from './ui/search.ts';
 import { createSheet, sheetLabel } from './ui/sheet.ts';
@@ -48,7 +50,10 @@ let viewer: Viewer | null = null;
 let model: BodyModel | null = null;
 let picker: Picker | null = null;
 let disposed = false;
-const cleanups: (() => void)[] = [];
+let modelMotion: ReturnType<typeof createModelMotion> | undefined;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const uiMotion = createUiMotion(reducedMotion);
+const cleanups: (() => void)[] = [() => uiMotion.dispose()];
 
 // The static line index.html shows until this script runs (it stays if the script never loads).
 document.getElementById('boot')?.remove();
@@ -58,7 +63,7 @@ const overlay = document.createElement('div');
 overlay.className = 'loading';
 overlay.setAttribute('role', 'status');
 overlay.setAttribute('aria-live', 'polite');
-overlay.innerHTML = '<div class="loading-bar"><div class="loading-fill"></div></div><div class="loading-text">0%</div>';
+overlay.innerHTML = '<div class="loading-bar"><div class="loading-fill"></div></div><div class="loading-message"><div class="loading-text">0%</div></div>';
 document.body.append(overlay);
 const loadingFill = overlay.querySelector<HTMLDivElement>('.loading-fill')!;
 const loadingText = overlay.querySelector<HTMLDivElement>('.loading-text')!;
@@ -66,29 +71,28 @@ cleanups.push(() => overlay.remove());
 
 function showProgress(ratio: number) {
   const pct = Math.round(ratio * 100);
-  loadingFill.style.width = `${pct}%`;
+  loadingFill.style.setProperty('--progress', String(ratio));
   loadingText.textContent = `${pct}%`;
 }
 
 /** Start-up failures: one readable Chinese line on the overlay (describeFailure), the raw error in the console. */
 function showError(stage: FailureStage, err: unknown) {
   const text = describeFailure(stage, err, MODEL_URL);
-  overlay.classList.add('error');
   const t = document.createElement('strong');
   t.textContent = text.title;
   const detail = document.createElement('span');
   detail.textContent = text.detail;
-  loadingText.replaceChildren(t, detail);
+  uiMotion.swap(loadingText, () => {
+    overlay.classList.add('error');
+    loadingText.replaceChildren(t, detail);
+  });
   console.error(`[atlas] ${text.title}`, err);
 }
 
 function hideOverlay() {
   overlay.classList.add('done');
-  overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
-  setTimeout(() => overlay.remove(), 600); // in case no transition runs (reduced motion, hidden tab)
+  overlay.setAttribute('aria-hidden', 'true');
 }
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** World-space bounds of every mesh behind the given state keys. */
 export function boundsOf(keys: string[]): THREE.Box3 {
@@ -103,7 +107,7 @@ export function boundsOf(keys: string[]): THREE.Box3 {
 
 async function start() {
   try {
-    viewer = createViewer(canvas);
+    viewer = createViewer(canvas, reducedMotion, (now) => modelMotion?.advance(now) ?? false);
   } catch (err) {
     showError('start', err);
     return;
@@ -132,23 +136,16 @@ async function start() {
     const bodyBox = new THREE.Box3().setFromObject(m.root);
     v.frame(bodyBox);
 
-    // --- slider: user drags set it directly; a pick glides it ------------------------------
-    let glide = 0;
-    let glideTo = getState().slider; // where the slider is heading (a pick's reveal position)
-    const stopGlide = () => {
-      if (glide) cancelAnimationFrame(glide);
-      glide = 0;
-    };
-    cleanups.push(stopGlide);
-    const slider: Slider = createSlider(
-      peelEl,
-      (value) => {
-        stopGlide();
-        glideTo = value;
-        ctrl.userSlider(value);
-      },
-      getState().slider,
-    );
+    // The semantic range tracks the target immediately; only the painted thumb and layers ease.
+    const slider: Slider = createSlider(peelEl, (value) => ctrl.userSlider(value), getState().slider);
+    function glideSlider(to: number) {
+      setState({ slider: to });
+    }
+
+    const facingRequests = createLatest();
+    const cancelFacing = () => { facingRequests.begin(); };
+    v.controls.addEventListener('start', cancelFacing);
+    cleanups.push(() => v.controls.removeEventListener('start', cancelFacing));
 
     // --- 全身: back to the opening whole-body view (also the `0` key) ----------------------
     const homeBtn = document.createElement('button');
@@ -157,38 +154,20 @@ async function start() {
     homeBtn.textContent = '全身';
     homeBtn.title = '回到全身（0）';
     homeBtn.setAttribute('aria-label', '回到全身視角');
-    homeBtn.addEventListener('click', () => v.home(bodyBox));
+    const goHome = () => {
+      cancelFacing();
+      v.home(bodyBox);
+    };
+    homeBtn.addEventListener('click', goHome);
     peelEl.prepend(homeBtn); // shown left of the slider: first in tab order too
     const onHomeKey = (e: KeyboardEvent) => {
       if (e.key !== '0' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return; // ⌘0 is the browser's zoom reset
       if (isTypingTarget(e.target as HTMLElement | null)) return;
       e.preventDefault();
-      v.home(bodyBox);
+      goHome();
     };
     window.addEventListener('keydown', onHomeKey);
     cleanups.push(() => window.removeEventListener('keydown', onHomeKey));
-
-    function glideSlider(to: number) {
-      stopGlide();
-      glideTo = to;
-      const from = getState().slider;
-      if (reducedMotion.matches || Math.abs(to - from) < 1e-3) {
-        setState({ slider: to });
-        slider.set(to);
-        return;
-      }
-      const t0 = performance.now();
-      const ms = 420;
-      const step = (now: number) => {
-        const t = Math.min(1, (now - t0) / ms);
-        const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-        const value = from + (to - from) * e;
-        setState({ slider: value });
-        slider.set(value);
-        glide = t < 1 ? requestAnimationFrame(step) : 0;
-      };
-      glide = requestAnimationFrame(step);
-    }
 
     // --- selection ------------------------------------------------------------------------
     /**
@@ -196,7 +175,7 @@ async function start() {
      * id pass, at the slider position the pick glides to, from the current view and from the turns
      * turnsFor allows (both sides: front or back only); chooseAzimuth decides. A click needs none.
      */
-    async function focusFacing(keys: string[]) {
+    async function focusFacing(keys: string[], isCurrent: () => boolean) {
       const box = boundsOf(keys);
       if (box.isEmpty() || !picker) return v.focusOn(box);
       const aim = box.getCenter(new THREE.Vector3());
@@ -207,10 +186,9 @@ async function start() {
       const eyes = turns.map((turn) =>
         new THREE.Vector3().setFromSphericalCoords(radius, sensiblePolar(offset.phi), offset.theta + turn).add(aim),
       );
-      const seen = await picker.countVisible(keys, { ...getState(), slider: glideTo, selected: keys, solo: false }, eyes, aim);
-      const still = getState().selected;
-      if (disposed || still.length !== keys.length || still.some((k, i) => k !== keys[i])) return; // picked again or closed meanwhile
-      v.focusOn(box, { azimuth: chooseAzimuth(offset.theta, turns, seen) });
+      const seen = await picker.countVisible(keys, { ...getState(), selected: keys, solo: false }, eyes, aim).catch(() => null);
+      if (disposed || !isCurrent()) return;
+      v.focusOn(box, { azimuth: seen && chooseAzimuth(offset.theta, turns, seen) });
     }
 
     const ctrl = createController({
@@ -218,11 +196,18 @@ async function start() {
       setState,
       ...catalogLookups(catalog), // revealOf: a floor muscle glides to where it is uncovered, not to 1
       glideSlider,
-      focus: (keys, face) => (face ? void focusFacing(keys) : v.focusOn(boundsOf(keys))),
-      clearFocus: () => v.clearFocus(),
+      focus(keys, face) {
+        const isCurrent = facingRequests.begin();
+        if (face) void focusFacing(keys, isCurrent);
+        else v.focusOn(boundsOf(keys));
+      },
+      clearFocus() {
+        cancelFacing();
+        v.clearFocus();
+      },
     });
 
-    const tooltip = createTooltip();
+    const tooltip = createTooltip(uiMotion);
     cleanups.push(() => tooltip.dispose());
     const onCanvasMove = (e: PointerEvent) => tooltip.move(e.clientX, e.clientY);
     canvas.addEventListener('pointermove', onCanvasMove);
@@ -241,14 +226,14 @@ async function start() {
       },
     });
 
-    const card: Card = createCard(cardEl, catalog, {
+    const card: Card = createCard(cardEl, catalog, uiMotion, {
       solo: (on) => ctrl.setSolo(on),
       close: () => ctrl.deselect(),
     });
-    cleanups.push(createSearch(searchEl, catalog, (id) => ctrl.selectMuscle(id)));
-    const notice = createNotice(noticeEl);
+    cleanups.push(createSearch(searchEl, catalog, uiMotion, (id) => ctrl.selectMuscle(id)));
+    const notice = createNotice(noticeEl, uiMotion);
     cleanups.push(() => notice.dispose());
-    const sheet = createSheet(sheetEl, sheetBar);
+    const sheet = createSheet(sheetEl, sheetBar, uiMotion);
     cleanups.push(() => sheet.dispose());
 
     // --- highlight ("heat map") --------------------------------------------------------------
@@ -262,6 +247,7 @@ async function start() {
       window.history.replaceState(window.history.state, '', url);
     }
     const highlightRequests = createLatest();
+    let heatCue: { schedule: ReadonlyMap<string, number>; start: number; intensities: Map<string, number> } | null = null;
     /** What the phone sheet's bar says about the current highlight list. */
     let heatSummary: { title: string; count: number } | null = null;
     /** What a highlight call did: sided keys lit, and the keys the catalog does not know. */
@@ -273,8 +259,9 @@ async function start() {
     function setHighlight(file: HighlightFile | null): HighlightResult {
       if (!file) {
         heatSummary = null;
+        heatCue = null;
         // Only an active highlight is cleared: never drop a normal selection or move the camera.
-        if (ctrl.clearHeat()) picker?.refreshHover();
+        ctrl.clearHeat();
         heatList.set(null);
         dropUrlParam();
         return { lit: 0, unknown: [] };
@@ -287,13 +274,15 @@ async function start() {
         return { lit: 0, unknown: [...resolved.unknown] };
       }
       const rows = heatRows(resolved, catalog);
-      heatList.set({ title: file.title ?? '亮起的肌肉', rows, note });
+      const schedule = heatSchedule(rows);
+      const start = performance.now();
+      heatCue = { schedule, start, intensities: resolved.intensities };
+      heatList.set({ title: file.title ?? '亮起的肌肉', rows, note, schedule, start });
       heatSummary = { title: file.title ?? '亮起的肌肉', count: rows.length };
       ctrl.setHeat(resolved.intensities);
-      picker?.refreshHover();
       return { lit: resolved.intensities.size, unknown: [...resolved.unknown] };
     }
-    const heatList = createHeatList(heatEl, {
+    const heatList = createHeatList(heatEl, uiMotion, {
       pick(row) {
         ctrl.selectRow(row);
         card.focus(); // keyboard users land in the card they just opened
@@ -389,46 +378,61 @@ async function start() {
       },
     };
 
-    // Compile every program variant up front (opaque, blended fade, depth pre-pass, id pass) so
-    // neither the first frame, the first slider move nor the first hover hitches.
-    applyState(m, catalog, { ...getState(), slider: 0.1 });
+    // Precompile the shared opaque/blended muscle shader, depth pre-pass and pick pass.
+    modelMotion = createModelMotion(m, catalog, getState());
     await v.renderer.compileAsync(v.scene, v.camera);
     if (disposed) return; // a hot reload tore everything down during compilation
     picker.warmUp();
+    v.renderer.render(v.scene, v.camera); // upload visible geometry while the canvas is still hidden
 
     let shownSolo: boolean | null = null;
-    let shownList: boolean | null = null;
+    let shownList = false;
+    let shownCard = false;
     const syncPanels = (s: VisualState) => {
-      card.show(s.selected); // no-op unless the selection changed
-      if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
-      const list = !!s.heat && !s.selected.length;
-      if (list !== shownList) {
-        const wasInCard = cardEl.contains(document.activeElement);
-        heatList.setOpen((shownList = list));
-        // Back from a card opened from the list (or the list replaced under it by a new
-        // highlight): focus stays in the panel, on the row that opened the card when it still exists.
-        if (list && wasInCard) heatList.focusRow();
-      }
-      card.setReturn(!!s.heat);
-      const muscle = s.selected[0] === undefined ? undefined : catalog.byId(parseKey(s.selected[0]).id);
-      sheet.set(sheetLabel({ muscle: muscle ? displayName(muscle) : null, heat: s.heat ? heatSummary : null }));
+      const hasCard = s.selected.length > 0;
+      const list = !!s.heat && !hasCard;
+      const moveFocus = list && !shownList && cardEl.contains(document.activeElement);
+      const update = () => {
+        card.setReturn(!!s.heat);
+        card.show(s.selected); // no-op unless the selection changed
+        if (s.solo !== shownSolo) card.setSolo((shownSolo = s.solo));
+        if (list !== shownList) heatList.setOpen((shownList = list));
+        shownCard = hasCard;
+        const muscle = hasCard ? catalog.byId(parseKey(s.selected[0]!).id) : undefined;
+        sheet.set(sheetLabel({ muscle: muscle ? displayName(muscle) : null, heat: s.heat ? heatSummary : null }));
+      };
+      if (hasCard !== shownCard || list !== shownList) sheet.resize(update);
+      else update();
+      if (moveFocus) heatList.focusRow();
     };
+    const onMotionPreference = () => {
+      if (reducedMotion.matches) modelMotion?.finish();
+      v.requestRender();
+    };
+    reducedMotion.addEventListener('change', onMotionPreference);
+    cleanups.push(() => reducedMotion.removeEventListener('change', onMotionPreference));
     let pickState: VisualState = { ...getState(), selected: [...getState().selected] };
     cleanups.push(
       subscribe((s) => {
-        applyState(m, catalog, s);
+        const heatChanged = pickState.heat !== s.heat;
+        const cue = heatChanged && heatCue?.intensities === s.heat ? heatCue : null;
+        modelMotion?.retarget(s, cue?.start ?? performance.now(), reducedMotion.matches, cue?.schedule);
         v.requestRender();
+        if (pickState.slider !== s.slider) slider.set(s.slider);
         syncPanels(s);
-        // A slider, solo or selection change can peel away (or uncover) what the resting pointer is
-        // over: re-pick without forgetting the hover first (no blink during glides or key repeat).
         if (hoverNeedsRecheck(pickState, s)) {
           pickState = { ...s, selected: [...s.selected] };
-          picker?.recheckHover();
+          if (heatChanged) picker?.refreshHover();
+          else picker?.recheckHover();
         }
       }),
     );
-    applyState(m, catalog, getState());
     syncPanels(getState());
+
+    uiEls.forEach((e) => (e.hidden = false));
+    v.intro();
+    canvas.classList.add('is-ready');
+    hideOverlay();
 
     Object.assign(window, { muscleAtlas: api });
     cleanups.push(() => Reflect.deleteProperty(window, 'muscleAtlas'));
@@ -436,10 +440,6 @@ async function start() {
     loadFromAddress();
     window.addEventListener('hashchange', onHashChange);
     cleanups.push(() => window.removeEventListener('hashchange', onHashChange));
-
-    uiEls.forEach((e) => (e.hidden = false));
-    hideOverlay();
-    v.intro(bodyBox, reducedMotion.matches); // one slow push-in as the model appears
   } catch (err) {
     if (!disposed) showError('start', err);
     return;
@@ -472,10 +472,12 @@ function teardown() {
   }
   // The old context was force-lost; the next module instance needs a fresh canvas.
   const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+  fresh.classList.remove('is-ready');
   canvas.replaceWith(fresh);
   picker = null;
   model = null;
   viewer = null;
+  modelMotion = undefined;
 }
 
 if (import.meta.hot) {

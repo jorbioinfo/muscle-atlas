@@ -13,6 +13,7 @@ export interface MuscleEntry {
   meshes: THREE.Mesh[];
   /** Depth-only twins of `meshes` (children of them), drawn while the entry is fading. */
   proxies: THREE.Mesh[];
+  depth: THREE.MeshBasicMaterial;
   /** Per-entry material clones: share the base materials' shader programs, differ only in uniforms. */
   belly: THREE.MeshStandardMaterial;
   tendon: THREE.MeshStandardMaterial;
@@ -46,6 +47,22 @@ export function materialRole(kind: Muscle['kind'], loadedMaterialName: string): 
   return loadedMaterialName === 'tendon' ? 'tendon' : 'belly';
 }
 
+/** Both blend states use the same shader: three only defines OPAQUE with NormalBlending. */
+export function setFade(mat: THREE.Material, fading: boolean) {
+  mat.transparent = fading;
+  mat.depthWrite = !fading;
+  mat.blending = fading ? THREE.CustomBlending : THREE.NoBlending;
+}
+
+function fadeMaterial(mat: THREE.MeshStandardMaterial) {
+  setFade(mat, false);
+  mat.blendSrc = THREE.SrcAlphaFactor;
+  mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+  mat.blendSrcAlpha = THREE.OneFactor;
+  mat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  return installFx(mat);
+}
+
 function baseMaterials() {
   // Tissue, not plastic: a broad soft specular plus a faint warm sheen at grazing angles
   // (the velvety edge of a wet muscle belly).
@@ -75,10 +92,11 @@ function baseMaterials() {
   const bone = new THREE.MeshStandardMaterial({ color: BONE_COLOR, roughness: 0.78, metalness: 0 });
   // Depth pre-pass for fading meshes: writes depth only, slightly pushed back so the colour pass
   // (depthFunc LessEqual, no depth write) draws exactly the front-most fading surface once.
-  // Trade-off: only that front-most fading surface blends per pixel — fading structures behind
-  // it are not seen through it — in exchange for order-independent, artifact-free fading.
+  // ponytail: the nearest fading shell owns depth except near zero opacity; showing all
+  // overlapping translucent surfaces accurately would need order-independent transparency.
   const depth = new THREE.MeshBasicMaterial({
     colorWrite: false,
+    alphaHash: true, // the nearly-invisible depth mask dissolves with the surface
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: 1,
@@ -161,8 +179,9 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
         side: hit.side,
         meshes: [],
         proxies: [],
-        belly: installFx(base.belly.clone()),
-        tendon: installFx(base.tendon.clone()),
+        depth: base.depth.clone(),
+        belly: fadeMaterial(base.belly.clone()),
+        tendon: fadeMaterial(base.tendon.clone()),
         baseBelly: MUSCLE_COLOR.clone(),
         baseTendon: TENDON_COLOR.clone(),
       };
@@ -171,7 +190,7 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
     for (const mesh of meshes) {
       const role = materialRole(hit.muscle.kind, loadedName(mesh.material));
       mesh.material = role === 'tendon' ? entry.tendon : entry.belly;
-      const proxy = new THREE.Mesh(mesh.geometry, base.depth);
+      const proxy = new THREE.Mesh(mesh.geometry, entry.depth);
       proxy.renderOrder = 1; // after every opaque mesh, before the transparent pass
       proxy.visible = false;
       proxy.matrixAutoUpdate = false;
@@ -200,6 +219,7 @@ export function buildModel(root: THREE.Object3D, catalog: Catalog): BodyModel {
       for (const e of entries) {
         e.belly.dispose();
         e.tendon.dispose();
+        e.depth.dispose();
       }
       Object.values(base).forEach((m) => m.dispose());
     },

@@ -1,6 +1,7 @@
 import { isSide, parseKey } from '../data/keys.ts';
 import type { Catalog, Muscle, Side } from '../data/types.ts';
 import { cardView } from './card-view.ts';
+import type { UiMotion } from './motion.ts';
 
 export interface Card {
   /** One state key, the selection's keys (all of one muscle), or null to close. */
@@ -32,6 +33,7 @@ function section(title: string, ...body: HTMLElement[]) {
 export function createCard(
   root: HTMLElement,
   catalog: Catalog,
+  motion: UiMotion,
   on: { solo(on: boolean): void; close(): void },
 ): Card {
   root.classList.add('card', 'surface');
@@ -46,7 +48,10 @@ export function createCard(
   sub.lang = 'en';
   titles.append(title, sub);
   head.append(titles);
-  root.replaceChildren(head); // attached up front so the live region exists before it changes
+  const content = el('div', 'card-content');
+  content.append(head);
+  root.replaceChildren(content); // attach the live region before it changes
+  root.inert = true;
   let closeBtn: HTMLButtonElement | null = null;
   let shown = '';
   let solo = false;
@@ -73,6 +78,12 @@ export function createCard(
   };
 
   function render(m: Muscle, sides: Side[]) {
+    const update = () => renderContent(m, sides);
+    if (root.classList.contains('is-open')) motion.swap(content, update, true);
+    else update();
+  }
+
+  function renderContent(m: Muscle, sides: Side[]) {
     current = { m, sides };
     const v = cardView(m, sides, catalog);
 
@@ -81,12 +92,13 @@ export function createCard(
     sub.textContent = v.subtitle ?? '';
     sub.hidden = !v.subtitle;
     // 「‹ 清單」 sits above the title, away from the list's 「清除」 that appears in its place.
-    const hadFocus = !!closeBtn && document.activeElement === closeBtn;
+    const closeFocused = document.activeElement === closeBtn;
+    const soloFocused = document.activeElement === soloBtn;
     closeBtn?.remove();
     closeBtn = makeClose();
     if (returnMode) titles.prepend(closeBtn);
     else head.append(closeBtn);
-    if (hadFocus) closeBtn.focus();
+    if (closeFocused) closeBtn.focus({ preventScroll: true });
 
     const meta = el('div', 'card-meta');
     const metaText = el('div', 'card-meta-text');
@@ -116,9 +128,9 @@ export function createCard(
     }
 
     // Keep the header (and its live title) attached; swap only what follows it.
-    if (head.parentNode !== root) root.replaceChildren(head);
     while (head.nextSibling) head.nextSibling.remove();
-    root.append(meta, body);
+    content.append(meta, body);
+    if (soloFocused) soloBtn.focus({ preventScroll: true });
     root.scrollTop = 0;
   }
 
@@ -131,11 +143,16 @@ export function createCard(
       const id = keys[0] === undefined ? undefined : parseKey(keys[0]).id;
       const m = id ? catalog.byId(id) : undefined;
       if (!m) {
+        root.inert = true;
         root.classList.remove('is-open'); // fades out with its last content; CSS hides it after
         return;
       }
-      render(m, keys.map((k) => parseKey(k).side).filter(isSide));
+      const wasOpen = root.classList.contains('is-open');
+      const sides = keys.map((k) => parseKey(k).side).filter(isSide);
+      root.inert = false;
       root.classList.add('is-open');
+      if (wasOpen) render(m, sides);
+      else renderContent(m, sides);
     },
     setSolo(next) {
       solo = next;
@@ -144,7 +161,7 @@ export function createCard(
     setReturn(next) {
       if (next === returnMode) return;
       returnMode = next;
-      if (current) render(current.m, current.sides);
+      if (current && root.classList.contains('is-open')) render(current.m, current.sides);
     },
     focus() {
       if (root.classList.contains('is-open')) closeBtn?.focus();

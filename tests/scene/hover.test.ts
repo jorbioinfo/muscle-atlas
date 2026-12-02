@@ -21,7 +21,7 @@ describe('hoverNeedsRecheck', () => {
 });
 
 /** A picker over the fixture model with a fake renderer whose id pass "sees" `pixel.id`. */
-function harness() {
+function harness(getState: () => VisualState = () => base) {
   const frames: FrameRequestCallback[] = [];
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
   vi.stubGlobal('cancelAnimationFrame', () => {});
@@ -51,7 +51,7 @@ function harness() {
   const catalog = fixtureCatalog();
   const model = buildModel(fixtureScene(), catalog);
   const hovers: (string | null)[] = [];
-  const picker = createPicker(viewer as never, model, catalog, () => base, { hover: (k) => hovers.push(k), select() {} });
+  const picker = createPicker(viewer as never, model, catalog, getState, { hover: (k) => hovers.push(k), select() {} });
   const idOf = (key: string) => model.entries.findIndex((e) => e.key === key) + 1;
   /** Runs queued animation frames and lets their read-backs settle. */
   const flush = async () => {
@@ -76,6 +76,21 @@ describe('picker.recheckHover', () => {
     h.pixel.id = 0; // the slider peeled the outer muscle away under the resting pointer
     h.picker.recheckHover();
     expect(h.hovers).toEqual(['outer:L']); // no clearing, so no tooltip blink
+    await h.flush();
+    expect(h.hovers).toEqual(['outer:L', null]);
+    h.picker.dispose();
+  });
+
+  it('clears a hover immediately when its target becomes unpickable', async () => {
+    let state = base;
+    const h = harness(() => state);
+    h.pixel.id = h.idOf('outer:L');
+    h.move(10, 10);
+    await h.flush();
+    state = { ...base, slider: 1 };
+    h.pixel.id = 0;
+    h.picker.recheckHover();
+    expect(h.hovers).toEqual(['outer:L', null]);
     await h.flush();
     expect(h.hovers).toEqual(['outer:L', null]);
     h.picker.dispose();

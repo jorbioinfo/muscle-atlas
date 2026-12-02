@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { cameraDuration, easeInOut, easeOut, progress, REVEAL_MS } from '../logic/motion.ts';
 import { sensiblePolar, unwrapAngle } from './facing.ts';
 
 export interface Viewer {
@@ -18,9 +19,9 @@ export interface Viewer {
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
   /**
-   * Like `frame`, but arrives with one slow push-in (skipped by any input, or when `instant`).
+   * Like `frame`, but arrives with one slow push-in, interruptible by the controls.
    */
-  intro(box: THREE.Box3, instant: boolean): void;
+  intro(): void;
   /**
    * Eases back to the whole-body view `frame` sets up (jumps under prefers-reduced-motion),
    * replacing any camera move still running and ending an active focus.
@@ -33,7 +34,6 @@ export interface Viewer {
 }
 
 const FOV = 35;
-const FOCUS_SECONDS = 0.6;
 // Default zoom limit around a free target (body centre or panned): keeps the camera outside the
 // torso and hanging arms from any side. Only a focused structure earns a closer limit.
 const DEFAULT_MIN_DISTANCE = 0.45;
@@ -41,19 +41,19 @@ const DEFAULT_MIN_DISTANCE = 0.45;
 const FOCUS_RELEASE_DISTANCE = 0.05;
 const FOCUS_MIN_DISTANCE = 0.12;
 
-const INTRO_SECONDS = 1.1;
 /** Layer for stage dressing (the contact shadow): drawn, but never part of the picking pass. */
 export const DECOR_LAYER = 1;
-
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /** Distance at which a sphere of `radius` fills the vertical field of view with a margin. */
 export function fitDistance(radius: number, fovDeg: number, margin = 1.25): number {
   return (radius * margin) / Math.sin(THREE.MathUtils.degToRad(fovDeg) / 2);
 }
 
-export function createViewer(canvas: HTMLCanvasElement): Viewer {
+export function createViewer(
+  canvas: HTMLCanvasElement,
+  reducedMotion: MediaQueryList,
+  advanceLook: (now: number) => boolean,
+): Viewer {
   // alpha: the backdrop is a CSS gradient behind the canvas, so it costs no full-screen pass.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -96,7 +96,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   scene.add(ground);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
+  controls.enableDamping = !reducedMotion.matches;
   controls.dampingFactor = 0.08;
   controls.screenSpacePanning = true;
   controls.minDistance = DEFAULT_MIN_DISTANCE;
@@ -111,6 +111,8 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   // --- render on demand -------------------------------------------------------------------
   let frameId = 0;
   let focusCenter: THREE.Vector3 | null = null;
+  let focusLimit = DEFAULT_MIN_DISTANCE;
+  let clearingDamping = false;
   /**
    * A camera move: the target moves on a straight line while the camera's offset from it is eased
    * in spherical coordinates, so a turn round the body swings round it instead of cutting through.
@@ -121,14 +123,14 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     toT: THREE.Vector3;
     from: THREE.Spherical;
     to: THREE.Spherical;
-    ms?: number;
-    ease?: (t: number) => number;
-    onDone?: () => void;
+    ms: number;
+    ease: (t: number) => number;
   }
   let tween: Tween | null = null;
-  let introRunning = false;
   const sph = new THREE.Spherical();
-  const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const clamped = new THREE.Vector3();
+  const savedPosition = new THREE.Vector3();
+  const savedTarget = new THREE.Vector3();
 
   /** Places the camera for `t` in 0–1 of a tween. */
   function placeAt(tw: Tween, e: number) {
@@ -141,36 +143,69 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     camera.position.setFromSpherical(sph).add(controls.target);
   }
 
-  /** Starts a tween, or under prefers-reduced-motion applies its end at once. */
-  function startTween(tw: Tween) {
-    if (reducedMotion()) {
-      placeAt(tw, 1);
-      tween = null;
-      tw.onDone?.();
-      controls.update();
-    } else tween = tw;
+  function finishTween() {
+    if (!tween) return;
+    placeAt(tween, 1);
+    tween = null;
+    controls.minDistance = focusLimit;
+    controls.update();
+  }
+
+  function clearDamping() {
+    if (!controls.enableDamping) return;
+    savedPosition.copy(camera.position);
+    savedTarget.copy(controls.target);
+    // OrbitControls consumes its pending pan and rotation with damping off. Restore the displayed
+    // pose before either the next frame or the first step of a scripted move can see that tail.
+    clearingDamping = true;
+    controls.enableDamping = false;
+    controls.update();
+    camera.position.copy(savedPosition);
+    controls.target.copy(savedTarget);
+    controls.update();
+    controls.enableDamping = !reducedMotion.matches;
+    clearingDamping = false;
+  }
+
+  function startTween(from: THREE.Spherical, to: THREE.Spherical, toT: THREE.Vector3, intro = false) {
+    if (tween && tween.toT.equals(toT) && tween.to.radius === to.radius && tween.to.phi === to.phi &&
+        Math.abs(unwrapAngle(tween.to.theta, to.theta) - to.theta) < 1e-6) return;
+    const fromT = controls.target.clone();
+    const ms = intro ? REVEAL_MS : cameraDuration(
+      fromT.distanceTo(toT), Math.abs(from.radius - to.radius),
+      Math.hypot(to.theta - from.theta, to.phi - from.phi), (from.radius + to.radius) / 2,
+    );
+    clearDamping();
+    tween = { from, to, fromT, toT, t0: performance.now(), ms, ease: intro ? easeOut : easeInOut };
+    controls.minDistance = Math.min(focusLimit, from.radius);
+    if (reducedMotion.matches || ms === 0) finishTween();
+    else if (intro) placeAt(tween, 0);
     requestRender();
   }
+
+  const onMotionPreference = () => {
+    if (reducedMotion.matches) {
+      clearDamping();
+      finishTween();
+    } else controls.enableDamping = true;
+    requestRender();
+  };
+  reducedMotion.addEventListener('change', onMotionPreference);
 
   const offsetOf = (position: THREE.Vector3, target: THREE.Vector3) =>
     new THREE.Spherical().setFromVector3(position.clone().sub(target));
 
   function frame(now: number) {
-    frameId = 0;
-    let busy = false;
     if (tween) {
-      const t = Math.min(1, (now - tween.t0) / (tween.ms ?? FOCUS_SECONDS * 1000));
-      placeAt(tween, (tween.ease ?? easeInOutCubic)(t));
-      if (t >= 1) {
-        const done = tween.onDone;
-        tween = null;
-        done?.();
-      } else busy = true;
+      const t = progress(now, tween.t0, tween.ms);
+      if (t === 1) finishTween();
+      else placeAt(tween, tween.ease(t));
     }
-    // update() applies damping; it returns true while the camera is still moving.
-    if (controls.update()) busy = true;
+    const moving = controls.update();
+    const changingLook = advanceLook(now);
     renderer.render(scene, camera);
-    if (busy) requestRender();
+    frameId = 0;
+    if (tween || moving || changingLook) requestRender();
   }
 
   function requestRender() {
@@ -178,43 +213,23 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   }
 
   controls.addEventListener('change', () => {
-    // Keep the orbit target inside the model's (padded) bounds so it can never be lost.
+    if (clearingDamping) return;
+    // Keep the orbit target inside the model's padded bounds.
     if (!panBounds.containsPoint(controls.target)) {
-      const clamped = controls.target.clone().clamp(panBounds.min, panBounds.max);
-      camera.position.add(clamped.sub(controls.target));
+      clamped.copy(controls.target).clamp(panBounds.min, panBounds.max).sub(controls.target);
+      camera.position.add(clamped);
       controls.target.add(clamped);
     }
     if (!tween) {
-      // Once the user pans away from the focused structure, its close-up zoom limit no longer applies.
       if (focusCenter && controls.target.distanceTo(focusCenter) > FOCUS_RELEASE_DISTANCE) releaseFocus(false);
-      // Without a focus the limit ratchets back up to the default as the camera moves out, so it
-      // never jumps the camera and never lets it get closer than it already is.
-      if (!focusCenter && controls.minDistance < DEFAULT_MIN_DISTANCE) {
-        const d = camera.position.distanceTo(controls.target);
-        controls.minDistance = Math.min(DEFAULT_MIN_DISTANCE, Math.max(controls.minDistance, d));
-      }
+      // If the move was interrupted inside the new limit, restore it only as the user zooms out.
+      controls.minDistance = Math.min(focusLimit, camera.position.distanceTo(controls.target));
     }
     requestRender();
   });
-  // A new drag cancels any running focus animation.
   controls.addEventListener('start', () => {
-    tween = null;
-    introRunning = false;
+    tween = null; // drag and wheel take over at the displayed pose
   });
-
-  // Any input ends the intro at once, at its final view, before the input itself applies.
-  function skipIntro() {
-    if (!introRunning || !tween) return;
-    placeAt(tween, 1);
-    const done = tween.onDone;
-    tween = null;
-    done?.();
-    controls.update();
-    requestRender();
-  }
-  const skipOpts = { capture: true, passive: true } as const;
-  const INPUTS = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
-  INPUTS.forEach((type) => window.addEventListener(type, skipIntro, skipOpts));
 
   function resize() {
     const w = canvas.clientWidth;
@@ -251,24 +266,15 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
   /** `ease`: if the camera is closer than the default limit, glide it back out to that limit. */
   function releaseFocus(ease: boolean) {
     focusCenter = null;
-    const d = camera.position.distanceTo(controls.target);
-    if (d >= DEFAULT_MIN_DISTANCE) {
-      controls.minDistance = DEFAULT_MIN_DISTANCE;
-      return;
-    }
-    controls.minDistance = d; // hold here; the ratchet or the ease below restores the default
-    if (!ease) return;
+    focusLimit = DEFAULT_MIN_DISTANCE;
+    tween = null;
+    const radius = camera.position.distanceTo(controls.target);
+    controls.minDistance = Math.min(focusLimit, radius);
+    if (!ease || radius >= focusLimit) return;
     const from = offsetOf(camera.position, controls.target);
     const to = from.clone();
-    to.radius = DEFAULT_MIN_DISTANCE;
-    startTween({
-      t0: performance.now(),
-      fromT: controls.target.clone(),
-      toT: controls.target.clone(),
-      from,
-      to,
-      onDone: () => (controls.minDistance = DEFAULT_MIN_DISTANCE),
-    });
+    to.radius = focusLimit;
+    startTween(from, to, controls.target.clone());
   }
   // Only an active focus is released: with none (nothing focused, or the user already panned away)
   // there is nothing to undo, and easing the camera out would be an unrequested move.
@@ -283,11 +289,10 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     // half-extent (a forearm is long but only a few cm thick), never closer than FOCUS_MIN.
     const size = box.getSize(new THREE.Vector3());
     const thinHalf = Math.min(size.x, size.y, size.z) / 2;
-    controls.minDistance = THREE.MathUtils.clamp(thinHalf * 1.5 + 0.06, FOCUS_MIN_DISTANCE, DEFAULT_MIN_DISTANCE);
-    const dist = THREE.MathUtils.clamp(fitDistance(sphere.radius, FOV), controls.minDistance, controls.maxDistance);
+    focusLimit = THREE.MathUtils.clamp(thinHalf * 1.5 + 0.06, FOCUS_MIN_DISTANCE, DEFAULT_MIN_DISTANCE);
+    const dist = THREE.MathUtils.clamp(fitDistance(sphere.radius, FOV), focusLimit, controls.maxDistance);
     const toT = sphere.center.clone().clamp(panBounds.min, panBounds.max);
     focusCenter = toT.clone();
-    introRunning = false; // a focus replaces the intro; later input must not snap to its end
     const from = offsetOf(camera.position, controls.target);
     const to = from.clone();
     to.radius = dist;
@@ -297,7 +302,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
       to.theta = unwrapAngle(opts.azimuth, from.theta);
       to.phi = sensiblePolar(from.phi);
     }
-    startTween({ t0: performance.now(), fromT: controls.target.clone(), toT, from, to });
+    startTween(from, to, toT);
   }
 
   /** The whole-body view: from the front, slightly angled, the body height filling the vertical FOV. */
@@ -312,7 +317,6 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
 
   function frameModel(box: THREE.Box3) {
     tween = null; // the whole-body view replaces any camera move still running
-    introRunning = false;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     panBounds.copy(box).expandByScalar(0.1);
     const { target, position, dist } = wholeBodyView(box);
@@ -320,7 +324,7 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
     camera.position.copy(position);
     controls.maxDistance = Math.max(dist * 1.6, sphere.radius * 3);
     focusCenter = null;
-    controls.minDistance = DEFAULT_MIN_DISTANCE;
+    controls.minDistance = focusLimit = DEFAULT_MIN_DISTANCE;
     controls.update();
     placeGround(ground, box);
     requestRender();
@@ -328,55 +332,29 @@ export function createViewer(canvas: HTMLCanvasElement): Viewer {
 
   function home(box: THREE.Box3) {
     if (box.isEmpty()) return;
-    tween = null; // replaces any camera move still running, as frame does
-    introRunning = false;
     focusCenter = null;
+    focusLimit = DEFAULT_MIN_DISTANCE;
     const { target, position } = wholeBodyView(box);
     const from = offsetOf(camera.position, controls.target);
     const to = offsetOf(position, target);
     to.theta = unwrapAngle(to.theta, from.theta);
-    // Hold a close-up limit until the move is done, so the first frame does not snap outwards.
-    controls.minDistance = Math.min(DEFAULT_MIN_DISTANCE, from.radius);
-    startTween({
-      t0: performance.now(),
-      fromT: controls.target.clone(),
-      toT: target,
-      from,
-      to,
-      onDone: () => (controls.minDistance = DEFAULT_MIN_DISTANCE),
-    });
+    startTween(from, to, target);
   }
 
-  function intro(box: THREE.Box3, instant: boolean) {
-    frameModel(box);
-    if (instant) return;
+  function intro() {
+    if (reducedMotion.matches) return;
     const toT = controls.target.clone();
-    const toP = camera.position.clone();
-    // Start a little further out and a few degrees round to the left, then settle in.
-    const offset = toP.clone().sub(toT).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(-9));
-    const fromP = toT.clone().addScaledVector(offset, 1.2);
-    fromP.y += 0.08;
-    camera.position.copy(fromP);
-    introRunning = true;
-    tween = {
-      t0: performance.now(),
-      fromT: toT.clone(),
-      toT,
-      from: offsetOf(fromP, toT),
-      to: offsetOf(toP, toT),
-      ms: INTRO_SECONDS * 1000,
-      ease: easeOutCubic,
-      onDone: () => (introRunning = false),
-    };
-    requestRender();
+    const to = offsetOf(camera.position, toT);
+    const offset = camera.position.clone().sub(toT).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(-9));
+    offset.multiplyScalar(1.2).y += 0.08;
+    startTween(new THREE.Spherical().setFromVector3(offset), to, toT, true);
   }
 
   function dispose() {
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     tween = null;
-    introRunning = false;
-    INPUTS.forEach((type) => window.removeEventListener(type, skipIntro, skipOpts));
+    reducedMotion.removeEventListener('change', onMotionPreference);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
     ro.disconnect();
     dprQuery?.removeEventListener('change', onDprChange);
