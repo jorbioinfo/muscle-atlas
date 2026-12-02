@@ -343,14 +343,16 @@ async function start() {
         explore: () => closeTheatre(true),
         resume: () => ctrl.deselect(),
         notice: (message) => notice.show(message),
-        showCue(frame, changed, peak, inspected) {
+        showCue(frame, changed) {
           if (changed) {
             const s = getState();
-            if (s.selected.length) ctrl.deselect();
-            setState({ slider: 0, heat: frame.cue.heat });
+            if (s.heat !== frame.cue.heat) {
+              if (s.selected.length) ctrl.deselect();
+              setState({ slider: 0, heat: frame.cue.heat });
+            }
             if (frame.cue.act === 'result') sheet.open();
           }
-          modelMotion?.seek(getState(), frame, peak, reducedMotion.matches, inspected);
+          modelMotion?.seek(getState(), frame, reducedMotion.matches);
         },
       });
       syncPanels(getState());
@@ -361,11 +363,10 @@ async function start() {
     function applyHighlight(file: HighlightFile | null, demo = false): HighlightResult {
       closeTheatre();
       const result = setHighlight(file);
-      if (file?.timeline || result.lit || file === null) {
-        offered = file?.timeline ? { file, demo } : null;
-        watch.hidden = !offered;
-        if (theatreEntry(file, demo) === 'open') openTheatre(); // otherwise the watch button opts in
-      }
+      const entry = theatreEntry(file, demo, result.lit);
+      offered = file && entry !== 'none' ? { file, demo } : null;
+      watch.hidden = !offered;
+      if (entry === 'open') openTheatre(); // otherwise the watch button opts in
       return result;
     }
 

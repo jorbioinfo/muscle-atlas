@@ -45,6 +45,24 @@ describe('link codec', () => {
     expect(await decodeHighlightFragment('#' + fragment)).toEqual(validateHighlight(f));
   });
 
+  it('keeps legacy fragments byte-for-byte identical', async () => {
+    const { version, title, targets } = sampleFile();
+    const sorted = Object.fromEntries(Object.entries(targets).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+    const legacy = toBase64Url(await deflateRaw(JSON.stringify({ version, title, targets: sorted })));
+    expect(await encodeHighlightFragment(sampleFile())).toBe(`h=1.${legacy}`);
+  });
+
+  it('shares validated analysis text and key frames while keeping media and origin local', async () => {
+    const share = {
+      ...sampleFile(), summary: '向上伸手', confidence: { level: '中' as const, reason: '手臂可見' },
+      priorities: [{ key: 'x:L', reason: '此段使用左側' }],
+      timeline: { duration: 6, segments: [{ t0: 1, t1: 5, at: 2, label: '上伸', note: '左手', targets: { 'x:L': 0.8 } }] },
+    };
+    const file = { ...share, provenance: '私有來源', video: { file: 'local.mp4', duration: 6, width: 320, height: 640, credit: '私人影片' } };
+    const url = await buildHighlightUrl('https://example.test/muscle-atlas', file);
+    expect(await decodeHighlightFragment(new URL(url).hash)).toEqual(share);
+  });
+
   it('fragment is h=1.<base64url without padding>', async () => {
     expect(await encodeHighlightFragment(sampleFile())).toMatch(/^h=1\.[A-Za-z0-9_-]+$/);
   });

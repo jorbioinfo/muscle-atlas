@@ -10,7 +10,7 @@ const UNREADABLE = '連結裡的分析結果讀不出來，連結可能不完整
 const TOO_LARGE = '連結裡的分析結果太大，無法讀取';
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 
-/** The file as JSON with a fixed key order (version, title, targets sorted by key). */
+/** Preserve legacy key order and append the optional, shareable analysis fields. */
 function stableJson(file: HighlightFile): string {
   const valid = validateHighlight(file);
   const targets = Object.fromEntries(
@@ -19,6 +19,9 @@ function stableJson(file: HighlightFile): string {
   const ordered: Record<string, unknown> = { version: valid.version };
   if (valid.title !== undefined) ordered.title = valid.title;
   ordered.targets = targets;
+  for (const key of ['summary', 'priorities', 'confidence', 'timeline'] as const) {
+    if (valid[key] !== undefined) ordered[key] = valid[key];
+  }
   return JSON.stringify(ordered);
 }
 

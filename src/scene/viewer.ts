@@ -16,6 +16,7 @@ export interface Viewer {
    */
   focusOn(box: THREE.Box3, opts?: { azimuth?: number | null }): void;
   requestRender(): void;
+  resize(): void;
   /** Frames the whole model from the front, slightly angled, and bounds panning to it. */
   frame(box: THREE.Box3): void;
   /**
@@ -250,14 +251,23 @@ export function createViewer(
     cameraClock = false;
   });
 
+  let width = canvas.clientWidth;
+  let height = canvas.clientHeight;
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w === 0 || h === 0) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    if (w !== width || h !== height) {
+      width = w;
+      height = h;
+      renderer.setSize(w, h, false);
+    }
+    if (camera.aspect !== w / h) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
     requestRender();
   }
   // After a lost GPU context comes back, three re-creates its resources, but nothing would draw
@@ -417,7 +427,7 @@ export function createViewer(
     renderer.forceContextLoss(); // free the GPU context now rather than at garbage collection
   }
 
-  return { scene, camera, controls, renderer, focusOn, requestRender, frame: frameModel, intro, home, clearFocus, theatrePose, seekCamera, dispose };
+  return { scene, camera, controls, renderer, focusOn, requestRender, resize, frame: frameModel, intro, home, clearFocus, theatrePose, seekCamera, dispose };
 }
 
 /**

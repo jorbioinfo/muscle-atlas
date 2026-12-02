@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { heatSchedule, IGNITE_MS } from '../../src/logic/motion.ts';
-import { prepareTimeline, READ_SECONDS, stateAt } from '../../src/logic/theatre.ts';
+import { composeTimeline, prepareTimeline, stateAt } from '../../src/logic/theatre.ts';
 import { createModelMotion, heatColor, type VisualState } from '../../src/scene/apply.ts';
 import { fxOf } from '../../src/scene/look.ts';
 import { buildModel, MUSCLE_COLOR } from '../../src/scene/model.ts';
@@ -69,7 +69,7 @@ it('ignites in order, keeps the weaker beat during a hover, and settles a replac
   expect(motion.advance(431)).toBe(false);
 });
 
-it('lights a theatre cue in order, retains cool load through a gap and skips the beat on reduce', () => {
+it('lights a theatre cue in order, dims lower confidence and settles to neutral on return', () => {
   const catalog = fixtureCatalog();
   const model = buildModel(fixtureScene(), catalog);
   const motion = createModelMotion(model, catalog, initial);
@@ -77,30 +77,34 @@ it('lights a theatre cue in order, retains cool load through a gap and skips the
   const weak = model.entries.find(({ key }) => key === 'outer:L')!;
   const ghost = model.entries.find(({ key }) => key === 'sheet:L')!;
   const targets = { inner: 0.9, outer: 0.45 };
-  const timeline = prepareTimeline({ version: 1, targets }, {
-    duration: 3, segments: [{ t0: 0, t1: 1, label: '上伸', note: '', targets }],
-  }, catalog);
-  function show(time: number, instant = false, inspected: string | null = null) {
-    const frame = stateAt(timeline, READ_SECONDS + time);
-    motion.seek({ ...initial, heat: frame.cue.heat }, frame, 0.9, instant, inspected);
+  const segment = { t0: 0, t1: 1, label: '上伸', note: '', targets };
+  const timeline = composeTimeline(prepareTimeline({ version: 1, targets }, {
+    duration: 3, segments: [segment, { ...segment, t0: 2, t1: 3 }],
+  }, catalog), 3);
+  const swap = timeline.cues.find((cue) => cue.phase === 'swap')!;
+  const read = timeline.cues.find((cue) => cue.phase === 'read')!;
+  const back = timeline.cues.find((cue) => cue.phase === 'return')!;
+  function show(time: number, instant = false) {
+    const frame = stateAt(timeline, time);
+    motion.seek({ ...initial, heat: frame.cue.heat }, frame, instant);
   }
-  show(0.02);
+  show(swap.start + 0.02);
   expect(strong.belly.opacity).toBeGreaterThan(weak.belly.opacity);
-  show(0.28 * IGNITE_MS / 1000);
+  show(swap.start + 0.28 * IGNITE_MS / 1000);
   const beat = fxOf(strong.belly).rim.value;
-  show(0.5);
+  show(read.start + 0.2);
   const steady = fxOf(strong.belly).rim.value;
   expect(beat).toBeGreaterThan(1.5 * steady);
-  show(0.02, true);
-  expect(fxOf(strong.belly).rim.value).toBe(steady);
-  expect(weak.belly.opacity).toBe(1);
-  show(2);
   expect(strong.belly.opacity).toBeGreaterThan(weak.belly.opacity);
-  expect(weak.belly.opacity).toBeGreaterThan(2 * ghost.belly.opacity);
-  expect(strong.belly.opacity).toBeLessThan(0.5);
-  expect(strong.belly.emissive.g).toBeGreaterThan(strong.belly.emissive.r);
+  expect(weak.belly.opacity).toBeGreaterThan(0.5);
+  expect(steady).toBeGreaterThan(fxOf(weak.belly).rim.value);
+  show(swap.start + 0.02, true);
+  expect(fxOf(strong.belly).rim.value).toBe(steady);
+  show(back.start + 0.04);
+  expect(strong.belly.opacity).toBeGreaterThan(ghost.belly.opacity);
+  show(back.end);
+  expect(strong.belly.opacity).toBeCloseTo(ghost.belly.opacity);
+  expect(strong.belly.emissive.getHex()).toBe(0);
   expect(ghost.proxies[0]!.visible).toBe(false);
-  show(2, false, weak.key);
-  expect(fxOf(weak.belly).rim.value).toBeGreaterThan(steady);
   model.dispose();
 });

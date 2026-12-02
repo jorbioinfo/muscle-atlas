@@ -12,6 +12,8 @@ export function createTheatreMedia(
   let sample = 0;
   let capturing = false;
   let pending: number | null = null;
+  let submitted: number | null = null;
+  let landed: number | null = null;
 
   function capture() {
     const target = strip[sample]!;
@@ -30,21 +32,25 @@ export function createTheatreMedia(
     }
   }
 
-  function seek(time: number, force = false) {
-    pending = time;
-    if (!hasSource || video.readyState === 0 || (video.seeking && !force)) return;
-    const target = Math.min(video.duration, time);
-    if (Number.isFinite(target) && Math.abs(target - video.currentTime) > 0.005) {
-      try { video.currentTime = target; } catch { /* a later media event retries */ }
-    }
-    if (!video.seeking && Math.abs(video.currentTime - target) <= 0.005) pending = null;
+  function sendSeek() {
+    if (pending === null || !hasSource || video.readyState === 0 || video.seeking) return;
+    const target = Math.min(video.duration, pending);
+    if (!Number.isFinite(target)) return;
+    // A submitted request is consumed. seeked pumps only a newer request, even if this
+    // decoder lands on a nearby frame or its first timestamp is greater than zero.
+    pending = null;
+    if (Math.abs(target - video.currentTime) < 0.008 ||
+        (target === submitted && landed !== null && Math.abs(video.currentTime - landed) < 0.008)) return;
+    submitted = target;
+    landed = null;
+    try { video.currentTime = target; } catch { submitted = null; }
   }
 
   function pump() {
     if (!hasSource || video.seeking) return;
     if (!scanning) {
       capturing = false;
-      if (pending !== null) seek(pending);
+      sendSeek();
       invalidate();
       return;
     }
@@ -70,7 +76,10 @@ export function createTheatreMedia(
 
   video.addEventListener('loadeddata', pump, listener);
   video.addEventListener('loadedmetadata', () => { if (!scanning) pump(); }, listener);
-  video.addEventListener('seeked', pump, listener);
+  video.addEventListener('seeked', () => {
+    if (!scanning && submitted !== null) landed = video.currentTime;
+    pump();
+  }, listener);
   video.addEventListener('durationchange', invalidate, listener);
   video.addEventListener('ended', invalidate, listener);
   video.addEventListener('error', discard, listener);
@@ -102,6 +111,7 @@ export function createTheatreMedia(
       sample = 0;
       unavailable = false;
       pending = null;
+      submitted = landed = null;
       capturing = false;
       hasSource = true;
       video.src = objectUrl ?? String(source);
@@ -111,13 +121,15 @@ export function createTheatreMedia(
       scanning = true;
       capturing = false;
       pending = null;
+      submitted = landed = null;
       video.pause();
       pump();
     },
-    seek(time: number, force = false) {
+    seek(time: number) {
       scanning = false;
       capturing = false;
-      seek(time, force);
+      pending = time;
+      sendSeek();
     },
     discard,
     dispose() {

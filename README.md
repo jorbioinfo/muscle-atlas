@@ -97,11 +97,11 @@ window.addEventListener('muscleatlas:ready', () => {
 
 ## 逐段攀岩分析
 
-- 用「看示範分析」開啟抱石（`?demo=stohr`）或上方確保（`?demo=toprope`）。先讀取影片畫面，再沿著時間軸查看動作、肌肉與累積負荷，最後顯示整段的亮起圖。這些都是依畫面推估，不是量測。
-- 拖曳時間軸可暫停並前後查看。空白鍵播放或暫停，左右方向鍵每次移動半秒，Home／End 到開頭或結果。「自由探索」回到一般亮起圖。
-- 亮起資料可加 `timeline`（`duration` 為秒，最長一小時；`segments` 最多 60 段，依時間排序且不重疊，每段有 `t0`、`t1`、`label`、`note` 與 `targets`）。也可加 `summary`、`confidence`（`level` 為高／中／低，另附 `reason`）、`priorities`（最多 5 筆 `key` 和 `reason`）與 `provenance`。沒有有效的時間軸時維持一般亮起圖。
+- 用「看示範分析」開啟抱石（`?demo=stohr`）或上方確保（`?demo=toprope`）。影片播到每段的關鍵畫面時停格，畫面讓位給 3D 人體，顯示這段推估用到的肌肉。選「信心」可查看本段完整清單。結果顯示各肌肉整段的最高信心與建議先放鬆的部位。依畫面推估，不是量測。
+- 時間軸包含影片播放、停格、辨識與畫面切換。拖曳可暫停並前後查看，空白鍵播放或暫停，左右方向鍵每次移動半秒，Shift 加方向鍵可跳到前一段或下一段的關鍵畫面。Home／End 到開頭或結果。「自由探索」回到一般亮起圖。
+- 亮起資料可加 `timeline`（`duration` 為秒，最長一小時；`segments` 最多 60 段，依時間排序且不重疊）。每段有 `t0`、`t1`、選填的關鍵時間 `at`、`label`、`note` 與 `targets`。`at` 缺漏或超出該段時使用中點。`targets` 的 0 到 1 是肌肉有參與的信心。資料也可加 `summary`、`confidence`（整體把握度為高／中／低，另附 `reason`）和 `priorities`（最多 5 筆 `key` 和 `reason`）。
 - 網站只會從 `?demo=` 載入 `public/demo/` 裡的 MP4。示範檔的 `video` 包含 `file`、`duration`、`width`、`height`、`credit` 和選填的 Wikimedia Commons `source`。一般亮起檔和連結可用「加入影片同步播放」選擇或拖入本機影片，影片留在瀏覽器內。
-- 網站可讀取已包含 `timeline` 的 `#h=` 資料。現有機器人與 `buildHighlightUrl` 仍產生一般亮起連結。
+- 分享連結可攜帶 `timeline`、`summary`、`confidence` 與 `priorities`。有有效時間軸且至少一條肌肉可亮起時，可選「觀看逐段分析」。尚未加入影片時，各段以簡短標題代替影片播放。
 - 影片出處均為 Wikimedia Commons。`stohr` 為 [Shev123 的抱石影片](https://commons.wikimedia.org/wiki/File:Anna_Stohr_JMM_2013_Annecy_Bloc.webm)，授權 CC0。`toprope` 為 [Wing 的上方確保影片](https://commons.wikimedia.org/wiki/File:Indoor_Top_Rope_Climbing_on_a_UIAA_Grade_6-_rout_in_Neoliet_Essen.webmhd.webm)，授權 CC BY-SA 3.0。
 
 ## 代號清單

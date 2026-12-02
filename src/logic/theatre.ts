@@ -2,70 +2,109 @@ import type { Catalog } from '../data/types.ts';
 import { parseKey } from '../data/keys.ts';
 import { clamp01 } from './clamp.ts';
 import { resolveHighlight, type HighlightFile, type HighlightSegment, type HighlightTimeline } from './highlight.ts';
-import { easeOut, FAST_MS, heatSchedule, IGNITE_MS, progress, REVEAL_MS } from './motion.ts';
+import { easeInOut, easeOut, FAST_MS, heatSchedule, IGNITE_MS, progress, REVEAL_MS } from './motion.ts';
 
 export const READ_SECONDS = 2.65;
 export const RESULT_SECONDS = (REVEAL_MS + 3 * FAST_MS) / 1000;
+export const FREEZE_SECONDS = 0.55;
+export const SWAP_SECONDS = REVEAL_MS / 1000;
+export const READ_HOLD_SECONDS = 3;
+export const NO_VIDEO_WATCH_SECONDS = 0.65;
 const EMPTY = new Map<string, number>();
 
+export interface Beat {
+  number: number;
+  segment: HighlightSegment;
+  heat: Map<string, number>;
+  ignition: ReadonlyMap<string, number>;
+  hold: number;
+}
+
 export interface Cue {
-  // All cue times include the reading act. The segment itself retains the original video times.
   start: number;
   end: number;
   act: 'read' | 'recognize' | 'result';
-  segment?: HighlightSegment;
+  phase: 'scan' | 'watch' | 'freeze' | 'swap' | 'read' | 'return' | 'result';
+  beat: Beat | null;
+  videoFrom: number;
+  videoTo: number;
   heat: Map<string, number>;
-  load: ReadonlyMap<string, number>;
   ignition?: ReadonlyMap<string, number>;
+}
+
+export interface TheatreAnalysis {
+  duration: number;
+  beats: Beat[];
+  result: Map<string, number>;
 }
 
 export interface TheatreTimeline {
   duration: number;
   end: number;
   cues: Cue[];
-  samples: number[];
-  loadKeys: string[];
+  blocks: { start: number; freeze: number; end: number; beat: Beat }[];
 }
 
-/**
- * What a newly applied highlight does with the theatre. Only a `?demo=` file opens it by itself:
- * a shared link, a `?highlight=` file or the JS API can carry anyone's text, so it is only offered
- * and the viewer opts in with the watch button.
- */
-export function theatreEntry(file: Pick<HighlightFile, 'timeline'> | null, demo: boolean): 'open' | 'offer' | 'none' {
-  if (!file?.timeline) return 'none';
+/** A shared file opts in, and a result with no recognized muscles has no theatre entry. */
+export function theatreEntry(
+  file: Pick<HighlightFile, 'timeline'> | null, demo: boolean, lit: number,
+): 'open' | 'offer' | 'none' {
+  if (!file?.timeline || !lit) return 'none';
   return demo ? 'open' : 'offer';
 }
 
 function heatOf(file: Pick<HighlightFile, 'targets'>, catalog: Catalog) {
   const { intensities } = resolveHighlight({ version: 1, targets: file.targets }, catalog);
-  for (const [key, intensity] of intensities) if (!intensity) intensities.delete(key);
+  for (const [key, score] of intensities) if (!score) intensities.delete(key);
   return intensities;
 }
 
-/** Resolve catalog keys once and integrate completed stretches once, including silent gaps. */
-export function prepareTimeline(file: HighlightFile, timeline: HighlightTimeline, catalog: Catalog): TheatreTimeline {
-  const cues: Cue[] = [{ start: 0, end: READ_SECONDS, act: 'read', heat: EMPTY, load: EMPTY }];
-  const load = new Map<string, number>();
-  const add = (start: number, end: number, segment?: HighlightSegment) => {
-    const heat = segment ? heatOf(segment, catalog) : EMPTY;
-    const ignition = segment ? heatSchedule(
-      Array.from(heat, ([key, intensity]) => ({ keys: [key], intensity })).sort((a, b) => b.intensity - a.intensity), FAST_MS,
-    ) : undefined;
-    cues.push({ start: READ_SECONDS + start, end: READ_SECONDS + end, act: 'recognize', segment, heat, load: new Map(load), ignition });
-    for (const [key, value] of heat) load.set(key, (load.get(key) ?? 0) + value * (end - start));
+export function prepareTimeline(file: HighlightFile, timeline: HighlightTimeline, catalog: Catalog): TheatreAnalysis {
+  const beats = timeline.segments.map((segment, i): Beat => {
+    const heat = heatOf(segment, catalog);
+    const ranked = Array.from(heat, ([key, intensity]) => ({ keys: [key], intensity })).sort((a, b) => b.intensity - a.intensity);
+    return {
+      number: i + 1, segment, heat, ignition: heatSchedule(ranked, FAST_MS),
+      hold: READ_HOLD_SECONDS + Math.min(1.2, Math.max(0, heat.size - 8) * 0.025),
+    };
+  });
+  return { duration: timeline.duration, beats, result: heatOf(file, catalog) };
+}
+
+/** Null means no clip. Metadata can shorten the clock without re-resolving the analysis. */
+export function composeTimeline(analysis: TheatreAnalysis, mediaDuration: number | null): TheatreTimeline {
+  const duration = mediaDuration === null ? analysis.duration : Math.min(analysis.duration, mediaDuration);
+  const cues: Cue[] = [];
+  const blocks: TheatreTimeline['blocks'] = [];
+  let time = 0;
+  let videoTime = 0;
+  const add = (phase: Cue['phase'], length: number, beat: Beat | null, videoTo = videoTime) => {
+    if (length <= 0) return;
+    const act = phase === 'scan' ? 'read' : phase === 'result' ? 'result' : 'recognize';
+    const hot = phase === 'swap' || phase === 'read';
+    const heat = phase === 'result' ? analysis.result : hot && beat ? beat.heat : EMPTY;
+    cues.push({ start: time, end: time + length, act, phase, beat, videoFrom: videoTime, videoTo, heat,
+      ignition: phase === 'swap' ? beat?.ignition : undefined });
+    time += length;
+    videoTime = videoTo;
   };
-  let at = 0;
-  for (const segment of timeline.segments) {
-    if (at < segment.t0) add(at, segment.t0);
-    add(segment.t0, segment.t1, segment);
-    at = segment.t1;
+
+  add('scan', READ_SECONDS, null);
+  for (const [i, beat] of analysis.beats.entries()) {
+    const start = time;
+    const { t0, t1, at = (t0 + t1) / 2 } = beat.segment;
+    const moment = Math.min(at, duration);
+    add('watch', mediaDuration === null ? NO_VIDEO_WATCH_SECONDS : moment - videoTime, beat, moment);
+    const freeze = time;
+    add('freeze', FREEZE_SECONDS, beat);
+    add('swap', SWAP_SECONDS, beat);
+    add('read', beat.hold, beat);
+    if (i < analysis.beats.length - 1) add('return', SWAP_SECONDS, beat);
+    blocks.push({ start, freeze, end: time, beat });
   }
-  if (at < timeline.duration) add(at, timeline.duration);
-  const resultStart = READ_SECONDS + timeline.duration;
-  const end = resultStart + RESULT_SECONDS;
-  cues.push({ start: resultStart, end, act: 'result', heat: heatOf(file, catalog), load });
-  return { duration: timeline.duration, end, cues, samples: sampleTimes(timeline.duration), loadKeys: Array.from(load.keys()) };
+  if (!analysis.beats.length && mediaDuration !== null) add('watch', duration, null, duration);
+  add('result', RESULT_SECONDS, null);
+  return { duration, end: time, cues, blocks };
 }
 
 export interface Playhead {
@@ -75,53 +114,51 @@ export interface Playhead {
   cue: Cue;
   previous: Cue;
   elapsed: number;
-  /** Mix of the departing heat into the destination look. Reduced motion uses the destination. */
+  /** 0 is video hero, 1 is anatomy hero. */
+  split: number;
   heatMix: number;
   read: number;
-  samplesShown: number;
 }
 
 /** Pure with respect to time and inputs. The renderer can supply scratch storage for the result. */
-export function stateAt(timeline: TheatreTimeline, time: number, out?: Playhead): Playhead {
+export function stateAt(timeline: TheatreTimeline, time: number, out?: Playhead, reduced = false): Playhead {
   const t = Math.min(timeline.end, Math.max(0, Number.isNaN(time) ? 0 : time));
   let index = timeline.cues.length - 1;
   while (index > 0 && t < timeline.cues[index]!.start) index--;
   const cue = timeline.cues[index]!;
   const previous = timeline.cues[Math.max(0, index - 1)]!;
   const elapsed = t - cue.start;
-  const read = clamp01(t / READ_SECONDS);
+  const fraction = clamp01(elapsed / (cue.end - cue.start));
+  const move = reduced ? 1 : easeInOut(fraction);
   const state = out ?? {} as Playhead;
   state.time = t;
-  state.videoTime = Math.min(timeline.duration, Math.max(0, t - READ_SECONDS));
+  state.videoTime = cue.videoFrom + (cue.videoTo - cue.videoFrom) * fraction;
   state.index = index;
   state.cue = cue;
   state.previous = previous;
   state.elapsed = elapsed;
-  state.heatMix = easeOut(progress(elapsed * 1000, 0, Math.min(IGNITE_MS, (cue.end - cue.start) * 1000)));
-  state.read = read;
-  state.samplesShown = Math.floor(read * timeline.samples.length);
+  state.split = cue.phase === 'swap' ? move : cue.phase === 'return' ? 1 - move :
+    cue.phase === 'read' || cue.phase === 'result' ? 1 : 0;
+  state.heatMix = reduced || cue.heat === previous.heat ? 1 :
+    easeOut(progress(elapsed * 1000, 0, Math.min(IGNITE_MS, (cue.end - cue.start) * 1000)));
+  state.read = clamp01(t / READ_SECONDS);
   return state;
 }
 
-export function loadAt(cue: Cue, key: string, elapsed: number): number {
-  const base = cue.load.get(key) ?? 0;
-  return cue.segment ? base + (cue.heat.get(key) ?? 0) * Math.min(cue.segment.t1 - cue.segment.t0, elapsed) : base;
+/** Keep the same phase on attachment, metadata correction, or loss of a clip. */
+export function rebasePlayhead(frame: Playhead, timeline: TheatreTimeline): number {
+  const cue = timeline.cues.find((next) => next.phase === frame.cue.phase && next.beat === frame.cue.beat);
+  if (cue) return cue.start + (cue.end - cue.start) * (frame.elapsed / (frame.cue.end - frame.cue.start));
+  return timeline.cues.find((next) => next.phase === 'freeze' && next.beat === frame.cue.beat)?.start ??
+    (timeline.cues.at(-1)?.start ?? 0);
 }
 
-/** Lift early contributions out of the ghost look while retaining a fixed, monotonic load scale. */
-export function residualStrength(load: number, peak: number): number {
-  return 1 - (1 - clamp01(load / peak)) ** 3;
-}
-
-/** A row's remaining visual offset after another row crosses its load. */
-export function loadCrossing(previous: number, next: number, otherFirstOnTie: boolean): number {
-  const wasAhead = previous > 0 || (previous === 0 && otherFirstOnTie);
-  const isAhead = next > 0 || (next === 0 && otherFirstOnTie);
-  if (wasAhead === isAhead) return 0;
-  // ponytail: slopes are linear within each cue. A window spanning a cue boundary approximates
-  // the crossing with a single line. Split the window at boundaries if exact timing matters.
-  const sinceCrossing = Math.abs(next) / (Math.abs(previous) + Math.abs(next));
-  return (Number(wasAhead) - Number(isAhead)) * (1 - easeOut(sinceCrossing));
+export function adjacentBeat(timeline: TheatreTimeline, time: number, direction: -1 | 1): number {
+  if (direction > 0) return timeline.blocks.find((block) => block.freeze > time + 0.01)?.freeze ?? timeline.cues.at(-1)!.start;
+  for (let i = timeline.blocks.length - 1; i >= 0; i--) {
+    if (timeline.blocks[i]!.freeze < time - 0.01) return timeline.blocks[i]!.freeze;
+  }
+  return 0;
 }
 
 /** Same midpoint bins and frame budget as the bot's sampler. */

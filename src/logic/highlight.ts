@@ -27,6 +27,7 @@ export interface HighlightVideo {
 export interface HighlightSegment {
   t0: number;
   t1: number;
+  at?: number;
   label: string;
   note: string;
   targets: HighlightFile['targets'];
@@ -184,7 +185,9 @@ function readTimeline(value: unknown): HighlightTimeline | undefined {
     const note = bounded(segment.note, 80);
     if (typeof t0 !== 'number' || typeof t1 !== 'number' || !(end <= t0 && t0 < t1 && t1 <= duration) ||
         label === undefined || note === undefined) return;
-    segments.push({ t0, t1, label, note, targets: copyTargets(segment.targets) });
+    const at = segment.at;
+    const moment = typeof at === 'number' && t0 <= at && at <= t1 ? at : (t0 + t1) / 2;
+    segments.push({ t0, t1, at: moment, label, note, targets: copyTargets(segment.targets) });
     end = t1;
   }
   return { duration, segments };
