@@ -258,16 +258,25 @@ export function createViewer(
     const h = canvas.clientHeight;
     if (w === 0 || h === 0) return;
     const dpr = Math.min(window.devicePixelRatio, 2);
-    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    let cleared = false;
+    if (renderer.getPixelRatio() !== dpr) {
+      renderer.setPixelRatio(dpr);
+      cleared = true;
+    }
     if (w !== width || h !== height) {
       width = w;
       height = h;
       renderer.setSize(w, h, false);
+      cleared = true;
     }
     if (camera.aspect !== w / h) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
+    // Resizing the drawing buffer clears it. Draw now, in the same task, so the canvas is never
+    // presented blank while it waits for the next animation frame (which a background tab or a
+    // busy phone can delay by a second or more). The scheduled frame still follows.
+    if (cleared) renderer.render(scene, camera);
     requestRender();
   }
   // After a lost GPU context comes back, three re-creates its resources, but nothing would draw
